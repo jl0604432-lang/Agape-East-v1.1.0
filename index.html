@@ -346,7 +346,7 @@
                 <select id="book-select" onchange="onBookSelectChange(this.value)" aria-label="السفر" class="control-select rounded-xl px-2 sm:px-3 py-1.5 text-xs font-bold min-w-[100px] sm:min-w-[140px] max-w-[180px] truncate"></select>
                 <select id="chapter-select" onchange="onChapterSelectChange(this.value)" aria-label="الإصحاح" class="control-select rounded-xl px-2 py-1.5 text-xs font-bold min-w-[74px] sm:min-w-[92px]"></select>
                 <div class="relative hidden sm:block" id="primary-custom-dropdown">
-                    <button type="button" disabled aria-disabled="true" title="الترجمة الأساسية ثابتة: فانديك بالتشكيل" class="control-select rounded-xl px-2.5 py-1.5 text-xs font-bold flex items-center gap-1.5 max-w-[170px] opacity-90 cursor-not-allowed" aria-label="الترجمة الأساسية الثابتة: فانديك بالتشكيل">
+                    <button type="button" onclick="toggleCustomDropdown('primary')" aria-haspopup="listbox" aria-expanded="false" title="اختيار الترجمة الأساسية" class="control-select rounded-xl px-2.5 py-1.5 text-xs font-bold flex items-center gap-1.5 max-w-[170px]" aria-label="اختيار الترجمة الأساسية">
                         <span id="primary-dropdown-label" class="truncate">فاندايك</span>
                         <span id="primary-dropdown-badge" class="lang-badge badge-ar">عربي</span>
                     </button>
@@ -872,7 +872,7 @@
         const LEXICON_OPEN_CACHE_KEY = "agape_v13_3_lexicon_cache_v1";
         const VALID_HIGHLIGHTS = new Set(["yellow", "green", "blue", "rose", "lavender", "peach"]);
         const ARABIC_CODES = new Set(["SVD", "SAB", "JESUIT_1881", "AOV", "ARVANDYKE"]);
-        const RTL_COMPARISON_CODES = new Set(["SVD", "SAB", "JESUIT_1881", "HE_WLC", "HE_OSHB", "KU_SORANI", "KU_NT"]);
+        const RTL_COMPARISON_CODES = new Set(["SVD", "SAB", "JESUIT_1881", "HE_WLC", "HE_OSHB", "KU_NT"]);
         const NT_ONLY_CODES = new Set(["TR", "WHNU", "NA28", "NESTLE", "THGNT", "RP"]);
 
         function safeJsonParse(raw, fallback) { try { return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; } }
@@ -961,7 +961,6 @@
         const OTHER_CORE_VERSIONS = [
             { code: "TR_BIBLE", label: "التركية (Türkçe - Kutsal Kitap)", dir: "ltr", badge: { cls: "badge-en", text: "TR" } },
             { code: "FR_BIBLE", label: "الفرنسية (Français)", dir: "ltr", badge: { cls: "badge-en", text: "FR" } },
-            { code: "KU_SORANI", label: "الكردية (کوردی - سۆرانی)", dir: "rtl", badge: { cls: "badge-ar", text: "KU" } },
             { code: "KU_NT", label: "الكردية - العهد الجديد (Kurdish NT)", dir: "rtl", badge: { cls: "badge-ar", text: "KU" } }
         ];
         const BUNDLED_COMPARISON_TRANSLATIONS = {
@@ -973,7 +972,6 @@
             "HE_OSHB": { label: "العبري المقطّع (Hebrew OSHB Words)", url: "./he_oshb.json", dir: "rtl", schema: "C" },
             "TR_BIBLE": { label: "التركية (Türkçe - Kutsal Kitap)", url: "./tr.json", dir: "ltr", schema: "A" },
             "FR_BIBLE": { label: "الفرنسية (Français)", url: "./fr.json", dir: "ltr", schema: "A" },
-            "KU_SORANI": { label: "الكردية (کوردی - سۆرانی)", url: "./ku.json", dir: "rtl", schema: "A" },
             "EL_MODERN": { label: "اليونانية الحديثة (Modern Greek)", url: "./el_modern.json", dir: "ltr", schema: "B" },
             "EL_VAMVAS": { label: "اليونانية التقليدية (Greek Vamvas)", url: "./el_vamvas.json", dir: "ltr", schema: "B" },
             "KU_NT": { label: "الكردية - العهد الجديد (Kurdish NT)", url: "./ku_nt.json", dir: "rtl", schema: "B" }
@@ -1265,10 +1263,6 @@
         function renderCustomDropdownList(which, rawQ) {
             const q = String(rawQ || "").trim().toLowerCase(), cur = which === "primary" ? activeTranslation : activeSecondaryTranslation;
             const listEl = document.getElementById(`${which}-dropdown-list`); if (!listEl) return;
-            if (which === "primary") {
-                listEl.innerHTML = `<div class="px-2.5 py-2 rounded-xl text-xs font-bold" style="background-color:var(--accent-soft);color:var(--accent)">🔒 فانديك بالتشكيل (SVD) — الترجمة الأساسية الثابتة</div>`;
-                return;
-            }
             listEl.innerHTML = orderedGroups.map(g => {
                 const items = g.versions.filter(v => !q || `${v.label} ${v.code} ${g.label}`.toLowerCase().includes(q));
                 if (!items.length) return "";
@@ -1736,10 +1730,12 @@
 
         function activateLocalTranslationInComparison(code) { const localCode = sanitizeCode(code, "LOCAL_TR"); if (!localTranslationsStore[localCode]) return; activeSecondaryTranslation = localCode; localStorage.setItem("agape_v13_sec_ver", activeSecondaryTranslation); updateDropdownLabels(); if (!isCompareMode) toggleCompareMode(); else renderCompare(books[state.bookIndex], books[state.bookIndex].chapters[state.chapterIndex], renderSeq); }
         async function onPrimaryTranslationChange(code) {
-            activeTranslation = "SVD";
-            localStorage.setItem("agape_v13_ver", "SVD");
+            const nextCode = sanitizeCode(code, "SVD");
+            const available = orderedGroups.some(group => group.versions.some(version => version.code === nextCode)) || Boolean(localTranslationsStore[nextCode]);
+            if (!available) { showToast("الترجمة المحددة غير متاحة."); return; }
+            activeTranslation = nextCode;
+            localStorage.setItem("agape_v13_ver", activeTranslation);
             updateDropdownLabels();
-            if (code && sanitizeCode(code, "SVD") !== "SVD") showToast("الترجمة الأساسية ثابتة على فانديك بالتشكيل؛ استخدم وضع المقارنة للترجمات الأخرى.");
             await loadChapter();
         }
         async function onSecondaryTranslationChange(code) { activeSecondaryTranslation = sanitizeCode(code, "ESV"); localStorage.setItem("agape_v13_sec_ver", activeSecondaryTranslation); updateDropdownLabels(); if (isCompareMode) renderCompare(books[state.bookIndex], books[state.bookIndex].chapters[state.chapterIndex], renderSeq); }
@@ -1780,6 +1776,7 @@
                 reference: `${book.fullTitle} ${chapter.chapter}:${data.primary?.verse ?? (data.index + 1)}`,
                 arabic: state.showTashkeel ? (data.primary?.text || "") : stripTashkeel(data.primary?.text || ""),
                 secondary: isCompareMode && data.secondary ? (state.showTashkeel ? data.secondary.text : stripTashkeel(data.secondary.text)) : "",
+                primaryDir: getTranslationMeta(activeTranslation).dir,
                 secondaryDir: getTranslationMeta(activeSecondaryTranslation).dir,
                 compare: Boolean(isCompareMode && data.secondary),
                 fontSize: presentationFontSize,
@@ -1853,7 +1850,7 @@ button:focus-visible{outline:2px solid #d5b66b;outline-offset:3px}
 const channel=('BroadcastChannel' in window)?new BroadcastChannel('${PRESENTATION_CHANNEL_NAME}'):null;
 function dispatch(message){try{if(window.opener&&!window.opener.closed&&typeof window.opener.handlePresenterCommand==='function'){window.opener.handlePresenterCommand(message);return}}catch(err){}if(window.opener&&!window.opener.closed){try{window.opener.postMessage(message,'*')}catch(err){}}if(channel){try{channel.postMessage(message)}catch(err){}}}
 function command(name,delta){dispatch({type:'presenter-command',command:name,delta})}
-function update(s){if(!s||s.type!=='presenter-state')return;document.getElementById('ref').textContent=s.reference||'';const a=document.getElementById('ar'),b=document.getElementById('secondary'),main=document.querySelector('main');a.textContent=s.arabic||'';a.style.fontSize=(s.fontSize||46)+'px';b.textContent=s.secondary||'';b.dir=s.secondaryDir||'ltr';main.classList.toggle('dual',!!s.compare);b.style.display=s.compare?'flex':'none';b.style.fontSize=Math.max(22,Math.round((s.fontSize||46)*0.78))+'px';document.getElementById('status').textContent='متصل بالقارئ الرئيسي • '+(s.translationMode===2?'ترجمتان':'ترجمة واحدة')}
+function update(s){if(!s||s.type!=='presenter-state')return;document.getElementById('ref').textContent=s.reference||'';const a=document.getElementById('ar'),b=document.getElementById('secondary'),main=document.querySelector('main');a.textContent=s.arabic||'';a.dir=s.primaryDir||'rtl';a.style.direction=a.dir;a.style.fontSize=(s.fontSize||46)+'px';b.textContent=s.secondary||'';b.dir=s.secondaryDir||'ltr';main.classList.toggle('dual',!!s.compare);b.style.display=s.compare?'flex':'none';b.style.fontSize=Math.max(22,Math.round((s.fontSize||46)*0.78))+'px';document.getElementById('status').textContent='متصل بالقارئ الرئيسي • '+(s.translationMode===2?'ترجمتان':'ترجمة واحدة')}
 channel?.addEventListener('message',e=>update(e.data));window.addEventListener('message',e=>update(e.data));
 const toolbar=document.getElementById('projector-toolbar');
 toolbar.querySelectorAll('button[data-command]').forEach(button=>button.addEventListener('click',()=>command(button.dataset.command,Number(button.dataset.delta)||0)));
