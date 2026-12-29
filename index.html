@@ -872,7 +872,7 @@
         const LEXICON_OPEN_CACHE_KEY = "agape_v13_3_lexicon_cache_v1";
         const VALID_HIGHLIGHTS = new Set(["yellow", "green", "blue", "rose", "lavender", "peach"]);
         const ARABIC_CODES = new Set(["SVD", "SAB", "JESUIT_1881", "AOV", "ARVANDYKE"]);
-        const RTL_COMPARISON_CODES = new Set(["SVD", "SAB", "JESUIT_1881", "HE_WLC", "HE_OSHB", "KU_SORANI"]);
+        const RTL_COMPARISON_CODES = new Set(["SVD", "SAB", "JESUIT_1881", "HE_WLC", "HE_OSHB", "KU_SORANI", "KU_NT"]);
         const NT_ONLY_CODES = new Set(["TR", "WHNU", "NA28", "NESTLE", "THGNT", "RP"]);
 
         function safeJsonParse(raw, fallback) { try { return raw ? JSON.parse(raw) : fallback; } catch (_) { return fallback; } }
@@ -950,6 +950,10 @@
             { code: "KJV", label: "King James Version (KJV)", dir: "ltr", badge: { cls: "badge-en", text: "EN" } },
             { code: "ASV", label: "American Standard Version (ASV)", dir: "ltr", badge: { cls: "badge-en", text: "EN" } }
         ];
+        const GREEK_CORE_VERSIONS = [
+            { code: "EL_MODERN", label: "اليونانية الحديثة (Modern Greek)", dir: "ltr", badge: { cls: "badge-en", text: "EL" } },
+            { code: "EL_VAMVAS", label: "اليونانية التقليدية (Greek Vamvas)", dir: "ltr", badge: { cls: "badge-en", text: "EL" } }
+        ];
         const HEBREW_CORE_VERSIONS = [
             { code: "HE_WLC", label: "العهد القديم العبري (Hebrew Masoretic)", dir: "rtl", badge: { cls: "badge-he", text: "عبري" } },
             { code: "HE_OSHB", label: "العبري المقطّع (Hebrew OSHB Words)", dir: "rtl", badge: { cls: "badge-he", text: "عبري" } }
@@ -957,7 +961,8 @@
         const OTHER_CORE_VERSIONS = [
             { code: "TR_BIBLE", label: "التركية (Türkçe - Kutsal Kitap)", dir: "ltr", badge: { cls: "badge-en", text: "TR" } },
             { code: "FR_BIBLE", label: "الفرنسية (Français)", dir: "ltr", badge: { cls: "badge-en", text: "FR" } },
-            { code: "KU_SORANI", label: "الكردية (کوردی - سۆرانی)", dir: "rtl", badge: { cls: "badge-ar", text: "KU" } }
+            { code: "KU_SORANI", label: "الكردية (کوردی - سۆرانی)", dir: "rtl", badge: { cls: "badge-ar", text: "KU" } },
+            { code: "KU_NT", label: "الكردية - العهد الجديد (Kurdish NT)", dir: "rtl", badge: { cls: "badge-ar", text: "KU" } }
         ];
         const BUNDLED_COMPARISON_TRANSLATIONS = {
             "JESUIT_1881": { label: "الترجمة اليسوعية (1881)", url: "./jesuit_perfect.json", dir: "rtl", schema: "legacy" },
@@ -968,7 +973,10 @@
             "HE_OSHB": { label: "العبري المقطّع (Hebrew OSHB Words)", url: "./he_oshb.json", dir: "rtl", schema: "C" },
             "TR_BIBLE": { label: "التركية (Türkçe - Kutsal Kitap)", url: "./tr.json", dir: "ltr", schema: "A" },
             "FR_BIBLE": { label: "الفرنسية (Français)", url: "./fr.json", dir: "ltr", schema: "A" },
-            "KU_SORANI": { label: "الكردية (کوردی - سۆرانی)", url: "./ku.json", dir: "rtl", schema: "A" }
+            "KU_SORANI": { label: "الكردية (کوردی - سۆرانی)", url: "./ku.json", dir: "rtl", schema: "A" },
+            "EL_MODERN": { label: "اليونانية الحديثة (Modern Greek)", url: "./el_modern.json", dir: "ltr", schema: "B" },
+            "EL_VAMVAS": { label: "اليونانية التقليدية (Greek Vamvas)", url: "./el_vamvas.json", dir: "ltr", schema: "B" },
+            "KU_NT": { label: "الكردية - العهد الجديد (Kurdish NT)", url: "./ku_nt.json", dir: "rtl", schema: "B" }
         };
         let localTranslationsStore = { ...safeJsonParse(document.getElementById("embedded-local-translations-data")?.textContent || "{}", {}), ...readStorageJson(LOCAL_TRANSLATIONS_KEY, {}) };
         delete localTranslationsStore.ORTHODOX_AR;
@@ -997,6 +1005,7 @@
             orderedGroups = [
                 { key: "Arabic", label: "العربية (Arabic)", versions: ARABIC_CORE_VERSIONS },
                 { key: "English", label: "الإنجليزية (English)", versions: ENGLISH_CORE_VERSIONS },
+                { key: "Greek", label: "اليونانية (Greek)", versions: GREEK_CORE_VERSIONS },
                 { key: "Hebrew", label: "العبرية (Hebrew)", versions: HEBREW_CORE_VERSIONS },
                 { key: "Other", label: "لغات أخرى (Other Languages)", versions: OTHER_CORE_VERSIONS },
                 ...(localVersions.length ? [{ key: "Local", label: "ترجمات محلية مضافة", versions: localVersions }] : [])
@@ -1347,11 +1356,23 @@
         async function renderCompare(book, chap, seq, forceRefresh = false) {
             const activeVanDyckBook = books[state.bookIndex] || book, activeVanDyckChapter = activeVanDyckBook.chapters[state.chapterIndex] || chap;
             const tBook = books.find(b => Number(b.num) === Number(activeVanDyckBook.num)) || activeVanDyckBook, tChap = Number(activeVanDyckChapter.chapter) || Number(chap.chapter) || 1;
-            const sec = document.getElementById("secondary-loading"); sec.classList.remove("hidden"); document.getElementById("secondary-error").classList.add("hidden");
+            const sec = document.getElementById("secondary-loading");
+            const comparePane = document.getElementById("compare-verses-container");
+            if (comparePane) comparePane.dir = getTranslationMeta(activeSecondaryTranslation).dir;
+            sec.classList.remove("hidden"); document.getElementById("secondary-error").classList.add("hidden");
             const res = await fetchChapter(activeSecondaryTranslation, tBook, tChap, forceRefresh);
             if (seq !== renderSeq || !isCompareMode) return;
             sec.classList.add("hidden");
-            if (!res.ok) { document.getElementById("secondary-error-detail").textContent = res.errors.join(" | "); document.getElementById("secondary-error").classList.remove("hidden"); return; }
+            if (!res.ok) {
+                const detail = activeSecondaryTranslation === "KU_NT" && Number(tBook.num) < 40
+                    ? "هذه الترجمة متاحة للعهد الجديد فقط"
+                    : res.errors.join(" | ");
+                document.getElementById("secondary-error-detail").textContent = detail;
+                document.getElementById("secondary-error").classList.remove("hidden");
+                currentCompareVerses = [];
+                broadcastPresentationState();
+                return;
+            }
             currentCompareVerses = [...res.verses].sort((a, b) => Number(a.verse) - Number(b.verse));
             renderVerses("compare-verses-container", currentCompareVerses, false);
             broadcastPresentationState();
