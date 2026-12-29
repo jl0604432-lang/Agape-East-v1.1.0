@@ -104,7 +104,6 @@
             transition: background-color 0.2s ease, color 0.2s ease;
             overflow-x: hidden;
         }
-        /* [i18n] Latin UI font stack when English is active */
         html[lang="en"] body {
             font-family: 'Inter', 'Cairo', sans-serif;
         }
@@ -156,7 +155,6 @@
             contain-intrinsic-size: auto 72px;
         }
         .verse-item:hover { background-color: var(--verse-hover); }
-        /* [i18n] Logical inset highlight bar for selected verse */
         .verse-item.selected {
             outline: 2px solid var(--accent);
             background-color: var(--verse-hover);
@@ -220,7 +218,6 @@
         .custom-dropdown-item:hover { background-color: var(--bg-elevated); }
         .drawer-backdrop { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
         .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
-        /* [i18n] Logical drawer slide-over alignment for RTL (right edge) and LTR (left edge) */
         .drawer-panel-right {
             inset-inline-start: 0;
             inset-inline-end: auto;
@@ -231,12 +228,10 @@
             transform: translateX(-100%);
         }
         .drawer-panel-right.open { transform: translateX(0) !important; }
-        /* [i18n] Logical directional utilities for dropdowns, borders, and arrows */
         .dropdown-logical-end { inset-inline-end: 0; inset-inline-start: auto; }
         .border-inline-start-adaptive { border-inline-start: 1px solid var(--border-color); }
         html[dir="ltr"] .dir-arrow { display: inline-block; transform: scaleX(-1); }
 
-        /* Unified Contextual Verse Action Card (Smart Floating Popover) */
         #verse-action-bar {
             background-color: var(--bg-glass);
             backdrop-filter: blur(18px);
@@ -310,7 +305,6 @@
         .arabic-word { border-radius: .2rem; cursor: pointer; transition: background-color .15s ease; }
         .arabic-word:hover, .arabic-word:focus { background: var(--accent-soft); outline: 1px solid var(--accent-gold); }
         .word-chip { position: relative; }
-        /* [i18n] Logical text-align: start for word detail tooltip */
         .word-detail { display: none; position: absolute; z-index: 20; inset-inline: 0; top: calc(100% + 6px); min-width: 150px; padding-block: .55rem; padding-inline: .65rem; border: 1px solid var(--accent-gold); border-radius: .75rem; background: var(--bg-glass); color: var(--text-primary); box-shadow: 0 12px 28px rgba(0,0,0,.2); font-size: .68rem; line-height: 1.65; text-align: start; }
         .word-detail span { display:block; }
         .word-chip.word-detail-open .word-detail { display:block; }
@@ -337,6 +331,8 @@
         #study-bible-pane .study-note { border: 1px solid var(--border-color); border-radius: 0.85rem; padding: 0.8rem; background: var(--bg-main); line-height: 1.92; }
         #study-bible-pane .study-note h4 { color: var(--accent-gold); font-weight: 700; margin-bottom: 0.35rem; }
         #study-bible-pane .study-note p { white-space: pre-wrap; overflow-wrap: anywhere; }
+        #study-commentary-content[dir="rtl"] { text-align: right; }
+        #study-commentary-content[dir="ltr"] { text-align: left; }
         @media (max-width: 767px) {
             #reading-grid.study-layout { grid-template-columns: minmax(0, 1fr); }
             #study-bible-pane { max-height: 65vh; order: 2; }
@@ -375,7 +371,7 @@
             <!-- Essential Navigation: Book, Chapter, Translation -->
             <div class="flex items-center gap-1.5 flex-1 justify-center min-w-0">
                 <select id="book-select" onchange="onBookSelectChange(this.value)" aria-label="السفر" data-i18n-aria="ariaBook" class="control-select rounded-xl px-2 sm:px-3 py-1.5 text-xs font-bold min-w-[100px] sm:min-w-[140px] max-w-[180px] truncate"></select>
-                <select id="chapter-select" onchange="onChapterSelectChange(this.value)" aria-label="الإصحاح" data-i18n-aria="ariaChapter" class="control-select rounded-xl px-2 py-1.5 text-xs font-bold min-w-[74px] sm:min-w-[92px]"></select>
+                <select id="chapter-select" onchange="onChapterSelectChange(this.value)" aria-label="الإصحاح" data-i18n-aria="ariaChapter" class="control-select rounded-xl px-2 sm:px-3 py-1.5 text-xs font-bold min-w-[74px] sm:min-w-[92px]"></select>
                 <div class="relative hidden sm:block" id="primary-custom-dropdown">
                     <button type="button" onclick="toggleCustomDropdown('primary')" aria-haspopup="listbox" aria-expanded="false" title="اختيار الترجمة الأساسية" data-i18n-title="titlePrimaryTrans" class="control-select rounded-xl px-2.5 py-1.5 text-xs font-bold flex items-center gap-1.5 max-w-[170px]" aria-label="اختيار الترجمة الأساسية" data-i18n-aria="titlePrimaryTrans">
                         <span id="primary-dropdown-label" class="truncate">فاندايك</span>
@@ -398,7 +394,6 @@
                 </button>
                 <button type="button" id="church-presentation-toggle" onclick="openChurchPresentation()" class="action-btn w-9 h-9 rounded-xl flex items-center justify-center" title="العرض الكنسي — نافذة العرض الخارجي" data-i18n-title="titlePresentation" aria-label="فتح العرض الكنسي" data-i18n-aria="ariaPresentation">▣</button>
                 <button type="button" id="atlas-toolbar-toggle" onclick="openAtlasModal()" class="action-btn w-9 h-9 rounded-xl flex items-center justify-center" title="الأطلس الكتابي" data-i18n-title="titleAtlas" aria-label="فتح الأطلس الكتابي" data-i18n-aria="ariaAtlas">🗺</button>
-                <!-- [i18n] Manual Language Switcher Button -->
                 <button type="button" id="lang-switcher-btn" onclick="toggleUiLanguage()" class="action-btn px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 shrink-0" style="border-color: var(--accent-gold); color: var(--accent);" title="Switch Language / تغيير اللغة" aria-label="Switch Language / تغيير اللغة">
                     <span id="lang-switcher-label">English</span>
                 </button>
@@ -417,7 +412,6 @@
             <button type="button" onclick="closeToolsDrawer()" class="action-btn w-8 h-8 rounded-lg flex items-center justify-center" aria-label="إغلاق" data-i18n-aria="btnClose">✕</button>
         </div>
         <div class="flex-1 overflow-y-auto p-4 space-y-5 text-xs">
-            <!-- Themes -->
             <div class="space-y-2">
                 <div class="font-bold opacity-70" data-i18n="lblTheme">المظهر (Theme)</div>
                 <div class="grid grid-cols-3 gap-1.5">
@@ -427,7 +421,6 @@
                 </div>
             </div>
 
-            <!-- Typography & Reading Options -->
             <div class="space-y-3 border-t pt-4" style="border-color: var(--border-color);">
                 <div class="font-bold opacity-70" data-i18n="lblFontDisplay">الخط والعرض</div>
                 <div class="space-y-1.5">
@@ -447,7 +440,6 @@
                         <button type="button" onclick="setFontSize(state.fontSize + 2)" class="action-btn px-3 py-1.5 rounded-lg font-bold">A+</button>
                     </div>
                 </div>
-                <!-- [i18n] Wrapper ID added to hide Tashkeel toggle in English mode -->
                 <div id="tashkeel-toggle-row" class="flex items-center justify-between">
                     <span data-i18n="lblTashkeel">إظهار التشكيل</span>
                     <button type="button" onclick="toggleTashkeel(); syncDrawerIndicators();" class="action-btn px-3 py-1.5 rounded-lg font-bold"><span id="drawer-tashkeel-label">مفعل</span></button>
@@ -458,7 +450,6 @@
                 </div>
             </div>
 
-            <!-- Study Studio Tools -->
             <div class="space-y-2 border-t pt-4" style="border-color: var(--border-color);">
                 <div class="font-bold opacity-70" data-i18n="lblStudyTools">أدوات الدراسة والبحث</div>
                 <button type="button" onclick="closeToolsDrawer(); openModal('search-modal');" class="action-btn w-full py-2.5 px-3 rounded-xl text-start font-bold flex items-center justify-between">
@@ -482,7 +473,6 @@
                 </button>
             </div>
 
-            <!-- Translations & Offline -->
             <div class="space-y-2 border-t pt-4" style="border-color: var(--border-color);">
                 <div class="font-bold opacity-70" data-i18n="lblTransOffline">الترجمات والعمل دون إنترنت</div>
                 <button type="button" onclick="closeToolsDrawer(); openLocalTranslationsModal();" class="action-btn w-full py-2.5 px-3 rounded-xl text-start font-bold flex items-center justify-between" style="border-color: var(--accent-gold);">
@@ -500,7 +490,6 @@
 
     <!-- Distraction-Free Reading Canvas -->
     <main id="main-reader-container" class="flex-1 w-full max-w-[780px] mx-auto px-4 sm:px-8 py-6 sm:py-10 pb-36">
-        <!-- Chapter Header & Top Navigation -->
         <div class="text-center mb-7 space-y-3">
             <span id="testament-badge" class="inline-block text-[11px] font-bold px-3 py-0.5 rounded-full border" style="color: var(--accent-gold); border-color: var(--accent-gold);">العهد القديم</span>
             <h1 id="chapter-heading" class="text-3xl sm:text-4xl font-bold font-amiri" style="color: var(--accent);">سفر التكوين</h1>
@@ -540,7 +529,7 @@
                 <article id="verses-container" dir="rtl" class="font-reading-amiri select-text" style="font-size: 22px; line-height: 2.0;"></article>
             </section>
 
-            <!-- Parallel Comparison Column (Bidirectional Sync) -->
+            <!-- Parallel Comparison Column -->
             <section id="compare-column" class="hidden w-full border-t md:border-t-0 md:border-s pt-6 md:pt-0 md:ps-6" style="border-color: var(--border-color);">
                 <div class="mb-4 pb-2 border-b flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-color);">
                     <div class="relative" id="secondary-custom-dropdown">
@@ -590,11 +579,10 @@
                     <div id="study-chapter-label" class="text-xs opacity-70"></div>
                 </div>
                 <div id="study-status" class="text-xs opacity-70 py-2" data-i18n="studyLoading">جارٍ تحميل الشرح...</div>
-                <div id="study-commentary-content" class="space-y-3"></div>
+                <div id="study-commentary-content" dir="rtl" class="space-y-3"></div>
             </aside>
         </div>
 
-        <!-- Clean Bottom Chapter Navigation -->
         <footer class="mt-10 pt-6 border-t flex items-center justify-between gap-4" style="border-color: var(--border-color);">
             <button type="button" id="prev-chapter-btn" onclick="navigateChapter(-1)" class="action-btn px-4 sm:px-6 py-2.5 rounded-xl font-semibold text-xs sm:text-sm"><span class="dir-arrow">←</span> <span data-i18n="btnPrevChapter">الإصحاح السابق</span></button>
             <div class="flex flex-col items-center gap-2">
@@ -605,7 +593,7 @@
         </footer>
     </main>
 
-    <!-- Unified Contextual Verse Action Card (Smart Floating Popover) -->
+    <!-- Unified Contextual Verse Action Card -->
     <div id="verse-action-bar" class="visible-bar fixed bottom-4 left-1/2 z-50 w-[94%] max-w-lg rounded-3xl border p-3.5 space-y-3" style="border-color: var(--border-color);">
         <div class="flex items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--border-color);">
             <div class="flex items-center gap-2 min-w-0">
@@ -615,7 +603,6 @@
             <button type="button" onclick="hideShortcutsCard()" aria-label="إغلاق بطاقة الاختصارات" data-i18n-aria="ariaCloseShortcuts" title="إخفاء بطاقة الاختصارات" data-i18n-title="titleHideShortcuts" class="action-btn w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold">✕</button>
         </div>
 
-        <!-- Touch-Friendly Action Grid -->
         <div class="grid grid-cols-4 gap-1.5">
             <button type="button" onclick="openDictionaryOrInterlinearForSelected()" class="verse-card-action gold-action">
                 <span class="text-sm">🔤</span><span data-i18n="actDict">قاموس</span>
@@ -643,7 +630,6 @@
             </button>
         </div>
 
-        <!-- Compact Highlight Swatches -->
         <div class="flex items-center justify-center gap-2 pt-1">
             <span class="text-[11px] opacity-65 font-bold me-1" data-i18n="lblHighlight">تظليل:</span>
             <button type="button" onclick="setHighlight('yellow')" aria-label="تظليل أصفر" data-i18n-aria="hlYellow" class="hl-swatch" style="background-color: #fde047;"></button>
@@ -818,7 +804,6 @@
             <div id="saved-list-container" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
         </div>
     </div>
-
 
     <!-- Interactive Bible Atlas Modal -->
     <div id="atlas-modal" class="modal-overlay hidden fixed inset-0 z-[85] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
@@ -1271,56 +1256,45 @@
             currentUiLang = lang === "en" ? "en" : "ar";
             if (persist) localStorage.setItem(UI_LANG_STORAGE_KEY, currentUiLang);
 
-            // Dynamic document lang & dir
             document.documentElement.lang = currentUiLang;
             document.documentElement.dir = currentUiLang === "ar" ? "rtl" : "ltr";
 
-            // Switcher button shows the OTHER language
             const swLbl = document.getElementById("lang-switcher-label");
             if (swLbl) swLbl.textContent = currentUiLang === "ar" ? "English" : "العربية";
 
-            // Title
             document.title = t("brandVersion");
 
-            // Static text nodes
             document.querySelectorAll("[data-i18n]").forEach(el => {
                 const k = el.getAttribute("data-i18n");
                 if (k && I18N[currentUiLang][k]) el.textContent = I18N[currentUiLang][k];
             });
-            // Placeholders
             document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
                 const k = el.getAttribute("data-i18n-placeholder");
                 if (k && I18N[currentUiLang][k]) el.setAttribute("placeholder", I18N[currentUiLang][k]);
             });
-            // Tooltips
             document.querySelectorAll("[data-i18n-title]").forEach(el => {
                 const k = el.getAttribute("data-i18n-title");
                 if (k && I18N[currentUiLang][k]) el.setAttribute("title", I18N[currentUiLang][k]);
             });
-            // Aria labels
             document.querySelectorAll("[data-i18n-aria]").forEach(el => {
                 const k = el.getAttribute("data-i18n-aria");
                 if (k && I18N[currentUiLang][k]) el.setAttribute("aria-label", I18N[currentUiLang][k]);
             });
 
-            // Hide Arabic-specific Tashkeel toggle in English mode
             const tashkeelRow = document.getElementById("tashkeel-toggle-row");
             if (tashkeelRow) tashkeelRow.classList.toggle("hidden", currentUiLang === "en");
 
-            // Auto-switch reading font for English (Gentium Plus) vs Arabic (Amiri)
             const targetFont = currentUiLang === "en" ? "'Gentium Plus', serif" : "'Amiri', serif";
             setReadingFontFamily(targetFont);
             const fontSel = document.getElementById("font-family-select");
             if (fontSel) fontSel.value = targetFont;
 
-            // Default Bible translation mapping: EN -> KJV, AR -> SVD
             const targetVer = currentUiLang === "en" ? "KJV" : "SVD";
             if (activeTranslation !== targetVer) {
                 activeTranslation = targetVer;
                 localStorage.setItem("agape_v13_ver", activeTranslation);
             }
 
-            // Mirror study pane direction
             const studyPane = document.getElementById("study-bible-pane");
             if (studyPane) studyPane.dir = currentUiLang === "ar" ? "rtl" : "ltr";
 
@@ -1338,7 +1312,6 @@
 
         const BOLLS_BASE = "https://bolls.life";
         const GETBIBLE_V2_BASE = "https://api.getbible.net/v2";
-        // [Cloudflare Worker API] Public workers.dev endpoint format (replace <YOUR_SUBDOMAIN> if deploying to a different account)
         const THEOLOGICAL_API_URL = "https://super-paper-3520east-agape-theology-api.jl0604432.workers.dev/api/theological-translation";
         const THEOLOGICAL_CACHE_PREFIX = "agape_theological_wording_v1_";
         const MYMEMORY_API_URL = "https://api.mymemory.translated.net/get";
@@ -1467,7 +1440,6 @@
         let wordRenderSeq = 0;
         let showDeutero = localStorage.getItem("agape_show_deutero") !== "false";
 
-        // [i18n] Default Bible translation mapped to initial UI language (en -> KJV, ar -> SVD)
         let activeTranslation = currentUiLang === "en" ? "KJV" : "SVD";
         localStorage.setItem("agape_v13_ver", activeTranslation);
         const savedSecondaryTranslation = sanitizeCode(localStorage.getItem("agape_v13_sec_ver") || "KJV", "KJV");
@@ -1570,7 +1542,24 @@
             ["Titus","tt","tit"],["Phlm","phm","phm"],["Heb","hb","heb"],["Jas","jm","jas"],["1Pet","1pe","1pe"],
             ["2Pet","2pe","2pe"],["1John","1jn","1jn"],["2John","2jn","2jn"],["3John","3jn","3jn"],["Jude","jd","jud"],["Rev","re","rev"]
         ];
-        const OSIS_BOOK_CODES = STANDARD_BOOK_CODES.map(x => x[0]);
+        const CANONICAL_OSIS_CODES = [
+            "GEN","EXO","LEV","NUM","DEU","JOS","JDG","RUT","1SA","2SA",
+            "1KI","2KI","1CH","2CH","EZR","NEH","EST","JOB","PSA","PRO",
+            "ECC","SNG","ISA","JER","LAM","EZK","DAN","HOS","JOL","AMO",
+            "OBA","JON","MIC","NAM","HAB","ZEP","HAG","ZEC","MAL","MAT",
+            "MRK","LUK","JHN","ACT","ROM","1CO","2CO","GAL","EPH","PHP",
+            "COL","1TH","2TH","1TI","2TI","TIT","PHM","HEB","JAS","1PE",
+            "2PE","1JN","2JN","3JN","JUD","REV"
+        ];
+        const OSIS_BOOK_CODES = [...CANONICAL_OSIS_CODES];
+
+        function getCanonicalBookId(bookOrNum) {
+            const rawNum = typeof bookOrNum === "object" && bookOrNum !== null ? bookOrNum.num : bookOrNum;
+            const num = Number(rawNum);
+            if (!Number.isInteger(num) || num < 1 || num > 66) return "";
+            return CANONICAL_OSIS_CODES[num - 1];
+        }
+
         function normalizeBookKey(value) {
             return String(value ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
         }
@@ -1579,7 +1568,7 @@
             if (!normalized) return 0;
             const idx = STANDARD_BOOK_CODES.findIndex((codes, i) => {
                 const book = CORE_66_BOOKS[i];
-                const aliases = [...codes, book?.en, book?.en?.replace(/^([123]) /, "$1"), String(i + 1)];
+                const aliases = [...codes, CANONICAL_OSIS_CODES[i], book?.en, book?.en?.replace(/^([123]) /, "$1"), String(i + 1)];
                 return aliases.some(alias => normalizeBookKey(alias) === normalized);
             });
             if (idx >= 0) return idx + 1;
@@ -2063,7 +2052,7 @@
             document.getElementById("atlas-sites-list").innerHTML = filtered.map(s => `<button type="button" onclick="activeAtlasSiteId='${escapeAttr(s.id)}';renderAtlasMap(false);" class="w-full text-start p-2.5 rounded-xl border text-xs flex items-center justify-between ${s.id === site.id ? "font-bold" : ""}" style="background-color:var(--bg-main);border-color:${s.id === site.id ? "var(--accent)" : "var(--border-color)"}"><span>${escapeHtml(currentUiLang === "en" ? s.nameEn : s.nameAr)}</span><span class="opacity-65">${escapeHtml(currentUiLang === "en" ? s.nameAr : s.nameEn)}</span></button>`).join("");
         }
 
-        // === Lexicon Engine (Greek/Hebrew + Strong's + Audio) ===
+        // === Lexicon Engine ===
         let lexiconAutoTimer = null, lexiconAbortController = null, lexiconRequestSeq = 0;
         function isSafeExternalTerm(raw) { const tVal = String(raw || "").trim(); return tVal.length >= 1 && tVal.length <= 64 && !/[<>`\\{}\[\]]/.test(tVal); }
         function extractPureGreek(w) { return String(w || "").replace(/\([^)]*\)/g, "").trim(); }
@@ -2433,400 +2422,367 @@ window.addEventListener('beforeunload',()=>{clearTimeout(idleTimer);channel?.clo
         }
         function toggleDeuterocanon() { showDeutero = !showDeutero; localStorage.setItem("agape_show_deutero", String(showDeutero)); syncDrawerIndicators(); books = buildBooksList(); loadChapter(); }
         function setReadingFontFamily(cssFont) { state.fontFamily = cssFont || "'Amiri', serif"; localStorage.setItem("agape_font_family", state.fontFamily); document.documentElement.style.setProperty("--reading-font", state.fontFamily); }
-        function syncCompareVerseScroll(idx, targetVerseNum) { if (!isCompareMode) return; const cmpItems = Array.from(document.querySelectorAll("#compare-verses-container .verse-item")); if (!cmpItems.length) return; let matchIdx = (targetVerseNum != null && currentCompareVerses.length) ? currentCompareVerses.findIndex(cv => Number(cv.verse) === Number(targetVerseNum)) : -1; if (matchIdx < 0) matchIdx = Math.min(idx, cmpItems.length - 1); cmpItems.forEach((el, i) => el.classList.toggle("selected", i === matchIdx)); cmpItems[matchIdx]?.scrollIntoView({ behavior: "smooth", block: "center" }); }
-        function updateBookmarkActionButton() {
-            const btn = document.getElementById("bookmark-action-btn"), badge = document.getElementById("selected-verse-bookmark-badge");
-            if (currentSelectedVerseIndex === null) return;
-            const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex], v = currentChapterVerses[currentSelectedVerseIndex]; if (!v) return;
-            const saved = state.bookmarks.some(b => b.key === `${book.num}:${chap.chapter}:${v.verse}`);
-            if (btn) { btn.style.backgroundColor = saved ? "var(--accent-gold)" : ""; btn.style.color = saved ? "#fff" : ""; btn.style.borderColor = saved ? "var(--accent-gold)" : ""; }
-            if (badge) badge.classList.toggle("hidden", !saved);
-        }
-        function selectVerse(idx, scroll) {
-            const v = currentChapterVerses[idx]; if (!v) return; currentSelectedVerseIndex = idx;
-            const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex];
+        function syncCompareVerseScroll(idx, targetVerseNum) { if (!isCompareMode) return; const c = document.getElementById("compare-verses-container"); if (!c || !c.children.length) return; let target = null; if (targetVerseNum != null) { const i = currentCompareVerses.findIndex(v => Number(v.verse) === Number(targetVerseNum)); if (i >= 0) target = c.children[i]; } if (!target) target = c.children[Math.min(idx, c.children.length - 1)]; if (target) target.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+        function selectVerse(idx, scrollIntoView = false) {
+            const v = currentChapterVerses[idx]; if (!v) return; currentSelectedVerseIndex = idx; presentationVerseIndex = idx;
+            const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex], key = `${book.num}:${chap.chapter}:${v.verse}`;
+            document.querySelectorAll("#verses-container .verse-item").forEach((el, i) => el.classList.toggle("selected", i === idx));
             document.getElementById("selected-verse-ref").textContent = `${getBookDisplayName(book)} ${chap.chapter}:${v.verse}`;
-            showShortcutsCard();
-            updateBookmarkActionButton();
-            const priItems = document.querySelectorAll("#verses-container .verse-item");
-            priItems.forEach((el, i) => el.classList.toggle("selected", i === idx));
-            if (scroll) priItems[idx]?.scrollIntoView({ behavior: "smooth", block: "center" });
+            document.getElementById("selected-verse-bookmark-badge").classList.toggle("hidden", !state.bookmarks.includes(key));
+            showShortcutsCard(); if (scrollIntoView) document.querySelectorAll("#verses-container .verse-item")[idx]?.scrollIntoView({ behavior: "smooth", block: "center" });
             syncCompareVerseScroll(idx, v.verse);
-            presentationVerseIndex = idx;
             broadcastPresentationState();
         }
-        let theologicalRequestController = null;
-        let currentTheologicalWording = "";
-        function theologicalCacheKey(book, chapter, verse, text) {
-            return THEOLOGICAL_CACHE_PREFIX + `${book.num}:${chapter}:${verse}:` + String(text || "").slice(0, 180);
+        function clearVerseSelection() { currentSelectedVerseIndex = null; document.querySelectorAll("#verses-container .verse-item").forEach(el => el.classList.remove("selected")); }
+        function toggleBookmark() { if (currentSelectedVerseIndex === null) return showToast(t("selectVerseFirst")); const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex], v = currentChapterVerses[currentSelectedVerseIndex], key = `${book.num}:${chap.chapter}:${v.verse}`, idx = state.bookmarks.indexOf(key); if (idx >= 0) { state.bookmarks.splice(idx, 1); showToast(t("bmRemoved")); } else { state.bookmarks.push(key); showToast(t("bmAdded")); } writeStorageJson("agape_bookmarks", state.bookmarks); document.getElementById("selected-verse-bookmark-badge").classList.toggle("hidden", idx >= 0); document.getElementById("bookmarks-badge")?.classList.toggle("hidden", !state.bookmarks.length); }
+        function setHighlight(color) { if (currentSelectedVerseIndex === null) return showToast(t("selectVerseFirst")); const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex], v = currentChapterVerses[currentSelectedVerseIndex], key = `${book.num}:${chap.chapter}:${v.verse}`; if (color && VALID_HIGHLIGHTS.has(color)) state.highlights[key] = color; else delete state.highlights[key]; writeStorageJson("agape_highlights", state.highlights); renderVerses("verses-container", currentChapterVerses, true); }
+        function copySelectedVerse() { if (currentSelectedVerseIndex === null) return showToast(t("selectVerseFirst")); const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex], v = currentChapterVerses[currentSelectedVerseIndex]; clearVerseSelection(); navigator.clipboard?.writeText(`«${v.text}» (${getBookDisplayName(book)} ${chap.chapter}:${v.verse})`).then(() => showToast(t("verseCopied"))); }
+        function getTheologicalCacheKey(bookNum, chapter, verse) { return `${THEOLOGICAL_CACHE_PREFIX}${bookNum}:${chapter}:${verse}`; }
+        function getSelectedVerseContext() {
+            const book = books[state.bookIndex], chap = book?.chapters[state.chapterIndex];
+            const verse = currentChapterVerses[currentSelectedVerseIndex ?? 0];
+            if (!book || !chap || !verse) return null;
+            return { book: book.num, bookName: getBookFullTitle(book), chapter: chap.chapter, verse: verse.verse, text: verse.text, translation: activeTranslation, reference: `${getBookFullTitle(book)} ${chap.chapter}:${verse.verse}` };
+        }
+        function setTheologicalStatus(msg) { const el = document.getElementById("theological-status"); if (el) el.textContent = msg; }
+        function renderTheologicalResult(data, fromCache = false) {
+            const wrap = document.getElementById("theological-result-wrap"), out = document.getElementById("theological-result"), notes = document.getElementById("theological-notes"), conf = document.getElementById("theological-confidence"), copyBtn = document.getElementById("theological-copy-btn");
+            if (out) out.textContent = data.arabic_text || "";
+            if (notes) notes.textContent = data.notes ? `${currentUiLang === "en" ? "Notes:" : "ملاحظات:"} ${data.notes}` : "";
+            if (conf) conf.textContent = [data.confidence ? `${currentUiLang === "en" ? "Confidence:" : "الثقة:"} ${data.confidence}` : "", fromCache ? t("theoCachedDevice") : ""].filter(Boolean).join(" • ");
+            if (wrap) wrap.classList.remove("hidden");
+            if (copyBtn) copyBtn.disabled = !data.arabic_text;
         }
         function generateTheologicalWording() {
-            if (currentSelectedVerseIndex === null || !currentChapterVerses[currentSelectedVerseIndex]) {
-                showToast(t("selectVerseFirst"));
-                return;
-            }
-            const book = books[state.bookIndex];
-            const chapter = book.chapters[state.chapterIndex];
-            const verse = currentChapterVerses[currentSelectedVerseIndex];
-            document.getElementById("theological-reference").textContent = `${getBookDisplayName(book)} ${chapter.chapter}:${verse.verse}`;
-            document.getElementById("theological-source-text").textContent = verse.text;
-            document.getElementById("theological-status").textContent = t("theoCanGenerate");
-            document.getElementById("theological-result-wrap").classList.add("hidden");
-            document.getElementById("theological-result").textContent = "";
-            document.getElementById("theological-notes").textContent = "";
-            document.getElementById("theological-confidence").textContent = "";
-            const copyBtn = document.getElementById("theological-copy-btn");
-            if (copyBtn) copyBtn.disabled = true;
-            currentTheologicalWording = "";
-            const cached = readStorageJson(theologicalCacheKey(book, chapter.chapter, verse.verse, verse.text), null);
-            if (cached?.draft) {
-                renderTheologicalResult(cached, t("theoCachedDevice"));
-            }
+            const ctx = getSelectedVerseContext();
+            if (!ctx) return showToast(t("theoSelectFirst"));
+            clearVerseSelection();
+            document.getElementById("theological-reference").textContent = `${ctx.reference} • ${ctx.translation}`;
+            document.getElementById("theological-source-text").textContent = ctx.text;
+            const cached = readStorageJson(getTheologicalCacheKey(ctx.book, ctx.chapter, ctx.verse), null);
+            if (cached?.arabic_text) { renderTheologicalResult(cached, true); setTheologicalStatus(t("theoCached")); }
+            else { document.getElementById("theological-result-wrap")?.classList.add("hidden"); document.getElementById("theological-copy-btn").disabled = true; setTheologicalStatus(t("theoCanGenerate")); }
             openModal("theological-modal");
         }
-        function renderTheologicalResult(data, statusText) {
-            currentTheologicalWording = String(data?.draft || data?.result || data?.text || "").trim();
-            document.getElementById("theological-result").textContent = currentTheologicalWording;
-            document.getElementById("theological-notes").textContent = data?.notes ? `${t("noteWord")}: ${data.notes}` : "";
-            document.getElementById("theological-confidence").textContent = data?.confidence ? `Confidence: ${data.confidence}` : "";
-            document.getElementById("theological-result-wrap").classList.remove("hidden");
-            document.getElementById("theological-status").textContent = statusText || "";
-            const copyBtn = document.getElementById("theological-copy-btn");
-            if (copyBtn) copyBtn.disabled = !currentTheologicalWording;
-        }
         async function requestTheologicalWording() {
-            const idx = currentSelectedVerseIndex;
-            const book = books[state.bookIndex];
-            const chapter = book?.chapters[state.chapterIndex];
-            const verse = idx === null ? null : currentChapterVerses[idx];
-            if (!book || !chapter || !verse) {
-                showToast(t("theoSelectFirst"));
-                return;
-            }
-            const cacheKey = theologicalCacheKey(book, chapter.chapter, verse.verse, verse.text);
-            const cached = readStorageJson(cacheKey, null);
-            if (cached?.draft) {
-                renderTheologicalResult(cached, t("theoCached"));
-                return;
-            }
-            if (theologicalRequestController) theologicalRequestController.abort();
-            theologicalRequestController = new AbortController();
+            const ctx = getSelectedVerseContext();
+            if (!ctx) return showToast(t("theoSelectFirst"));
             const btn = document.getElementById("theological-generate-btn");
-            const status = document.getElementById("theological-status");
-            const copyBtn = document.getElementById("theological-copy-btn");
-            if (btn) { btn.disabled = true; btn.textContent = t("btnGeneratingTheo"); }
-            if (copyBtn) copyBtn.disabled = true;
-            if (status) status.textContent = t("theoSending");
+            btn.disabled = true; btn.textContent = t("btnGeneratingTheo"); setTheologicalStatus(t("theoSending"));
             try {
-                const payload = {
-                    book: book.en,
-                    chapter: chapter.chapter,
-                    verse: verse.verse,
-                    reference: `${book.en} ${chapter.chapter}:${verse.verse}`,
-                    sourceText: verse.text,
-                    lang: currentUiLang,
-                    translation: activeTranslation,
-                    sourceContext: {
-                        bookAr: book.ar,
-                        translation: activeTranslation,
-                        language: currentUiLang
-                    }
-                };
-                const response = await fetch(THEOLOGICAL_API_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload),
-                    signal: theologicalRequestController.signal
-                });
-                const rawText = await response.text();
-                let data = {};
-                try { data = rawText ? JSON.parse(rawText) : {}; }
-                catch (_) { data = { error: rawText.slice(0, 180) }; }
-                if (!response.ok || data?.error || (!data?.draft && !data?.result && !data?.text)) {
-                    throw new Error(data?.error || `HTTP ${response.status}`);
-                }
-                const normalized = {
-                    draft: data.draft || data.result || data.text || "",
-                    notes: data.notes || "",
-                    confidence: data.confidence || ""
-                };
-                writeStorageJson(cacheKey, { ...normalized, savedAt: Date.now() });
-                renderTheologicalResult(normalized, t("theoCompleted"));
-            } catch (error) {
-                if (error?.name === "AbortError") return;
-                if (status) status.textContent = `${t("theoErrPrefix")}${error?.message || "Network error"}`;
-            } finally {
-                if (btn) { btn.disabled = false; btn.textContent = t("btnGenerateTheo"); }
-            }
+                const res = await fetch(THEOLOGICAL_API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ book: ctx.book, book_name: ctx.bookName, chapter: ctx.chapter, verse: ctx.verse, text: ctx.text, translation: ctx.translation, mode: "theological_arabic" }) });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data?.arabic_text) throw new Error(data?.error || `HTTP ${res.status}`);
+                writeStorageJson(getTheologicalCacheKey(ctx.book, ctx.chapter, ctx.verse), data);
+                renderTheologicalResult(data, false); setTheologicalStatus(t("theoCompleted"));
+            } catch (e) { setTheologicalStatus(`${t("theoErrPrefix")}${e.message || e}`); }
+            finally { btn.disabled = false; btn.textContent = t("btnGenerateTheo"); }
         }
-        function copyTheologicalWording() {
-            if (!currentTheologicalWording) { showToast(t("theoNoCopy")); return; }
-            navigator.clipboard?.writeText(currentTheologicalWording).then(() => showToast(t("theoCopied"))).catch(() => showToast(t("theoCopyFail")));
-        }
-
-        function clearVerseSelection() { currentSelectedVerseIndex = null; document.querySelectorAll(".verse-item.selected").forEach(el => el.classList.remove("selected")); }
-        function setHighlight(color) { if (currentSelectedVerseIndex === null) return; const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex], v = currentChapterVerses[currentSelectedVerseIndex], key = `${book.num}:${chap.chapter}:${v.verse}`; if (color && VALID_HIGHLIGHTS.has(color)) state.highlights[key] = color; else delete state.highlights[key]; writeStorageJson("agape_highlights", state.highlights); renderVerses("verses-container", currentChapterVerses, true); clearVerseSelection(); }
-        function toggleBookmark() {
-            if (currentSelectedVerseIndex === null) return;
-            const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex], v = currentChapterVerses[currentSelectedVerseIndex], key = `${book.num}:${chap.chapter}:${v.verse}`;
-            const i = state.bookmarks.findIndex(b => b.key === key);
-            if (i >= 0) { state.bookmarks.splice(i, 1); showToast(t("bmRemoved")); }
-            else { state.bookmarks.unshift({ key, bookNum: book.num, bookAr: book.ar, bookEn: book.en, chapter: chap.chapter, verse: v.verse, text: v.text, version: activeTranslation }); showToast(t("bmAdded")); }
-            writeStorageJson("agape_bookmarks", state.bookmarks);
-            updateBookmarkActionButton();
-            updateBookmarksBadge();
-        }
-        function updateBookmarksBadge() { const el = document.getElementById("bookmarks-badge"); if (el) el.classList.toggle("hidden", !state.bookmarks.length && !Object.keys(state.notes || {}).length); }
-        function copySelectedVerse() { if (currentSelectedVerseIndex === null) return; const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex], v = currentChapterVerses[currentSelectedVerseIndex]; navigator.clipboard?.writeText(`«${v.text}» (${getBookDisplayName(book)} ${chap.chapter}:${v.verse})`).then(() => showToast(t("verseCopied"))); clearVerseSelection(); }
-
-        function setTheme(theme) { state.theme = theme; localStorage.setItem("agape_theme", theme); document.body.setAttribute("data-theme", theme); syncDrawerIndicators(); }
-        function setFontSize(sz) { state.fontSize = Math.max(16, Math.min(38, sz)); localStorage.setItem("agape_font_size", String(state.fontSize)); document.getElementById("verses-container").style.fontSize = `${state.fontSize}px`; document.getElementById("compare-verses-container").style.fontSize = `${state.fontSize}px`; syncDrawerIndicators(); }
-        function toggleTashkeel() { state.showTashkeel = !state.showTashkeel; localStorage.setItem("agape_tashkeel", String(state.showTashkeel)); syncDrawerIndicators(); renderVerses("verses-container", currentChapterVerses, true); }
-        function openModal(id) { document.getElementById(id)?.classList.remove("hidden"); if (id === "bookmarks-modal") renderBookmarksList(); if (id === "search-modal") setTimeout(() => document.getElementById("search-input")?.focus(), 80); }
-        function closeModal(id) { document.getElementById(id)?.classList.add("hidden"); }
-        function renderBookmarksList() {
-            const el = document.getElementById("saved-list-container");
-            const noteEntries = Object.entries(state.notes || {}).filter(([, val]) => String(val || "").trim());
-            const bmHtml = state.bookmarks.length ? state.bookmarks.map(b => {
-                const name = currentUiLang === "en" ? (b.bookEn || b.bookAr) : b.bookAr;
-                return `<div class="p-3 rounded-xl border" style="border-color:var(--border-color)"><div class="flex justify-between text-xs font-bold mb-1" style="color:var(--accent)"><span>${escapeHtml(name)} ${b.chapter}:${b.verse}</span><button type="button" onclick="currentBook=${b.bookNum};currentChapter=${b.chapter};closeModal('bookmarks-modal');loadChapter();">${escapeHtml(t("openBtn"))}</button></div><p class="text-sm font-amiri">${escapeHtml(b.text)}</p></div>`;
-            }).join("") : `<p class="text-center text-xs opacity-60 py-4">${escapeHtml(t("noBookmarks"))}</p>`;
-            const notesHtml = noteEntries.length ? `<div class="pt-3 mt-3 border-t space-y-2" style="border-color:var(--border-color)"><div class="text-xs font-bold opacity-70">${escapeHtml(t("savedNotesLabel"))} (${noteEntries.length})</div>${noteEntries.map(([k, txt]) => { const [bNum, cNum, vNum] = k.split(":").map(Number); const bk = books.find(x => x.num === bNum); const bkName = bk ? getBookDisplayName(bk) : `${t("ariaBook")} ${bNum}`; return `<div class="p-3 rounded-xl border" style="border-color:var(--border-color)"><div class="flex justify-between text-xs font-bold mb-1" style="color:var(--accent-gold)"><span>✎ ${escapeHtml(bkName)} ${cNum}:${vNum}</span><button type="button" onclick="currentBook=${bNum};currentChapter=${cNum};closeModal('bookmarks-modal');loadChapter();">${escapeHtml(t("openBtn"))}</button></div><p class="text-xs leading-relaxed">${escapeHtml(txt)}</p></div>`; }).join("")}</div>` : "";
-            el.innerHTML = bmHtml + notesHtml;
-        }
-        function collectCachedScopeVerses(scope) {
-            const items = [];
-            for (const [k, val] of chapterMemoryCache.entries()) {
-                const m = k.match(new RegExp(`^${CACHE_PREFIX}ch_([^_]+)_(\\d+)_(\\d+)$`));
-                if (!m || !Array.isArray(val?.verses)) continue;
-                const bNum = Number(m[2]), cNum = Number(m[3]);
-                if (scope === "OT" && bNum >= 40 && bNum <= 66) continue;
-                if (scope === "NT" && (bNum < 40 || bNum > 66)) continue;
-                const bk = books.find(b => b.num === bNum);
-                val.verses.forEach(v => items.push({ bookNum: bNum, bookName: bk ? getBookDisplayName(bk) : String(bNum), chapter: cNum, verse: v.verse, text: v.text, _norm: v._norm || normalizeArabicSearch(v.text) }));
-            }
-            return items;
-        }
-        function performLocalSearch(raw) {
-            const q = normalizeArabicSearch(raw), scope = document.getElementById("search-scope-select")?.value || "chapter", out = document.getElementById("search-results");
-            if (q.length < 2) { out.innerHTML = `<p class="text-center text-xs opacity-60 py-6">${escapeHtml(t("searchMinChars"))}</p>`; document.getElementById("search-stats").textContent = ""; return; }
-            const pool = scope === "chapter" ? currentChapterVerses.map(v => ({ bookNum: currentBook, bookName: getBookDisplayName(books[state.bookIndex]), chapter: currentChapter, verse: v.verse, text: v.text, _norm: v._norm || normalizeArabicSearch(v.text) })) : collectCachedScopeVerses(scope);
-            const hits = pool.filter(v => (v._norm || normalizeArabicSearch(v.text)).includes(q)).slice(0, 60);
-            document.getElementById("search-stats").textContent = `${t("searchResultsLbl")}: ${hits.length}`;
-            out.innerHTML = hits.map(v => `<button type="button" onclick="currentBook=${v.bookNum};currentChapter=${v.chapter};closeModal('search-modal');loadChapter().then(()=>selectVerse(${Math.max(0, v.verse - 1)},true));" class="w-full text-start p-3 rounded-xl border" style="border-color:var(--border-color)"><div class="text-xs font-bold mb-1" style="color:var(--accent)">${escapeHtml(v.bookName)} ${v.chapter}:${v.verse}</div><div class="text-sm font-amiri">${escapeHtml(v.text)}</div></button>`).join("") || `<p class="text-center text-xs opacity-60 py-6">${escapeHtml(t("noResults"))}</p>`;
-        }
-        function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.remove("opacity-0"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add("opacity-0"), 2200); }
-        function clearBibleCache() { Object.keys(localStorage).filter(k => k.startsWith(CACHE_PREFIX)).forEach(k => localStorage.removeItem(k)); chapterMemoryCache.clear(); showToast(t("cacheCleared")); }
-        function downloadOfflineReader() {
-            const copy = document.documentElement.cloneNode(true), embedded = copy.querySelector("#embedded-local-translations-data");
-            if (embedded) embedded.textContent = JSON.stringify(localTranslationsStore);
-            const blob = new Blob(["<!DOCTYPE html>\n" + copy.outerHTML], { type: "text/html;charset=utf-8" }), a = document.createElement("a");
-            a.href = URL.createObjectURL(blob); a.download = "East-Agape-v1.1.0-Offline.html"; a.click(); URL.revokeObjectURL(a.href);
-        }
-
-        // === Study Bible Commentary (English + Arabic auto-translation) ===
+        function copyTheologicalWording() { const txt = document.getElementById("theological-result")?.textContent?.trim(); if (!txt) return showToast(t("theoNoCopy")); navigator.clipboard?.writeText(txt).then(() => showToast(t("theoCopied"))).catch(() => showToast(t("theoCopyFail"))); }
+        let studyBibleActive = false;
+        let studyCommentator = localStorage.getItem("agape_study_commentator") || "matthew-henry";
+        let studyArabicMode = localStorage.getItem("agape_study_ar_mode") !== "false";
         const STUDY_API_BASE = "https://bible-api.com";
         const STUDY_COMMENTARY_API_BASE = "https://bible.helloao.org/api/c";
         const STUDY_CACHE_PREFIX = "agape_study_v1_";
         const STUDY_TRANSLATION_CACHE_KEY = "agape_study_ar_cache_v1";
-        let studyBibleActive = false;
-        let studyArabicMode = localStorage.getItem("agape_study_arabic") !== "false";
-        let studyCommentator = localStorage.getItem("agape_study_commentator") || "matthew-henry";
+        const COMMENTATOR_ALIAS_MAP = {
+            "matthew-henry": "matthew-henry",
+            "adam-clarke": "adam-clarke",
+            "john-gill": "john-gill",
+            "jamieson-fausset-brown": "jamieson-fausset-brown"
+        };
         let studyTranslationCache = readStorageJson(STUDY_TRANSLATION_CACHE_KEY, {});
-        let studyAbortController = null;
-        let studyRequestSeq = 0;
+        const studyMemoryCache = new Map();
 
-        function setStudyStatus(message) { const el = document.getElementById("study-status"); if (el) el.textContent = message; }
-        function updateStudyLanguageUi() {
-            const toggle = document.getElementById("study-language-toggle");
-            const label = document.getElementById("study-language-label");
-            const pane = document.getElementById("study-bible-pane");
-            if (toggle) toggle.checked = studyArabicMode;
-            if (label) label.textContent = studyArabicMode ? "AR" : "EN";
-            if (pane) pane.style.direction = studyArabicMode ? "rtl" : "ltr";
+        function normalizeStudyAuthorId(authorId) {
+            const key = String(authorId || "").trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+            return COMMENTATOR_ALIAS_MAP[key] || key || "matthew-henry";
         }
-        function setStudyArabic(isArabic) {
-            studyArabicMode = Boolean(isArabic);
-            localStorage.setItem("agape_study_arabic", String(studyArabicMode));
-            updateStudyLanguageUi();
-            if (studyBibleActive) loadStudyCommentary(books[state.bookIndex], books[state.bookIndex].chapters[state.chapterIndex].chapter);
+
+        function getCommentaryCacheKey(authorId, bookOrNum, chapterNum, lang = "en") {
+            const author = normalizeStudyAuthorId(authorId);
+            const bookId = getCanonicalBookId(bookOrNum);
+            const chap = Math.max(1, Number(chapterNum) || 1);
+            const normLang = String(lang || "en").toLowerCase() === "ar" ? "ar" : "en";
+            return `commentary_${author}_${bookId}_${chap}_${normLang}`;
         }
-        function changeStudyCommentator(id) {
-            studyCommentator = id || "matthew-henry";
-            localStorage.setItem("agape_study_commentator", studyCommentator);
-            if (studyBibleActive) loadStudyCommentary(books[state.bookIndex], books[state.bookIndex].chapters[state.chapterIndex].chapter);
+
+        function readStudyLocalCache(key) {
+            if (studyMemoryCache.has(key)) return studyMemoryCache.get(key);
+            const ls = readStorageJson(key, null);
+            if (ls && Array.isArray(ls.notes) && ls.notes.length) {
+                studyMemoryCache.set(key, ls);
+                return ls;
+            }
+            const legacy = readStorageJson(`${STUDY_CACHE_PREFIX}${key}`, null);
+            if (legacy && Array.isArray(legacy.notes) && legacy.notes.length) {
+                studyMemoryCache.set(key, legacy);
+                return legacy;
+            }
+            return null;
         }
+
+        async function readStudyCacheAny(key) {
+            const local = readStudyLocalCache(key);
+            if (local) return local;
+            const idb = await readIdbChapter(`${STUDY_CACHE_PREFIX}${key}`);
+            if (idb && Array.isArray(idb.notes) && idb.notes.length) {
+                studyMemoryCache.set(key, idb);
+                writeStorageJson(key, idb);
+                return idb;
+            }
+            return null;
+        }
+
+        function writeStudyCacheAny(key, payload) {
+            const safePayload = { ts: Date.now(), notes: Array.isArray(payload?.notes) ? payload.notes : [], source: payload?.source || "cache" };
+            studyMemoryCache.set(key, safePayload);
+            writeStorageJson(key, safePayload);
+            writeIdbChapter(`${STUDY_CACHE_PREFIX}${key}`, safePayload);
+        }
+
+        function syncStudyDirection() {
+            const contentEl = document.getElementById("study-commentary-content");
+            const paneEl = document.getElementById("study-bible-pane");
+            if (contentEl) {
+                const dir = studyArabicMode ? "rtl" : "ltr";
+                contentEl.setAttribute("dir", dir);
+                contentEl.style.direction = dir;
+                contentEl.style.textAlign = studyArabicMode ? "right" : "left";
+            }
+            if (paneEl) {
+                paneEl.dir = studyArabicMode ? "rtl" : "ltr";
+            }
+        }
+
         function toggleStudyBible() {
             studyBibleActive = !studyBibleActive;
-            const pane = document.getElementById("study-bible-pane");
-            const grid = document.getElementById("reading-grid");
-            pane.classList.toggle("hidden", !studyBibleActive);
+            const grid = document.getElementById("reading-grid"), pane = document.getElementById("study-bible-pane"), sel = document.getElementById("study-commentator"), toggle = document.getElementById("study-language-toggle"), label = document.getElementById("study-language-label");
             grid.classList.toggle("study-layout", studyBibleActive);
             grid.classList.toggle("study-layout-compare", studyBibleActive && isCompareMode);
+            pane.classList.toggle("hidden", !studyBibleActive);
             syncMainContainerWidth();
-            document.getElementById("study-commentator").value = studyCommentator;
-            updateStudyLanguageUi();
+            if (sel) sel.value = studyCommentator;
+            if (toggle) toggle.checked = studyArabicMode;
+            if (label) label.textContent = studyArabicMode ? "AR" : "EN";
+            syncStudyDirection();
             if (studyBibleActive) loadStudyCommentary(books[state.bookIndex], books[state.bookIndex].chapters[state.chapterIndex].chapter);
         }
-        function stripStudyHtml(raw) {
-            const tmp = document.createElement("div");
-            tmp.innerHTML = String(raw || "").replace(/<br\s*\/?>/gi, "\n");
-            return (tmp.textContent || tmp.innerText || "").replace(/\s+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+        function changeStudyCommentator(val) { studyCommentator = normalizeStudyAuthorId(val); localStorage.setItem("agape_study_commentator", studyCommentator); loadStudyCommentary(books[state.bookIndex], books[state.bookIndex].chapters[state.chapterIndex].chapter); }
+        function setStudyArabic(checked) {
+            studyArabicMode = Boolean(checked);
+            localStorage.setItem("agape_study_ar_mode", String(studyArabicMode));
+            const label = document.getElementById("study-language-label");
+            if (label) label.textContent = studyArabicMode ? "AR" : "EN";
+            syncStudyDirection();
+            loadStudyCommentary(books[state.bookIndex], books[state.bookIndex].chapters[state.chapterIndex].chapter);
         }
-        function extractStudySections(data) {
-            const items = data?.chapter?.content || data?.content || data?.commentary || data?.verses || [];
-            const out = [];
-            (Array.isArray(items) ? items : []).forEach((item, index) => {
-                if (!item) return;
-                const rawText = Array.isArray(item.content) ? item.content.map(c => typeof c === "string" ? c : (c?.text || c?.note || "")).join(" ") : (item.text || item.comment || item.content || "");
-                const text = stripStudyHtml(rawText);
-                if (!text) return;
-                const verse = item.number || item.verse || item.verseNumber || "";
-                const heading = item.heading || item.title || (verse ? `${currentUiLang === "en" ? "Verse" : "آية"} ${verse}` : `${currentUiLang === "en" ? "Note" : "ملاحظة"} ${index + 1}`);
-                out.push({ verse: String(verse), heading: stripStudyHtml(heading), text });
-            });
-            if (!out.length && typeof data?.text === "string") out.push({ verse: "", heading: currentUiLang === "en" ? "Chapter Summary" : "ملخص الإصحاح", text: stripStudyHtml(data.text) });
-            return out;
+        function extractCommentaryNotes(data, book, chapterNum) {
+            const items = Array.isArray(data?.chapter?.content) ? data.chapter.content : Array.isArray(data?.content) ? data.content : Array.isArray(data?.comments) ? data.comments : [];
+            const notes = [];
+            for (const item of items) {
+                if (typeof item === "string") { const t = sanitizeVerseText(item); if (t) notes.push({ verse: "", heading: "", text: t }); continue; }
+                const heading = sanitizeVerseText(item.heading || item.title || "");
+                const verse = item.verse ?? item.verseStart ?? item.number ?? "";
+                const parts = Array.isArray(item.content) ? item.content.map(p => typeof p === "string" ? p : (p?.text || p?.verseText || "")).join("\n") : (item.text || item.comment || "");
+                const text = sanitizeVerseText(parts);
+                if (text || heading) notes.push({ verse: verse ? String(verse) : "", heading, text });
+            }
+            if (!notes.length && data?.text) notes.push({ verse: "", heading: `${book.en} ${chapterNum}`, text: sanitizeVerseText(data.text) });
+            return notes;
         }
-        async function translateStudyChunk(text, signal) {
-            const clean = String(text || "").trim();
-            if (!clean) return "";
-            const key = "en-ar:" + clean;
+        function splitStudyTextChunks(text, maxLen = 420) {
+            const chunks = [];
+            const paragraphs = String(text || "").split(/\n+/);
+            for (const para of paragraphs) {
+                const clean = para.trim();
+                if (!clean) continue;
+                if (clean.length <= maxLen) { chunks.push(clean); continue; }
+                const sentences = clean.match(/[^.!?؟؛\n]+[.!?؟؛]?/g) || [clean];
+                let cur = "";
+                for (const s of sentences) {
+                    const part = s.trim();
+                    if (!part) continue;
+                    if ((cur + " " + part).trim().length > maxLen) {
+                        if (cur) chunks.push(cur.trim());
+                        cur = part;
+                    } else {
+                        cur = cur ? `${cur} ${part}` : part;
+                    }
+                }
+                if (cur) chunks.push(cur.trim());
+            }
+            return chunks;
+        }
+        async function translateStudyChunk(chunk) {
+            const key = chunk.slice(0, 120) + "::" + chunk.length;
             if (studyTranslationCache[key]) return studyTranslationCache[key];
             try {
-                const url = `${MYMEMORY_API_URL}?q=${encodeURIComponent(clean)}&langpair=en|ar`;
-                const res = await fetch(url, { signal });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const res = await fetch(`${MYMEMORY_API_URL}?q=${encodeURIComponent(chunk)}&langpair=en|ar`);
                 const data = await res.json();
-                const translated = sanitizeVerseText(data?.responseData?.translatedText || "");
-                if (translated && !/MYMEMORY/i.test(translated)) {
-                    studyTranslationCache[key] = translated;
+                const out = sanitizeVerseText(data?.responseData?.translatedText || "");
+                if (out && !/MYMEMORY|QUERY LENGTH/i.test(out)) {
+                    studyTranslationCache[key] = out;
                     writeStorageJson(STUDY_TRANSLATION_CACHE_KEY, studyTranslationCache);
-                    return translated;
+                    return out;
                 }
-            } catch (err) { if (err?.name === "AbortError") throw err; }
-            return clean;
+            } catch (_) {}
+            return chunk;
         }
-        async function translateStudyText(text, signal) {
-            const chunks = [];
-            let rest = String(text || "").trim();
-            while (rest.length > 0) {
-                if (rest.length <= 420) { chunks.push(rest); break; }
-                let cut = rest.lastIndexOf(". ", 420);
-                if (cut < 180) cut = rest.lastIndexOf(" ", 420);
-                if (cut < 120) cut = 420;
-                chunks.push(rest.slice(0, cut + 1).trim());
-                rest = rest.slice(cut + 1).trim();
+        async function translateStudyText(text) {
+            const chunks = splitStudyTextChunks(text);
+            if (!chunks.length) return "";
+            const translated = [];
+            for (let i = 0; i < chunks.length; i += 3) {
+                const batch = chunks.slice(i, i + 3);
+                const part = await Promise.all(batch.map(translateStudyChunk));
+                translated.push(...part);
             }
-            const out = [];
-            for (const chunk of chunks) out.push(await translateStudyChunk(chunk, signal));
-            return out.join(" ");
+            return translated.join("\n\n");
         }
-        function renderStudySections(sections) {
-            const target = document.getElementById("study-commentary-content");
-            target.replaceChildren();
-            sections.forEach(sec => {
-                const article = document.createElement("article");
-                article.className = "study-note";
-                if (sec.verse) article.dataset.studyVerse = sec.verse;
-                const h4 = document.createElement("h4"); h4.textContent = sec.heading;
-                const p = document.createElement("p"); p.textContent = sec.text;
-                article.append(h4, p);
-                target.appendChild(article);
-            });
+        async function translateStudyNotes(notes) {
+            const out = [];
+            for (const n of notes) {
+                const heading = n.heading ? await translateStudyText(n.heading) : "";
+                const text = n.text ? await translateStudyText(n.text) : "";
+                out.push({ verse: n.verse || "", heading, text });
+            }
+            return out;
+        }
+        function renderStudyNotes(notes, commentatorName, book, chapterNum, isArabic, isFallback = false) {
+            const container = document.getElementById("study-commentary-content");
+            syncStudyDirection();
+            container.innerHTML = notes.map(n => {
+                const verseBadge = n.verse ? `<span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full me-1.5" style="background:var(--accent-soft);color:var(--accent-gold);">${isArabic ? "آية" : "v."} ${escapeHtml(n.verse)}</span>` : "";
+                const title = n.heading ? `<h4>${verseBadge}${escapeHtml(n.heading)}</h4>` : (verseBadge ? `<div class="mb-1">${verseBadge}</div>` : "");
+                const verseAttr = n.verse ? ` data-study-verse="${escapeAttr(n.verse)}"` : "";
+                return `<article class="study-note"${verseAttr}>${title}<p>${escapeHtml(n.text)}</p></article>`;
+            }).join("");
+            const status = document.getElementById("study-status");
+            if (isFallback) status.textContent = currentUiLang === "en" ? "Commentary unavailable for this chapter; showing Bible text." : "الشرح غير متاح حالياً لهذا الإصحاح — عرض النص الكتابي.";
+            else status.textContent = `${commentatorName} • ${isArabic ? "ترجمة تلقائية للعربية" : "English"}`;
         }
         async function loadStudyCommentary(book, chapterNum) {
-            if (!book || !chapterNum) return;
-            if (studyAbortController) studyAbortController.abort();
-            studyAbortController = new AbortController();
-            const { signal } = studyAbortController;
-            const seq = ++studyRequestSeq;
-            const target = document.getElementById("study-commentary-content");
-            target.replaceChildren();
-            document.getElementById("study-chapter-label").textContent = `${getBookFullTitle(book)} — ${t("theChapter")} ${chapterNum}`;
-            setStudyStatus(t("studyLoading"));
+            const authorId = normalizeStudyAuthorId(studyCommentator);
+            const osisCode = getCanonicalBookId(book);
+            const chapInt = Math.max(1, Number(chapterNum) || 1);
+            const label = document.getElementById("study-chapter-label"), status = document.getElementById("study-status"), content = document.getElementById("study-commentary-content");
+            const commentatorName = document.querySelector(`#study-commentator option[value="${authorId}"]`)?.textContent || authorId;
+            label.textContent = `${getBookFullTitle(book)} ${chapInt} (${osisCode}) • ${commentatorName}`;
+            syncStudyDirection();
+            status.textContent = t("studyLoading");
+            content.innerHTML = "";
 
-            if (Number(book.num) > 66) {
-                setStudyStatus(currentUiLang === "en" ? "This commentary covers the 66 canonical books." : "الشرح المتاح حالياً يغطي الأسفار الـ66 القانونية.");
-                return;
+            const arCacheKey = getCommentaryCacheKey(authorId, book, chapInt, "ar");
+            const enCacheKey = getCommentaryCacheKey(authorId, book, chapInt, "en");
+
+            if (studyArabicMode) {
+                const cachedAr = await readStudyCacheAny(arCacheKey);
+                if (cachedAr?.notes?.length) {
+                    renderStudyNotes(cachedAr.notes, commentatorName, book, chapInt, true, false);
+                    return;
+                }
+            } else {
+                const cachedEn = await readStudyCacheAny(enCacheKey);
+                if (cachedEn?.notes?.length) {
+                    renderStudyNotes(cachedEn.notes, commentatorName, book, chapInt, false, false);
+                    return;
+                }
             }
-            const bookCode = OSIS_BOOK_CODES[book.num - 1];
-            const cacheKey = `${STUDY_CACHE_PREFIX}${studyCommentator}_${bookCode}_${chapterNum}`;
-            let sections = readStorageJson(cacheKey, null);
-            try {
-                if (!sections) {
-                    const url = `${STUDY_COMMENTARY_API_BASE}/${encodeURIComponent(studyCommentator)}/${encodeURIComponent(bookCode)}/${chapterNum}.json`;
-                    const res = await fetch(url, { signal });
+
+            let enNotes = await readStudyCacheAny(enCacheKey);
+            if (!enNotes?.notes?.length && osisCode) {
+                try {
+                    const url = `${STUDY_COMMENTARY_API_BASE}/${encodeURIComponent(authorId)}/${encodeURIComponent(osisCode)}/${chapInt}.json`;
+                    const res = await fetch(url);
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
                     const data = await res.json();
-                    sections = extractStudySections(data);
-                    if (!sections.length) throw new Error("Empty commentary");
-                    writeStorageJson(cacheKey, sections);
-                }
-                if (seq !== studyRequestSeq) return;
-                if (studyArabicMode) {
-                    setStudyStatus(currentUiLang === "en" ? "Translating commentary to Arabic…" : "جارٍ ترجمة الشرح إلى العربية…");
-                    renderStudySections(sections);
-                    const translated = [];
-                    for (const sec of sections) {
-                        const heading = await translateStudyText(sec.heading, signal);
-                        const text = await translateStudyText(sec.text, signal);
-                        if (seq !== studyRequestSeq) return;
-                        translated.push({ ...sec, heading, text });
-                        renderStudySections([...translated, ...sections.slice(translated.length)]);
-                    }
-                    setStudyStatus(currentUiLang === "en" ? "Arabic translation loaded (cached locally)." : "تم تحميل الترجمة العربية للشرح وحفظها محلياً.");
-                } else {
-                    renderStudySections(sections);
-                    setStudyStatus(currentUiLang === "en" ? "Showing English commentary." : "عرض الشرح بالإنجليزية.");
-                }
-            } catch (err) {
-                if (err?.name === "AbortError" || seq !== studyRequestSeq) return;
-                setStudyStatus(currentUiLang === "en" ? "Commentary unavailable for this chapter." : "الشرح غير متاح حالياً لهذا الإصحاح.");
-                try {
-                    const fallbackUrl = `${STUDY_API_BASE}/${encodeURIComponent(`${book.en} ${chapterNum}`)}`;
-                    const fallbackRes = await fetch(fallbackUrl, { signal });
-                    if (fallbackRes.ok) {
-                        const fallbackData = await fallbackRes.json();
-                        if (fallbackData?.text && seq === studyRequestSeq) {
-                            renderStudySections([{ verse: "", heading: `${book.en} ${chapterNum} (KJV / WEB)`, text: fallbackData.text.trim() }]);
-                        }
+                    const parsedNotes = extractCommentaryNotes(data, book, chapInt);
+                    if (parsedNotes.length) {
+                        enNotes = { notes: parsedNotes, source: "helloao" };
+                        writeStudyCacheAny(enCacheKey, enNotes);
                     }
                 } catch (_) {}
             }
-        }
 
-        // Global UI Event Listeners
-        document.addEventListener("click", (e) => {
-            if (!e.target.closest("#primary-custom-dropdown")) document.getElementById("primary-dropdown-panel")?.classList.add("hidden");
-            if (!e.target.closest("#secondary-custom-dropdown")) document.getElementById("secondary-dropdown-panel")?.classList.add("hidden");
-            if (e.target.classList?.contains("modal-overlay")) e.target.classList.add("hidden");
-        });
+            if (enNotes?.notes?.length) {
+                if (studyArabicMode) {
+                    status.textContent = currentUiLang === "en" ? "Translating commentary to Arabic..." : "جارٍ ترجمة الشرح إلى العربية...";
+                    const arNotes = await translateStudyNotes(enNotes.notes);
+                    writeStudyCacheAny(arCacheKey, { notes: arNotes, source: "auto-ar" });
+                    renderStudyNotes(arNotes, commentatorName, book, chapInt, true, false);
+                } else {
+                    renderStudyNotes(enNotes.notes, commentatorName, book, chapInt, false, false);
+                }
+                return;
+            }
+
+            try {
+                const res = await fetch(`${STUDY_API_BASE}/${encodeURIComponent(book.en)} ${chapInt}`);
+                const data = await res.json();
+                const fallbackNotes = [{ verse: "", heading: `${getBookFullTitle(book)} ${chapInt}`, text: sanitizeVerseText(data.text || "") }];
+                if (studyArabicMode) {
+                    const arFallback = await translateStudyNotes(fallbackNotes);
+                    renderStudyNotes(arFallback, commentatorName, book, chapInt, true, true);
+                } else {
+                    renderStudyNotes(fallbackNotes, commentatorName, book, chapInt, false, true);
+                }
+            } catch (_) {
+                status.textContent = currentUiLang === "en" ? "Commentary unavailable" : "الشرح غير متاح حالياً لهذا الإصحاح";
+            }
+        }
+        function setTheme(theme) { state.theme = ["light", "sepia", "dark"].includes(theme) ? theme : "sepia"; document.body.setAttribute("data-theme", state.theme); localStorage.setItem("agape_theme", state.theme); syncDrawerIndicators(); }
+        function setFontSize(px) { state.fontSize = Math.max(16, Math.min(38, px)); presentationFontSize = state.fontSize * 2; localStorage.setItem("agape_font_size", String(state.fontSize)); document.getElementById("verses-container").style.fontSize = `${state.fontSize}px`; document.getElementById("compare-verses-container").style.fontSize = `${state.fontSize}px`; syncDrawerIndicators(); broadcastPresentationState(); }
+        function toggleTashkeel() { state.showTashkeel = !state.showTashkeel; localStorage.setItem("agape_tashkeel", String(state.showTashkeel)); renderVerses("verses-container", currentChapterVerses, true); if (isCompareMode && currentCompareVerses.length) renderVerses("compare-verses-container", currentCompareVerses, false); broadcastPresentationState(); }
+        function openModal(id) { document.getElementById(id)?.classList.remove("hidden"); if (id === "bookmarks-modal") renderBookmarksModal(); if (id === "search-modal") { document.getElementById("search-input")?.focus(); performLocalSearch(document.getElementById("search-input")?.value || ""); } }
+        function closeModal(id) { document.getElementById(id)?.classList.add("hidden"); }
+        function performLocalSearch(raw) {
+            const q = normalizeArabicSearch(raw), scope = document.getElementById("search-scope-select")?.value || "chapter", stats = document.getElementById("search-stats"), out = document.getElementById("search-results");
+            if (q.length < 2) { stats.textContent = t("searchMinChars"); out.innerHTML = ""; return; }
+            const results = [];
+            if (scope === "chapter") { const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex]; currentChapterVerses.forEach(v => { if ((v._norm || normalizeArabicSearch(v.text)).includes(q)) results.push({ bookNum: book.num, bookName: getBookDisplayName(book), chapter: chap.chapter, verse: v.verse, text: v.text }); }); }
+            else { const ver = sanitizeCode(activeTranslation, "SVD"); for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k || !k.startsWith(`${CACHE_PREFIX}ch_${ver}_`)) continue; const parts = k.split("_"); const bNum = Number(parts[parts.length - 2]), chNum = Number(parts[parts.length - 1]); const book = books.find(b => b.num === bNum); if (!book || (scope === "OT" && book.t !== "OT") || (scope === "NT" && book.t !== "NT")) continue; const cached = readStorageJson(k, null); (cached?.verses || []).forEach(v => { if (normalizeArabicSearch(v.text).includes(q)) results.push({ bookNum: bNum, bookName: getBookDisplayName(book), chapter: chNum, verse: v.verse, text: v.text }); }); } }
+            stats.textContent = `${t("searchResultsLbl")}: ${results.length}`;
+            out.innerHTML = results.slice(0, 80).map(r => `<button type="button" onclick="currentBook=${r.bookNum};currentChapter=${r.chapter};closeModal('search-modal');loadChapter();" class="w-full text-start p-3 rounded-xl border hover:opacity-90" style="border-color:var(--border-color)"><div class="text-xs font-bold mb-1" style="color:var(--accent)">${escapeHtml(r.bookName)} ${r.chapter}:${r.verse}</div><div class="text-sm font-amiri">${escapeHtml(r.text)}</div></button>`).join("") || `<p class="text-center text-xs opacity-60 py-6">${escapeHtml(t("noResults"))}</p>`;
+        }
+        function renderBookmarksModal() {
+            const el = document.getElementById("saved-list-container"), notesEntries = Object.entries(state.notes || {});
+            const bmHtml = state.bookmarks.length ? state.bookmarks.map(key => { const [bNum, ch, v] = key.split(":").map(Number); const book = books.find(b => b.num === bNum); return `<div class="p-3 rounded-xl border flex justify-between items-center" style="border-color:var(--border-color)"><span class="text-xs font-bold">★ ${escapeHtml(book ? getBookDisplayName(book) : String(bNum))} ${ch}:${v}</span><button type="button" onclick="currentBook=${bNum};currentChapter=${ch};closeModal('bookmarks-modal');loadChapter();" class="action-btn px-2.5 py-1 rounded-lg text-xs font-bold">${escapeHtml(t("openBtn"))}</button></div>`; }).join("") : `<p class="text-xs opacity-60 text-center py-3">${escapeHtml(t("noBookmarks"))}</p>`;
+            const notesHtml = notesEntries.length ? `<div class="text-xs font-bold opacity-75 pt-2">${escapeHtml(t("savedNotesLabel"))}</div>` + notesEntries.map(([key, noteText]) => { const [bNum, ch, v] = key.split(":").map(Number); const book = books.find(b => b.num === bNum); return `<div class="p-3 rounded-xl border space-y-1" style="border-color:var(--border-color)"><div class="flex justify-between items-center"><span class="text-xs font-bold" style="color:var(--accent)">✎ ${escapeHtml(book ? getBookDisplayName(book) : String(bNum))} ${ch}:${v}</span><button type="button" onclick="currentBook=${bNum};currentChapter=${ch};closeModal('bookmarks-modal');loadChapter();" class="action-btn px-2 py-0.5 rounded-lg text-[11px] font-bold">${escapeHtml(t("openBtn"))}</button></div><p class="text-xs opacity-90">${escapeHtml(noteText)}</p></div>`; }).join("") : "";
+            el.innerHTML = bmHtml + notesHtml;
+        }
+        function clearBibleCache() { const keep = new Set([UI_LANG_STORAGE_KEY, "agape_theme", "agape_font_family", "agape_font_size", "agape_tashkeel", "agape_show_deutero", "agape_v13_ver", "agape_v13_sec_ver", "agape_bookmarks", "agape_highlights", "agape_notes", LOCAL_TRANSLATIONS_KEY, "agape_study_commentator", "agape_study_ar_mode"]); Object.keys(localStorage).forEach(k => { if (!keep.has(k)) localStorage.removeItem(k); }); chapterMemoryCache.clear(); studyMemoryCache.clear(); studyTranslationCache = {}; showToast(t("cacheCleared")); }
+        function downloadOfflineReader() {
+            const clone = document.documentElement.cloneNode(true);
+            const emb = clone.querySelector("#embedded-local-translations-data");
+            const safeLocal = Object.fromEntries(Object.entries(localTranslationsStore).map(([k, v]) => [k, { ...v, booksMap: v.booksMap || {} }]));
+            if (emb) emb.textContent = JSON.stringify(safeLocal);
+            const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+            const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "agape-east-offline.html"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1200);
+        }
+        function showToast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.remove("opacity-0"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add("opacity-0"), 2400); }
+
+        document.addEventListener("click", (e) => { if (!e.target.closest("#primary-custom-dropdown")) document.getElementById("primary-dropdown-panel")?.classList.add("hidden"); if (!e.target.closest("#secondary-custom-dropdown")) document.getElementById("secondary-dropdown-panel")?.classList.add("hidden"); });
         document.addEventListener("keydown", (e) => {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openModal("search-modal"); }
-            if (e.key === "Escape") { closeToolsDrawer(); document.querySelectorAll(".modal-overlay:not(.hidden)").forEach(m => m.classList.add("hidden")); closeAiPopover(); }
+            if (e.key === "Escape") { closeToolsDrawer(); closeAiPopover(); document.querySelectorAll(".modal-overlay").forEach(m => m.classList.add("hidden")); }
         });
-        window.addEventListener("scroll", () => {
-            const doc = document.documentElement;
-            const total = doc.scrollHeight - doc.clientHeight;
-            const pct = total > 0 ? Math.min(100, Math.max(0, (window.scrollY / total) * 100)) : 0;
-            const fill = document.getElementById("reading-progress-fill");
-            if (fill) fill.style.width = `${pct}%`;
-        }, { passive: true });
-
-        // Initialize App with Automatic Browser Language Detection
-        function initApp() {
-            document.body.setAttribute("data-theme", state.theme);
-            document.getElementById("verses-container").style.fontSize = `${state.fontSize}px`;
-            document.getElementById("compare-verses-container").style.fontSize = `${state.fontSize}px`;
+        window.addEventListener("scroll", () => { const doc = document.documentElement, max = Math.max(1, doc.scrollHeight - window.innerHeight); document.getElementById("reading-progress-fill").style.width = `${Math.min(100, Math.max(0, (window.scrollY / max) * 100))}%`; }, { passive: true });
+        document.addEventListener("DOMContentLoaded", () => {
             applyUiLanguage(currentUiLang, false);
-            initDraggableAiPopover();
-            populateGreekVoices();
-            updateBookmarksBadge();
+            setTheme(state.theme); setFontSize(state.fontSize); setReadingFontFamily(state.fontFamily);
+            const fontSel = document.getElementById("font-family-select"); if (fontSel) fontSel.value = state.fontFamily;
+            document.getElementById("bookmarks-badge")?.classList.toggle("hidden", !state.bookmarks.length);
+            document.getElementById("selected-verse-ref").textContent = `${getBookDisplayName(books[0])} 1:1`;
+            const studySel = document.getElementById("study-commentator"); if (studySel) studySel.value = studyCommentator;
+            const studyToggle = document.getElementById("study-language-toggle"); if (studyToggle) studyToggle.checked = studyArabicMode;
+            const studyLabel = document.getElementById("study-language-label"); if (studyLabel) studyLabel.textContent = studyArabicMode ? "AR" : "EN";
+            syncStudyDirection();
+            initDraggableAiPopover(); populateGreekVoices(); ensurePresentationChannel();
             loadChapter();
-        }
-        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initApp);
-        else initApp();
+        });
     </script>
 </body>
 </html>
