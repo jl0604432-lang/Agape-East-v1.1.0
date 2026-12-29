@@ -2263,849 +2263,159 @@ window.addEventListener('beforeunload',()=>{clearTimeout(idleTimer);channel?.clo
             } catch (error) { if (seq !== studyRequestSeq || !studyBibleActive) return; status.textContent = "تعذّر تحميل الشرح. تحقق من الاتصال أو افتح الفصل بعد الاتصال بالإنترنت."; output.innerHTML = `<p class="text-xs text-rose-500" dir="ltr">${escapeHtml(error.message)}</p>`; }
         }
     </script>
-    <script>
+<script>
 (() => {
-  'use strict';
-
-  /* =========================================================
-     AGAPE EAST v1.1.0
-     Localization Refinement + Responsive Direction-Aware UI
-
-     Scope:
-     1. Fix Arabic prefixes attached to English book names.
-     2. Improve RTL/LTR toolbar and tools-menu alignment.
-     3. Preserve scripture text, projector, atlas, theology worker,
-        and local JSON translation loaders.
-  ========================================================= */
-
-  const LANG_KEY = 'agape_ui_lang';
-
-  const getLanguage = () => {
-    try {
-      return localStorage.getItem(LANG_KEY) ||
-        ((navigator.language || navigator.userLanguage || 'ar')
-          .toLowerCase().startsWith('ar') ? 'ar' : 'en');
-    } catch (_) {
-      return 'ar';
-    }
-  };
-
-  let uiLang = getLanguage() === 'en' ? 'en' : 'ar';
-
-  /* =========================================================
-     1. COMPLETE BIBLE BOOK PHRASE DICTIONARY
-     Full phrases are replaced BEFORE individual words.
-  ========================================================= */
-
-  const books = {
-    'التكوين': 'Genesis',
-    'الخروج': 'Exodus',
-    'اللاويين': 'Leviticus',
-    'العدد': 'Numbers',
-    'التثنية': 'Deuteronomy',
-    'يشوع': 'Joshua',
-    'القضاة': 'Judges',
-    'راعوث': 'Ruth',
-    'صموئيل الأول': '1 Samuel',
-    'صموئيل الثاني': '2 Samuel',
-    'الملوك الأول': '1 Kings',
-    'الملوك الثاني': '2 Kings',
-    'أخبار الأيام الأول': '1 Chronicles',
-    'أخبار الأيام الثاني': '2 Chronicles',
-    'عزرا': 'Ezra',
-    'نحميا': 'Nehemiah',
-    'أستير': 'Esther',
-    'أيوب': 'Job',
-    'المزامير': 'Psalms',
-    'الأمثال': 'Proverbs',
-    'الجامعة': 'Ecclesiastes',
-    'نشيد الأنشاد': 'Song of Solomon',
-    'إشعياء': 'Isaiah',
-    'إرميا': 'Jeremiah',
-    'مراثي إرميا': 'Lamentations',
-    'حزقيال': 'Ezekiel',
-    'دانيال': 'Daniel',
-    'هوشع': 'Hosea',
-    'يوئيل': 'Joel',
-    'عاموس': 'Amos',
-    'عوبديا': 'Obadiah',
-    'يونان': 'Jonah',
-    'ميخا': 'Micah',
-    'ناحوم': 'Nahum',
-    'حبقوق': 'Habakkuk',
-    'صفنيا': 'Zephaniah',
-    'حجي': 'Haggai',
-    'زكريا': 'Zechariah',
-    'ملاخي': 'Malachi',
-    'متى': 'Matthew',
-    'مرقس': 'Mark',
-    'لوقا': 'Luke',
-    'يوحنا': 'John',
-    'أعمال الرسل': 'Acts',
-    'رومية': 'Romans',
-    'كورنثوس الأولى': '1 Corinthians',
-    'كورنثوس الثانية': '2 Corinthians',
-    'غلاطية': 'Galatians',
-    'أفسس': 'Ephesians',
-    'فيلبي': 'Philippians',
-    'كولوسي': 'Colossians',
-    'تسالونيكي الأولى': '1 Thessalonians',
-    'تسالونيكي الثانية': '2 Thessalonians',
-    'تيموثاوس الأولى': '1 Timothy',
-    'تيموثاوس الثانية': '2 Timothy',
-    'تيطس': 'Titus',
-    'فليمون': 'Philemon',
-    'العبرانيين': 'Hebrews',
-    'يعقوب': 'James',
-    'بطرس الأولى': '1 Peter',
-    'بطرس الثانية': '2 Peter',
-    'يوحنا الأولى': '1 John',
-    'يوحنا الثانية': '2 John',
-    'يوحنا الثالثة': '3 John',
-    'يهوذا': 'Jude',
-    'الرؤيا': 'Revelation'
-  };
-
-  const fullBookNames = {};
-
-  Object.entries(books).forEach(([arabic, english]) => {
-    fullBookNames['سفر ' + arabic] = 'Book of ' + english;
-    fullBookNames['سفر ' + arabic.replace(/^ال/, '')] =
-      'Book of ' + english;
-    fullBookNames['سفر ' + english] = 'Book of ' + english;
-  });
-
-  Object.assign(fullBookNames, {
-    'إنجيل متى': 'Gospel of Matthew',
-    'إنجيل مرقس': 'Gospel of Mark',
-    'إنجيل لوقا': 'Gospel of Luke',
-    'إنجيل يوحنا': 'Gospel of John',
-    'رسالة رومية': 'Epistle to the Romans',
-    'سفر أعمال الرسل': 'Book of Acts',
-    'سفر المزامير': 'Book of Psalms'
-  });
-
-  /* =========================================================
-     2. GENERAL UI DICTIONARY
-  ========================================================= */
-
-  const dictionary = {
-    'أغابي الشرق': 'Agape East',
-    'أدوات وإعدادات أغابي': 'Agape Settings',
-    'أدوات وإعدادات أغابي الشرق': 'Agape Settings',
-    'المظهر، القراءة، الأطلس والتخزين': 'Appearance, Reading, Atlas & Storage',
-    'أدوات': 'Tools',
-    'العرض الكنسي': 'Church Presentation',
-    'الأطلس الكتابي': 'Biblical Atlas',
-    'أطلس الكتاب المقدس التفاعلي': 'Interactive Biblical Atlas',
-    'صياغة لاهوتية': 'Theological Insight',
-    'الصياغة العربية التفسيرية': 'Theological Insight',
-    'وضع المقارنة': 'Compare',
-    'القراءة المتوازية': 'Parallel Reading',
-    'مقارنة ترجمتين': 'Compare Translations',
-    'ترجمة المقارنة': 'Comparison Translation',
-    'البطاقة الطافية': 'Floating Card',
-    'كلمة بكلمة': 'Word by Word',
-    'الإصحاح': 'Chapter',
-    'الإصحاح الحالي': 'Current Chapter',
-    'الإصحاح السابق': 'Previous Chapter',
-    'الإصحاح التالي': 'Next Chapter',
-    'الآية': 'Verse',
-    'الآيات': 'Verses',
-    'الآية السابقة': 'Previous Verse',
-    'الآية التالية': 'Next Verse',
-    'بحث سريع في الكتاب': 'Quick Bible Search',
-    'بحث': 'Search',
-    'المفضلة والملاحظات': 'Bookmarks & Notes',
-    'المفضلة': 'Bookmarks',
-    'الملاحظات': 'Notes',
-    'حفظ الملاحظة': 'Save Note',
-    'حفظ': 'Save',
-    'حذف': 'Delete',
-    'إغلاق': 'Close',
-    'خروج': 'Exit',
-    'نسخ': 'Copy',
-    'مشاركة': 'Share',
-    'ملاحظة': 'Note',
-    'تفسير': 'Commentary',
-    'التفسير الدراسي': 'Study Commentary',
-    'قاموس سترونغ': 'Strong’s Dictionary',
-    'النطق اليوناني': 'Greek Pronunciation',
-    'العهد القديم': 'Old Testament',
-    'العهد الجديد': 'New Testament',
-    'النص الأساسي': 'Main Text',
-    'الترجمة الأساسية': 'Primary Translation',
-    'الترجمات': 'Translations',
-    'الترجمات والعمل دون إنترنت': 'Translations & Offline Use',
-    'إدارة واستيراد ترجمة': 'Manage & Import Translation',
-    'تصدير القارئ للعمل دون إنترنت': 'Export Offline Reader',
-    'مسح الكاش المؤقت': 'Clear Temporary Cache',
-    'المظهر': 'Appearance',
-    'فاتح': 'Light',
-    'داكن': 'Dark',
-    'الخط والعرض': 'Typography & Display',
-    'نوع خط القراءة': 'Reading Font',
-    'حجم الخط': 'Font Size',
-    'إظهار التشكيل': 'Show Diacritics',
-    'مفعل': 'Enabled',
-    'معطل': 'Disabled',
-    'الكل': 'All',
-    'عربي': 'Arabic',
-    'يوناني': 'Greek',
-    'عبري': 'Hebrew',
-    'الإنجليزية': 'English',
-    'الإنجليزية (English)': 'English',
-    'اختر موقعاً على الخريطة': 'Select a location on the map',
-    'كل المسارات البحثية': 'All Research Routes',
-    'إخفاء المسارات': 'Hide Routes',
-    'مواقع مرتبطة بالإصحاح أو المنطقة:': 'Places Related to This Chapter or Region:',
-    'رحلة أبرام (إبراهيم)': 'Abram’s Journey (Abraham)',
-    'مسار الخروج وسيناء': 'Exodus & Sinai Route',
-    'رحلة بولس الأولى': 'Paul’s First Journey',
-    'رحلة بولس الثانية': 'Paul’s Second Journey',
-    'بحث في المصادر المفتوحة': 'Search Open Sources',
-    'إدارة وتحميل الترجمات المحلية': 'Manage Local Translations',
-    'اختيار ملف ترجمة': 'Choose Translation File',
-    'تحميل ملف ترجمة محلياً': 'Load Local Translation',
-    'إعادة المحاولة': 'Retry',
-    'جارٍ تحميل النص...': 'Loading text...',
-    'تعذّر جلب نص الإصحاح الآن.': 'Could not load this chapter right now.',
-    'جاهز': 'Ready',
-    'إنشاء الصياغة': 'Generate Insight',
-    'نسخ الصياغة': 'Copy Insight',
-    'الإصحاح الحالي': 'Current Chapter',
-    'سفر التكوين': 'Book of Genesis',
-    'سفر الخروج': 'Book of Exodus',
-    'سفر اللاويين': 'Book of Leviticus',
-    'سفر العدد': 'Book of Numbers',
-    'سفر التثنية': 'Book of Deuteronomy'
-  };
-
-  /* =========================================================
-     3. SAFE TRANSLATION
-     Fixes:
-       Book الGenesis
-       Book لGenesis
-       الGenesis
-       لGenesis
-
-     Scripture content is never translated.
-  ========================================================= */
-
-  const protectedSelectors = [
-    'script',
-    'style',
-    'noscript',
-    'textarea',
-    'input',
-    'select',
-    '[contenteditable="true"]',
-    '#verses-container',
-    '#compare-verses-container',
-    '#theological-source-text',
-    '#study-commentary-content',
-    '.verse-item',
-    '.arabic-word',
-    '.scripture-text',
-    '.bible-verse-text',
-    '[data-scripture]',
-    '[data-verse-text]'
-  ].join(',');
-
-  const originalText = new WeakMap();
-  const originalAttributes = new WeakMap();
-
-  let translating = false;
-
-  function cleanArabicPrefixes(text) {
-    return text
-      // Remove attached definite article before Latin words.
-      .replace(/ال(?=[A-Za-z])/g, '')
-      // Remove attached Arabic lam before Latin words.
-      .replace(/ل(?=[A-Za-z])/g, '')
-      // Remove standalone Arabic article before English book titles.
-      .replace(/\b(?:ال|ل)\s+(?=[A-Za-z])/g, '')
-      // Remove accidental prefix after Book.
-      .replace(/\b(Book(?:\s+of)?)\s+(?:ال|ل)+(?=[A-Za-z])/gi, '$1 ')
-      // Normalize spaces.
-      .replace(/[ \t]{2,}/g, ' ')
-      .trim();
-  }
-
-  function translateText(input) {
-    let output = String(input);
-
-    // Replace complete phrases first.
-    const phrases = Object.entries(fullBookNames)
-      .sort((a, b) => b[0].length - a[0].length);
-
-    for (const [arabic, english] of phrases) {
-      output = output.split(arabic).join(english);
-    }
-
-    // Replace standalone book names.
-    const bookEntries = Object.entries(books)
-      .sort((a, b) => b[0].length - a[0].length);
-
-    for (const [arabic, english] of bookEntries) {
-      output = output.split(arabic).join(english);
-    }
-
-    // Replace general UI phrases.
-    const entries = Object.entries(dictionary)
-      .sort((a, b) => b[0].length - a[0].length);
-
-    for (const [arabic, english] of entries) {
-      output = output.split(arabic).join(english);
-    }
-
-    return cleanArabicPrefixes(output);
-  }
-
-  function isProtected(node) {
-    const element = node.nodeType === 1
-      ? node
-      : node.parentElement;
-
-    return !element || Boolean(element.closest(protectedSelectors));
-  }
-
-  function translateNode(node) {
-    if (
-      !node ||
-      node.nodeType !== Node.TEXT_NODE ||
-      isProtected(node)
-    ) return;
-
-    if (!originalText.has(node)) {
-      originalText.set(node, node.nodeValue);
-    }
-
-    const source = originalText.get(node) || '';
-
-    const result = uiLang === 'en'
-      ? translateText(source)
-      : source;
-
-    if (node.nodeValue !== result) {
-      node.nodeValue = result;
-    }
-  }
-
-  function translateAttributes(element) {
-    if (!(element instanceof Element) || isProtected(element)) return;
-
-    const attrs = [
-      'title',
-      'aria-label',
-      'placeholder',
-      'data-tooltip'
-    ];
-
-    let saved = originalAttributes.get(element);
-
-    if (!saved) {
-      saved = {};
-      originalAttributes.set(element, saved);
-    }
-
-    attrs.forEach(attribute => {
-      if (!element.hasAttribute(attribute)) return;
-
-      if (!(attribute in saved)) {
-        saved[attribute] = element.getAttribute(attribute);
-      }
-
-      const source = saved[attribute] || '';
-
-      const result = uiLang === 'en'
-        ? translateText(source)
-        : source;
-
-      if (element.getAttribute(attribute) !== result) {
-        element.setAttribute(attribute, result);
-      }
-    });
-  }
-
-  function localizeTree(root = document.body) {
-    if (!root || translating) return;
-
-    translating = true;
-
-    const walker = document.createTreeWalker(
-      root,
-      NodeFilter.SHOW_TEXT
-    );
-
-    let node;
-
-    while ((node = walker.nextNode())) {
-      translateNode(node);
-    }
-
-    if (root instanceof Element) {
-      translateAttributes(root);
-    }
-
-    root.querySelectorAll?.('*').forEach(translateAttributes);
-
-    translating = false;
-  }
-
-  /* =========================================================
-     4. RESPONSIVE TOOLBAR AND TOOLS MENU CSS
-     Scoped to header, tools dropdowns and floating popovers.
-  ========================================================= */
-
-  function installResponsiveStyles() {
-    if (document.getElementById('agape-responsive-localization')) {
-      return;
-    }
-
-    const style = document.createElement('style');
-
-    style.id = 'agape-responsive-localization';
-
-    style.textContent = `
-
-      /* ===============================================
-         HEADER TOOLBAR
-      =============================================== */
-
-      header {
-        box-sizing: border-box;
-        max-width: 100%;
-      }
-
-      header,
-      header .toolbar,
-      header .header-toolbar,
-      header .flex.items-center {
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px;
-      }
-
-      header button,
-      header .action-btn {
-        flex-shrink: 0;
-        max-width: 100%;
-      }
-
-      /* ===============================================
-         TOOLS MENU AND DROPDOWNS
-      =============================================== */
-
-      #tools-menu,
-      #tools-dropdown,
-      #tools-panel,
-      #tools-modal,
-      #tools-drawer,
-      #tools-settings,
-      [data-tools-menu],
-      .tools-menu,
-      .tools-dropdown,
-      .tools-popover,
-      .floating-popover {
-        box-sizing: border-box;
-        max-width: min(94vw, 440px);
-        min-width: 0;
-        overflow-x: hidden;
-        overflow-y: auto;
-      }
-
-      /* ===============================================
-         GENERAL FLOATING PANELS
-      =============================================== */
-
-      .dropdown-panel,
-      .custom-dropdown-panel,
-      .popover,
-      [role="menu"],
-      [role="dialog"] {
-        box-sizing: border-box;
-        max-width: min(94vw, 440px);
-      }
-
-      /* ===============================================
-         LTR ALIGNMENT
-      =============================================== */
-
-      html[dir="ltr"] header {
-        direction: ltr;
-        text-align: left;
-      }
-
-      html[dir="ltr"] #tools-menu,
-      html[dir="ltr"] #tools-dropdown,
-      html[dir="ltr"] #tools-panel,
-      html[dir="ltr"] #tools-settings,
-      html[dir="ltr"] [data-tools-menu],
-      html[dir="ltr"] .tools-menu,
-      html[dir="ltr"] .tools-dropdown,
-      html[dir="ltr"] .tools-popover,
-      html[dir="ltr"] .floating-popover {
-        direction: ltr;
-        text-align: left;
-        left: 0;
-        right: auto;
-        inset-inline-start: 0;
-        inset-inline-end: auto;
-      }
-
-      html[dir="ltr"] .dropdown-panel,
-      html[dir="ltr"] .custom-dropdown-panel,
-      html[dir="ltr"] [role="menu"] {
-        direction: ltr;
-        text-align: left;
-      }
-
-      /* ===============================================
-         RTL ALIGNMENT
-      =============================================== */
-
-      html[dir="rtl"] header {
-        direction: rtl;
-        text-align: right;
-      }
-
-      html[dir="rtl"] #tools-menu,
-      html[dir="rtl"] #tools-dropdown,
-      html[dir="rtl"] #tools-panel,
-      html[dir="rtl"] #tools-settings,
-      html[dir="rtl"] [data-tools-menu],
-      html[dir="rtl"] .tools-menu,
-      html[dir="rtl"] .tools-dropdown,
-      html[dir="rtl"] .tools-popover,
-      html[dir="rtl"] .floating-popover {
-        direction: rtl;
-        text-align: right;
-        right: 0;
-        left: auto;
-        inset-inline-start: 0;
-        inset-inline-end: auto;
-      }
-
-      html[dir="rtl"] .dropdown-panel,
-      html[dir="rtl"] .custom-dropdown-panel,
-      html[dir="rtl"] [role="menu"] {
-        direction: rtl;
-        text-align: right;
-      }
-
-      /* ===============================================
-         RESPONSIVE MENU CONTENT
-      =============================================== */
-
-      #tools-menu .flex,
-      #tools-dropdown .flex,
-      #tools-panel .flex,
-      #tools-settings .flex,
-      [data-tools-menu] .flex {
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px;
-      }
-
-      #tools-menu button,
-      #tools-dropdown button,
-      #tools-panel button,
-      #tools-settings button,
-      [data-tools-menu] button {
-        max-width: 100%;
-        white-space: normal;
-        overflow-wrap: anywhere;
-      }
-
-      /* ===============================================
-         MOBILE
-      =============================================== */
-
-      @media (max-width: 480px) {
-
-        header {
-          padding-inline: 8px;
-        }
-
-        header > *,
-        header .toolbar > *,
-        header .header-toolbar > * {
-          min-width: 0;
-        }
-
-        header .flex.items-center {
-          flex-wrap: wrap;
-          gap: 5px;
-        }
-
-        #tools-menu,
-        #tools-dropdown,
-        #tools-panel,
-        #tools-settings,
-        [data-tools-menu],
-        .tools-menu,
-        .tools-dropdown,
-        .tools-popover,
-        .floating-popover {
-          width: min(94vw, 360px);
-          max-width: 94vw;
-          max-height: 78dvh;
-          overflow-y: auto;
-        }
-
-        header button {
-          font-size: 11px;
-        }
-
-        .custom-dropdown-item {
-          white-space: normal;
-          overflow-wrap: anywhere;
-        }
-      }
-
-      /* ===============================================
-         TABLET
-      =============================================== */
-
-      @media (min-width: 481px) and (max-width: 1024px) {
-
-        #tools-menu,
-        #tools-dropdown,
-        #tools-panel,
-        #tools-settings,
-        [data-tools-menu],
-        .tools-menu,
-        .tools-dropdown,
-        .tools-popover,
-        .floating-popover {
-          max-width: min(90vw, 420px);
-        }
-      }
-
-      /* ===============================================
-         DESKTOP
-      =============================================== */
-
-      @media (min-width: 1025px) {
-
-        #tools-menu,
-        #tools-dropdown,
-        #tools-panel,
-        #tools-settings,
-        [data-tools-menu],
-        .tools-menu,
-        .tools-dropdown,
-        .tools-popover,
-        .floating-popover {
-          max-width: 440px;
-        }
-      }
-
-      /* ===============================================
-         PREVENT HORIZONTAL PAGE OVERFLOW
-      =============================================== */
-
-      html,
-      body {
-        max-width: 100%;
-      }
-
-      body {
-        overflow-x: clip;
-      }
-
-      img,
-      svg,
-      video {
-        max-width: 100%;
-      }
-
-    `;
-
-    document.head.appendChild(style);
-  }
-
-  /* =========================================================
-     5. LANGUAGE SWITCH INTEGRATION
-     Uses existing toggle if available.
-     Does not modify projector or theology functions.
-  ========================================================= */
-
-  function applyLanguage() {
-    uiLang = uiLang === 'en' ? 'en' : 'ar';
-
-    document.documentElement.lang = uiLang;
-    document.documentElement.dir = uiLang === 'en' ? 'ltr' : 'rtl';
-
-    document.body?.setAttribute('data-ui-lang', uiLang);
-
-    const toggle = document.getElementById(
-      'agape-ui-language-toggle'
-    );
-
-    if (toggle) {
-      toggle.textContent = uiLang === 'en' ? 'عربي' : 'EN';
-    }
-
-    localizeTree();
-  }
-
-  function installLanguageButton() {
-    let button = document.getElementById(
-      'agape-ui-language-toggle'
-    );
-
-    if (button) {
-      button.onclick = event => {
-        event.preventDefault();
-
-        uiLang = uiLang === 'ar' ? 'en' : 'ar';
-
-        try {
-          localStorage.setItem(LANG_KEY, uiLang);
-        } catch (_) {}
-
-        applyLanguage();
-      };
-
-      button.textContent = uiLang === 'ar' ? 'EN' : 'عربي';
-
-      return;
-    }
-
-    const header = document.querySelector('header');
-
-    if (!header) return;
-
-    button = document.createElement('button');
-
-    button.id = 'agape-ui-language-toggle';
-    button.type = 'button';
-    button.className =
-      'action-btn px-3 py-1.5 rounded-xl text-xs font-bold';
-
-    button.textContent = uiLang === 'ar' ? 'EN' : 'عربي';
-
-    button.setAttribute('aria-label', 'Switch interface language');
-
-    button.addEventListener('click', () => {
-      uiLang = uiLang === 'ar' ? 'en' : 'ar';
-
-      try {
-        localStorage.setItem(LANG_KEY, uiLang);
-      } catch (_) {}
-
-      applyLanguage();
-    });
-
-    const toolsButton =
-      header.querySelector('#tools-toggle');
-
-    if (toolsButton?.parentElement) {
-      toolsButton.parentElement.insertBefore(
-        button,
-        toolsButton.parentElement.firstChild
-      );
-    } else {
-      header.appendChild(button);
-    }
-  }
-
-  /* =========================================================
-     6. DYNAMIC CONTENT OBSERVER
-     Scripture protection remains active.
-  ========================================================= */
-
-  let observer = null;
-
-  function installObserver() {
-    if (observer || !document.body) return;
-
-    observer = new MutationObserver(records => {
-      if (translating) return;
-
-      records.forEach(record => {
-        if (record.type === 'characterData') {
-          translateNode(record.target);
-          return;
-        }
-
-        record.addedNodes.forEach(node => {
-          if (node.nodeType === Node.TEXT_NODE) {
-            translateNode(node);
-          } else if (node.nodeType === Node.ELEMENT_NODE) {
-            localizeTree(node);
-          }
-        });
-      });
-    });
-
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true,
-      characterData: true
-    });
-  }
-
-  /* =========================================================
-     7. PUBLIC API
-  ========================================================= */
-
-  window.AGAPE_UI_LANG = uiLang;
-
-  window.AGAPE_LOCALIZATION = {
-    getLanguage: () => uiLang,
-
-    setLanguage: language => {
-      uiLang = language === 'en' ? 'en' : 'ar';
-
-      try {
-        localStorage.setItem(LANG_KEY, uiLang);
-      } catch (_) {}
-
-      applyLanguage();
-    },
-
-    translate: translateText,
-
-    refresh: localizeTree
-  };
-
-  /* =========================================================
-     8. INITIALIZATION
-  ========================================================= */
-
-  function initialize() {
-    installResponsiveStyles();
-    installObserver();
-    installLanguageButton();
-
-    applyLanguage();
-
-    // Re-apply alignment after dynamically-created menus open.
-    document.addEventListener('click', event => {
-      if (
-        event.target.closest(
-          '#tools-toggle,#tools-menu-toggle,[data-tools-toggle]'
-        )
-      ) {
-        requestAnimationFrame(() => {
-          localizeTree();
-        });
-      }
-    }, true);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener(
-      'DOMContentLoaded',
-      initialize,
-      { once: true }
-    );
-  } else {
-    initialize();
-  }
+'use strict';
+
+const WORKER='https://super-paper-3520east-agape-theology-api.jl0604432.workers.dev/';
+const KEY='agape_ui_lang';
+const books={
+'التكوين':'Genesis','الخروج':'Exodus','اللاويين':'Leviticus',
+'العدد':'Numbers','التثنية':'Deuteronomy','يشوع':'Joshua',
+'القضاة':'Judges','راعوث':'Ruth','صموئيل الأول':'1 Samuel',
+'صموئيل الثاني':'2 Samuel','الملوك الأول':'1 Kings',
+'الملوك الثاني':'2 Kings','المزامير':'Psalms',
+'الأمثال':'Proverbs','إشعياء':'Isaiah','إرميا':'Jeremiah',
+'حزقيال':'Ezekiel','دانيال':'Daniel','متى':'Matthew',
+'مرقس':'Mark','لوقا':'Luke','يوحنا':'John',
+'أعمال الرسل':'Acts','رومية':'Romans','رؤيا':'Revelation'
+};
+
+let lang=localStorage.getItem(KEY)||
+((navigator.language||navigator.userLanguage||'ar').toLowerCase().startsWith('ar')?'ar':'en');
+
+const en=s=>String(s).replace(/سفر\s+(?:ال)?([أ-ي\s]+)/g,
+(m,b)=>books[b.trim()]?'Book of '+books[b.trim()]:m)
+.replace(/([ال]{1,2})(?=[A-Za-z])/g,'')
+.replace(/صياغة لاهوتية/g,'Theological Insight')
+.replace(/العرض الكنسي/g,'Church Presentation')
+.replace(/الأطلس الكتابي/g,'Biblical Atlas')
+.replace(/وضع المقارنة/g,'Compare')
+.replace(/البطاقة الطافية/g,'Floating Card')
+.replace(/الإصحاح/g,'Chapter').replace(/الآية/g,'Verse')
+.replace(/بحث/g,'Search').replace(/إغلاق/g,'Close')
+.replace(/حفظ/g,'Save').replace(/حذف/g,'Delete')
+.replace(/نسخ/g,'Copy').replace(/مشاركة/g,'Share')
+.replace(/الإصحاح السابق/g,'Previous Chapter')
+.replace(/الإصحاح التالي/g,'Next Chapter');
+
+const originals=new WeakMap();
+function translate(root=document.body){
+if(!root)return;
+const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+let n;
+while(n=walker.nextNode()){
+if(n.parentElement.closest('script,style,textarea,input,#verses-container,.verse-item,[data-scripture]'))continue;
+if(!originals.has(n))originals.set(n,n.nodeValue);
+n.nodeValue=lang==='en'?en(originals.get(n)):originals.get(n);
+}}
+
+function switchLang(){
+lang=lang==='ar'?'en':'ar';
+localStorage.setItem(KEY,lang);
+document.documentElement.lang=lang;
+document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+document.body.dataset.uiLang=lang;
+document.getElementById('agape-lang-toggle').textContent=lang==='ar'?'EN':'عربي';
+translate();
+if(lang==='en'&&localStorage.getItem('agape_primary_translation_manual')!=='1'&&typeof activeTranslation!=='undefined'){
+activeTranslation='KJV';
+localStorage.setItem('agape_v13_ver','KJV');
+if(typeof loadChapter==='function')loadChapter();
+}}
+
+function header(){
+const h=document.querySelector('header');
+if(!h||document.getElementById('agape-lang-toggle'))return;
+const b=document.createElement('button');
+b.id='agape-lang-toggle';b.type='button';
+b.textContent=lang==='ar'?'EN':'عربي';
+b.className='action-btn px-3 py-2 rounded-xl text-xs font-bold';
+b.onclick=switchLang;
+h.prepend(b);
+}
+
+function styles(){
+const s=document.createElement('style');
+s.textContent=`
+header,.toolbar,#tools-panel,.tools-menu{
+display:flex;flex-wrap:wrap;gap:6px;max-width:100%;
+}
+#tools-panel,.tools-menu{box-sizing:border-box}
+html[dir="ltr"] #tools-panel,
+html[dir="ltr"] .tools-menu,
+html[dir="ltr"] [role="menu"]{
+left:0;right:auto;text-align:left;
+}
+html[dir="rtl"] #tools-panel,
+html[dir="rtl"] .tools-menu,
+html[dir="rtl"] [role="menu"]{
+right:0;left:auto;text-align:right;
+}
+@media(max-width:640px){
+header{gap:5px;flex-wrap:wrap}
+#tools-panel,.tools-menu{max-width:100vw;overflow-x:hidden}
+}`;
+document.head.appendChild(s);
+}
+
+/* Theology Worker integration */
+async function theology(){
+const verse=typeof currentChapterVerses!=='undefined'?
+currentChapterVerses[currentSelectedVerseIndex]:null;
+if(!verse){alert(lang==='en'?'Select a verse first':'اختر آية أولاً');return;}
+const book=books && typeof state!=='undefined'?window.books?.[state.bookIndex]:null;
+const b=typeof window.books!=='undefined'?window.books[state.bookIndex]:null;
+const chapter=b?.chapters?.[state.chapterIndex]?.chapter||state.chapterIndex+1;
+const reference=`${b?.fullTitle||b?.ar||'Bible'} ${chapter}:${verse.verse}`;
+let modal=document.getElementById('theological-modal');
+if(modal)modal.classList.remove('hidden');
+let result=document.getElementById('theological-result');
+let status=document.getElementById('theological-status');
+if(status)status.textContent=lang==='en'?'Generating theological insight…':'جاري إعداد الصياغة اللاهوتية...';
+if(result)result.textContent='';
+try{
+const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+reference,book:b?.fullTitle||b?.ar||'',chapter,verse:verse.verse,
+text:verse.text,lang
+})});
+const raw=await r.text();
+let data;try{data=JSON.parse(raw)}catch{data={text:raw}}
+if(!r.ok)throw Error(data.error||data.message||`HTTP ${r.status}`);
+const answer=typeof data==='string'?data:
+data.result||data.response||data.text||data.insight||data.output||'';
+if(!answer)throw Error('Empty response');
+if(result)result.textContent=answer;
+else if(status)status.textContent=answer;
+if(status)status.textContent=lang==='en'?'Insight generated successfully.':'تم إنشاء الصياغة بنجاح.';
+window.currentTheologicalWording=answer;
+}catch(e){if(status)status.textContent=(lang==='en'?'Error: ':'تعذر إنشاء الصياغة: ')+e.message;}
+}
+
+document.addEventListener('click',e=>{
+const btn=e.target.closest('button');
+if(!btn)return;
+if(btn.id==='theological-generate-btn'||btn.matches('[onclick*="generateTheologicalWording"]')||/صياغة لاهوتية|Theological Insight/.test(btn.textContent)){
+e.preventDefault();e.stopImmediatePropagation();theology();
+}
+},true);
+
+window.generateTheologicalWording=theology;
+window.requestTheologicalWording=theology;
+
+const observer=new MutationObserver(records=>{
+for(const r of records)r.addedNodes.forEach(n=>{
+if(n.nodeType===1)translate(n);
+});
+});
+function init(){
+document.documentElement.lang=lang;
+document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+styles();header();translate();
+observer.observe(document.body,{childList:true,subtree:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+else init();
 
 })();
 </script>
