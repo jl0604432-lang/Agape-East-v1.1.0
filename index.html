@@ -313,6 +313,24 @@
             #compare-column { order: 3; }
             .modal-overlay > .surface-card { width: 96vw !important; max-width: 96vw !important; max-height: 90dvh !important; }
         }
+
+
+        /* Native bilingual layout primitives */
+        html[dir="rtl"] .drawer-panel-right { right: 0; left: auto; transform: translateX(100%); }
+        html[dir="ltr"] .drawer-panel-right { left: 0; right: auto; transform: translateX(-100%); }
+        html[dir="rtl"] .custom-dropdown-panel { right: 0; left: auto; }
+        html[dir="ltr"] .custom-dropdown-panel { left: 0; right: auto; }
+        html[dir="rtl"] .word-detail { text-align: right; }
+        html[dir="ltr"] .word-detail { text-align: left; }
+        html[dir="ltr"] .verse-item.selected { box-shadow: inset -3px 0 0 var(--accent-gold); }
+        header .max-w-7xl, header .max-w-7xl > div { flex-wrap: wrap; }
+        #verse-action-bar .grid, #tools-drawer, #cursor-ai-popover { max-width: calc(100vw - 16px); }
+        @media(max-width:640px) {
+          header .max-w-7xl > div { gap:.45rem; }
+          #book-select { max-width:34vw; min-width:0; }
+          #chapter-select { min-width:3.5rem; }
+          #verse-action-bar { left:50% !important; right:auto !important; }
+        }
     </style>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -361,7 +379,8 @@
 
             <!-- Header shortcuts and Agape tools -->
             <div class="flex items-center gap-1.5 shrink-0 order-first">
-                <button type="button" id="shortcuts-toggle" onclick="toggleShortcutsCard()" class="action-btn w-9 h-9 rounded-xl flex items-center justify-center" title="إظهار/إخفاء الاختصارات" aria-label="إظهار أو إخفاء بطاقة الاختصارات" aria-controls="verse-action-bar" aria-expanded="true">⌘</button>
+                <button type="button" id="shortcuts-toggle" onclick="toggleShortcutsCard()" class="action-btn w-9 h-9 rounded-xl flex items-center justify-center" title="إظهار/إخفاء الاختصارات" aria-label="إظهار أو إخفاء بطاقة الاختصارات" aria-controls="verse-action-bar" aria-expanded="true">
+                <button type="button" id="ui-language-toggle" onclick="toggleAgapeLanguage()" class="action-btn px-3 h-9 rounded-xl text-xs font-bold" aria-label="Switch interface language">EN</button>⌘</button>
                 <button type="button" id="tools-toggle" onclick="toggleToolsDrawer()" class="action-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1" title="أدوات وإعدادات أغابي الشرق" aria-label="فتح أدوات أغابي الشرق" aria-controls="tools-drawer" aria-expanded="false">
                     <span>☰</span><span class="hidden sm:inline">أدوات</span>
                 </button>
@@ -860,7 +879,7 @@
     <script>
         const BOLLS_BASE = "https://bolls.life";
         const GETBIBLE_V2_BASE = "https://api.getbible.net/v2";
-        const THEOLOGICAL_API_URL = "https://super-paper-3520east-agape-theology-api.jl0604432.workers.dev/api/theological-translation";
+        let THEOLOGICAL_API_URL = "https://super-paper-3520east-agape-theology-api.jl0604432.workers.dev/api/theological-translation";
         const THEOLOGICAL_CACHE_PREFIX = "agape_theological_wording_v1_";
         const MYMEMORY_API_URL = "https://api.mymemory.translated.net/get";
         const WIKTIONARY_AR_API = "https://ar.wiktionary.org/w/api.php";
@@ -988,9 +1007,13 @@
         let wordRenderSeq = 0;
         let showDeutero = localStorage.getItem("agape_show_deutero") !== "false";
 
-        let activeTranslation = "SVD";
-        localStorage.setItem("agape_v13_ver", "SVD");
-        const savedSecondaryTranslation = sanitizeCode(localStorage.getItem("agape_v13_sec_ver") || "KJV", "KJV");
+        const storedUiLanguage = (() => { try { return localStorage.getItem("agape_ui_lang"); } catch (_) { return null; } })();
+        const initialUiLanguage = storedUiLanguage === "ar" || storedUiLanguage === "en"
+            ? storedUiLanguage
+            : ((navigator.language || navigator.userLanguage || "en").toLowerCase().startsWith("ar") ? "ar" : "en");
+        let activeTranslation = initialUiLanguage === "ar" ? "SVD" : "KJV";
+        localStorage.setItem("agape_v13_ver", activeTranslation);
+        const savedSecondaryTranslation = sanitizeCode(localStorage.getItem("agape_v13_sec_ver") || (initialUiLanguage === "en" ? "SVD" : "KJV"), "KJV");
         let activeSecondaryTranslation = (BUNDLED_COMPARISON_TRANSLATIONS[savedSecondaryTranslation] || localTranslationsStore[savedSecondaryTranslation]) ? savedSecondaryTranslation : "KJV";
         localStorage.setItem("agape_v13_sec_ver", activeSecondaryTranslation);
         let isCompareMode = false;
@@ -2262,162 +2285,168 @@ window.addEventListener('beforeunload',()=>{clearTimeout(idleTimer);channel?.clo
                 }
             } catch (error) { if (seq !== studyRequestSeq || !studyBibleActive) return; status.textContent = "تعذّر تحميل الشرح. تحقق من الاتصال أو افتح الفصل بعد الاتصال بالإنترنت."; output.innerHTML = `<p class="text-xs text-rose-500" dir="ltr">${escapeHtml(error.message)}</p>`; }
         }
+
+        /* Agape bilingual localization layer (keyed dictionary; no text rewriting). */
+        const AGAPE_I18N = {
+          en: {
+            "أغابي الشرق":"Agape East", "☰أدوات":"☰ Tools", "أدوات وإعدادات أغابي":"Agape tools & settings",
+            "المظهر، القراءة، الأطلس والتخزين":"Appearance, reading, atlas & storage",
+            "المظهر (Theme)":"Appearance", "الخط والعرض":"Font & display", "نوع خط القراءة":"Reading font",
+            "حجم الخط":"Font size", "إظهار التشكيل":"Show Arabic diacritics", "مفعل":"On",
+            "أدوات الدراسة والبحث":"Study & research tools", "بحث سريع في الكتاب (Ctrl+K)🔍":"Quick Bible search (Ctrl+K) 🔍",
+            "القراءة المتوازية (مقارنة ترجمتين)⇄":"Parallel reading (compare translations) ⇄",
+            "التفسير الدراسي (Henry / Clarke / Gill / JFB)📖":"Study commentary (Henry / Clarke / Gill / JFB) 📖",
+            "قاموس سترونغ والنطق اليوناني/العبري🔤":"Strong’s dictionary & Greek/Hebrew pronunciation 🔤",
+            "أطلس الكتاب المقدس التفاعلي🗺":"Interactive Bible atlas 🗺", "المفضلة والملاحظات الشخصية":"Bookmarks & personal notes",
+            "الترجمات والعمل دون إنترنت":"Translations & offline use", "إدارة واستيراد ترجمة (JSON/TXT/CSV)+":"Manage/import translation (JSON/TXT/CSV) +",
+            "تصدير القارئ للعمل دون إنترنت (HTML)":"Export offline reader (HTML)", "مسح الكاش المؤقت":"Clear temporary cache",
+            "العهد القديم":"Old Testament", "العهد الجديد":"New Testament", "سفر التكوين":"Book of Genesis",
+            "النص الأساسي:":"Primary text:", "جارٍ تحميل النص...":"Loading text…", "تعذّر جلب نص الإصحاح الآن.":"Could not load this chapter.",
+            "إعادة المحاولة":"Retry", "تحميل ملف ترجمة محلياً":"Load a local translation file", "العودة إلى SVD":"Switch to SVD",
+            "ترجمة المقارنة":"Comparison translation", "✕ إغلاق":"✕ Close", "📖 التفسير الدراسي":"📖 Study commentary",
+            "ملاحظة وبطاقة الآية":"Verse note & card", "حفظ الملاحظة":"Save note", "حذف":"Delete",
+            "بطاقة الآية المصوّرة":"Verse image card", "تحميل البطاقة PNG":"Download card PNG",
+            "الصياغة العربية التفسيرية":"Theological insight", "إنشاء الصياغة":"Generate insight",
+            "نسخ الصياغة":"Copy insight", "إغلاق":"Close", "كلمة بكلمة":"Word by word",
+            "قاموس سترونغ":"Strong’s dictionary", "🔊 قراءة":"🔊 Read", "بحث في المصادر المفتوحة":"Search open sources",
+            "إدارة وتحميل الترجمات المحلية":"Manage local translations", "من اليمين لليسار (RTL)":"Right to left (RTL)",
+            "من اليسار لليمين (LTR)":"Left to right (LTR)", "المفضلة والملاحظات":"Bookmarks & notes",
+            "🗺 أطلس الكتاب المقدس مفتوح المصدر":"🗺 Open-source Bible atlas", "إخفاء المسارات":"Hide routes",
+            "اختر موقعاً على الخريطة":"Select a location on the map"
+          },
+          ar: {}
+        };
+        const AGAPE_I18N_SELECTORS = [
+          ["#tools-toggle","☰أدوات"],["#book-select",""],["#chapter-select",""],
+          ["#theological-modal h3","الصياغة العربية التفسيرية"]
+        ];
+        function applyAgapeLanguage(lang) {
+          const ui = lang === "en" ? "en" : "ar";
+          document.documentElement.lang = ui;
+          document.documentElement.dir = ui === "ar" ? "rtl" : "ltr";
+          document.body.dataset.uiLang = ui;
+          const toggle = document.getElementById("ui-language-toggle");
+          if (toggle) { toggle.textContent = ui === "ar" ? "EN" : "عربي"; toggle.setAttribute("aria-label", ui === "ar" ? "Switch interface language to English" : "تغيير لغة الواجهة إلى العربية"); }
+          document.querySelectorAll("[data-i18n]").forEach(el => {
+            const key = el.dataset.i18n;
+            if (ui === "ar") { if (el.dataset.i18nAr !== undefined) el.textContent = el.dataset.i18nAr; }
+            else if (Object.prototype.hasOwnProperty.call(AGAPE_I18N.en, key)) el.textContent = AGAPE_I18N.en[key];
+          });
+          // Explicitly keyed UI strings; Bible verse text and user/imported data are never touched.
+          if (ui === "en") {
+            document.querySelectorAll("#tools-drawer h2,#tools-drawer h3,#tools-drawer button,#tools-drawer label,#tools-drawer p").forEach(el => {
+              const key = (el.dataset.i18nKey || el.textContent || "").trim();
+              if (AGAPE_I18N.en[key]) { el.dataset.i18nAr = el.textContent; el.textContent = AGAPE_I18N.en[key]; }
+            });
+            const title = document.querySelector("#theological-modal h3");
+            if (title) { title.dataset.i18nAr ||= title.textContent; title.textContent = "Theological insight"; }
+          } else {
+            document.querySelectorAll("[data-i18n-ar]").forEach(el => { el.textContent = el.dataset.i18nAr; });
+            const title = document.querySelector("#theological-modal h3");
+            if (title?.dataset.i18nAr) title.textContent = title.dataset.i18nAr;
+          }
+          // Book labels are generated from structured book records, never prefixed by string substitution.
+          if (Array.isArray(books)) {
+            books.forEach(book => {
+              book.fullTitle = ui === "ar"
+                ? ([40,41,42,43].includes(book.num) ? `إنجيل ${book.ar}` : `سفر ${book.ar}`)
+                : ([40,41,42,43].includes(book.num) ? `Gospel of ${book.en}` : `Book of ${book.en}`);
+            });
+            const selector = document.getElementById("book-select");
+            if (selector) {
+              const selected = selector.value;
+              selector.innerHTML = books.map((b,i) => `<option value="${i}">${escapeHtml(b.fullTitle)}</option>`).join("");
+              selector.value = selected || String(state.bookIndex);
+            }
+          }
+          const primaryLabel = document.getElementById("primary-dropdown-label");
+          if (primaryLabel && activeTranslation === "KJV") primaryLabel.textContent = ui === "ar" ? "King James Version" : "King James Version";
+          if (primaryLabel && activeTranslation === "SVD") primaryLabel.textContent = ui === "ar" ? "فاندايك بالتشكيل" : "Van Dyke (SVD)";
+          document.querySelectorAll(".custom-dropdown-panel").forEach(panel => panel.style.maxWidth = "calc(100vw - 16px)");
+          try { localStorage.setItem("agape_ui_lang", ui); } catch (_) {}
+        }
+        function toggleAgapeLanguage() {
+          const next = document.documentElement.lang === "ar" ? "en" : "ar";
+          const desired = next === "ar" ? "SVD" : "KJV";
+          applyAgapeLanguage(next);
+          if (activeTranslation !== desired) {
+            activeTranslation = desired;
+            try { localStorage.setItem("agape_v13_ver", desired); } catch (_) {}
+            if (typeof loadChapter === "function") loadChapter();
+          }
+          if (typeof updateTranslationDropdown === "function") updateTranslationDropdown();
+          if (typeof showToast === "function") showToast(next === "ar" ? "تم التبديل إلى العربية • فاندايك" : "Switched to English • KJV");
+        }
+
+        // Church projection invariant: Arabic is always the upper line, irrespective of UI language.
+        const agapeOriginalGetPresentationPayload = getPresentationPayload;
+        getPresentationPayload = function() {
+          const p = agapeOriginalGetPresentationPayload();
+          if (!p) return p;
+          if (p.primaryDir === "rtl") {
+            p.arabic = p.arabic || "";
+            p.secondary = p.secondary || "";
+          } else if (p.secondaryDir === "rtl") {
+            const arabicText = p.secondary, secondaryText = p.arabic;
+            p.arabic = arabicText; p.secondary = secondaryText;
+            p.primaryDir = "rtl"; p.secondaryDir = "ltr";
+          } else {
+            // If comparison is disabled while KJV is primary, keep projector's Arabic slot empty rather than placing English above it.
+            p.secondary = p.arabic; p.arabic = ""; p.primaryDir = "rtl"; p.secondaryDir = "ltr";
+          }
+          return p;
+        };
+
+        // Worker request contract: send active verse fields and accept common JSON response shapes.
+        THEOLOGICAL_API_URL = "https://workers.dev";
+        async function requestTheologicalWording() {
+          const status = document.getElementById("theological-status");
+          const btn = document.getElementById("theological-generate-btn");
+          if (currentSelectedVerseIndex === null || !currentChapterVerses[currentSelectedVerseIndex]) {
+            status.textContent = document.documentElement.lang === "en" ? "Select a verse first." : "اختر آية من القارئ أولاً.";
+            return;
+          }
+          const book = books[state.bookIndex], chapter = book.chapters[state.chapterIndex];
+          const verse = currentChapterVerses[currentSelectedVerseIndex];
+          const reference = `${book.fullTitle} ${chapter.chapter}:${verse.verse}`;
+          const lang = document.documentElement.lang || "ar";
+          theologicalRequestController?.abort();
+          theologicalRequestController = new AbortController();
+          btn.disabled = true;
+          btn.dataset.originalText ||= btn.textContent;
+          btn.textContent = lang === "en" ? "Generating…" : "جارٍ إنشاء الصياغة…";
+          status.textContent = lang === "en" ? "Sending verse to theological worker…" : "جارٍ إرسال الآية إلى خدمة الصياغة اللاهوتية…";
+          try {
+            const response = await fetch(THEOLOGICAL_API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Accept": "application/json" },
+              signal: theologicalRequestController.signal,
+              body: JSON.stringify({ reference, book: book.fullTitle, chapter: chapter.chapter, verse: verse.verse, text: verse.text, lang })
+            });
+            let data;
+            try { data = await response.json(); }
+            catch (_) { throw new Error(`Invalid JSON response (HTTP ${response.status}).`); }
+            if (!response.ok) throw new Error(data?.error || data?.message || `HTTP ${response.status}`);
+            const result = data?.theological_response ?? data?.response ?? data?.insight ?? data?.translation ?? data?.result ?? data?.text;
+            const resultText = typeof result === "string" ? result : (result ? JSON.stringify(result, null, 2) : "");
+            if (!resultText.trim()) throw new Error(data?.error || data?.message || "The worker returned an empty response.");
+            currentTheologicalWording = resultText;
+            document.getElementById("theological-result").textContent = resultText;
+            document.getElementById("theological-notes").textContent = data.notes || "";
+            document.getElementById("theological-confidence").textContent = data.confidence ? `Confidence: ${data.confidence}` : "";
+            document.getElementById("theological-result-wrap").classList.remove("hidden");
+            status.textContent = lang === "en" ? "Theological insight generated." : "اكتملت الصياغة اللاهوتية.";
+            writeStorageJson(theologicalCacheKey(book, chapter.chapter, verse.verse, verse.text), { translation: resultText, notes: data.notes || "", confidence: data.confidence || "" });
+          } catch (error) {
+            if (error.name === "AbortError") return;
+            status.textContent = (lang === "en" ? "Could not generate insight: " : "تعذّر إنشاء الصياغة: ") + error.message;
+          } finally {
+            btn.disabled = false;
+            btn.textContent = lang === "en" ? "Generate insight" : "إنشاء الصياغة";
+          }
+        }
+        applyAgapeLanguage(initialUiLanguage);
+
     </script>
-<script>
-(() => {
-'use strict';
-
-const WORKER='https://super-paper-3520east-agape-theology-api.jl0604432.workers.dev/';
-const KEY='agape_ui_lang';
-const books={
-'التكوين':'Genesis','الخروج':'Exodus','اللاويين':'Leviticus',
-'العدد':'Numbers','التثنية':'Deuteronomy','يشوع':'Joshua',
-'القضاة':'Judges','راعوث':'Ruth','صموئيل الأول':'1 Samuel',
-'صموئيل الثاني':'2 Samuel','الملوك الأول':'1 Kings',
-'الملوك الثاني':'2 Kings','المزامير':'Psalms',
-'الأمثال':'Proverbs','إشعياء':'Isaiah','إرميا':'Jeremiah',
-'حزقيال':'Ezekiel','دانيال':'Daniel','متى':'Matthew',
-'مرقس':'Mark','لوقا':'Luke','يوحنا':'John',
-'أعمال الرسل':'Acts','رومية':'Romans','رؤيا':'Revelation'
-};
-
-let lang=localStorage.getItem(KEY)||
-((navigator.language||navigator.userLanguage||'ar').toLowerCase().startsWith('ar')?'ar':'en');
-
-const en=s=>String(s).replace(/سفر\s+(?:ال)?([أ-ي\s]+)/g,
-(m,b)=>books[b.trim()]?'Book of '+books[b.trim()]:m)
-.replace(/([ال]{1,2})(?=[A-Za-z])/g,'')
-.replace(/صياغة لاهوتية/g,'Theological Insight')
-.replace(/العرض الكنسي/g,'Church Presentation')
-.replace(/الأطلس الكتابي/g,'Biblical Atlas')
-.replace(/وضع المقارنة/g,'Compare')
-.replace(/البطاقة الطافية/g,'Floating Card')
-.replace(/الإصحاح/g,'Chapter').replace(/الآية/g,'Verse')
-.replace(/بحث/g,'Search').replace(/إغلاق/g,'Close')
-.replace(/حفظ/g,'Save').replace(/حذف/g,'Delete')
-.replace(/نسخ/g,'Copy').replace(/مشاركة/g,'Share')
-.replace(/الإصحاح السابق/g,'Previous Chapter')
-.replace(/الإصحاح التالي/g,'Next Chapter');
-
-const originals=new WeakMap();
-function translate(root=document.body){
-if(!root)return;
-const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-let n;
-while(n=walker.nextNode()){
-if(n.parentElement.closest('script,style,textarea,input,#verses-container,.verse-item,[data-scripture]'))continue;
-if(!originals.has(n))originals.set(n,n.nodeValue);
-n.nodeValue=lang==='en'?en(originals.get(n)):originals.get(n);
-}}
-
-function switchLang(){
-lang=lang==='ar'?'en':'ar';
-localStorage.setItem(KEY,lang);
-document.documentElement.lang=lang;
-document.documentElement.dir=lang==='ar'?'rtl':'ltr';
-document.body.dataset.uiLang=lang;
-document.getElementById('agape-lang-toggle').textContent=lang==='ar'?'EN':'عربي';
-translate();
-if(lang==='en'&&localStorage.getItem('agape_primary_translation_manual')!=='1'&&typeof activeTranslation!=='undefined'){
-activeTranslation='KJV';
-localStorage.setItem('agape_v13_ver','KJV');
-if(typeof loadChapter==='function')loadChapter();
-}}
-
-function header(){
-const h=document.querySelector('header');
-if(!h||document.getElementById('agape-lang-toggle'))return;
-const b=document.createElement('button');
-b.id='agape-lang-toggle';b.type='button';
-b.textContent=lang==='ar'?'EN':'عربي';
-b.className='action-btn px-3 py-2 rounded-xl text-xs font-bold';
-b.onclick=switchLang;
-h.prepend(b);
-}
-
-function styles(){
-const s=document.createElement('style');
-s.textContent=`
-header,.toolbar,#tools-panel,.tools-menu{
-display:flex;flex-wrap:wrap;gap:6px;max-width:100%;
-}
-#tools-panel,.tools-menu{box-sizing:border-box}
-html[dir="ltr"] #tools-panel,
-html[dir="ltr"] .tools-menu,
-html[dir="ltr"] [role="menu"]{
-left:0;right:auto;text-align:left;
-}
-html[dir="rtl"] #tools-panel,
-html[dir="rtl"] .tools-menu,
-html[dir="rtl"] [role="menu"]{
-right:0;left:auto;text-align:right;
-}
-@media(max-width:640px){
-header{gap:5px;flex-wrap:wrap}
-#tools-panel,.tools-menu{max-width:100vw;overflow-x:hidden}
-}`;
-document.head.appendChild(s);
-}
-
-/* Theology Worker integration */
-async function theology(){
-const verse=typeof currentChapterVerses!=='undefined'?
-currentChapterVerses[currentSelectedVerseIndex]:null;
-if(!verse){alert(lang==='en'?'Select a verse first':'اختر آية أولاً');return;}
-const book=books && typeof state!=='undefined'?window.books?.[state.bookIndex]:null;
-const b=typeof window.books!=='undefined'?window.books[state.bookIndex]:null;
-const chapter=b?.chapters?.[state.chapterIndex]?.chapter||state.chapterIndex+1;
-const reference=`${b?.fullTitle||b?.ar||'Bible'} ${chapter}:${verse.verse}`;
-let modal=document.getElementById('theological-modal');
-if(modal)modal.classList.remove('hidden');
-let result=document.getElementById('theological-result');
-let status=document.getElementById('theological-status');
-if(status)status.textContent=lang==='en'?'Generating theological insight…':'جاري إعداد الصياغة اللاهوتية...';
-if(result)result.textContent='';
-try{
-const r=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-reference,book:b?.fullTitle||b?.ar||'',chapter,verse:verse.verse,
-text:verse.text,lang
-})});
-const raw=await r.text();
-let data;try{data=JSON.parse(raw)}catch{data={text:raw}}
-if(!r.ok)throw Error(data.error||data.message||`HTTP ${r.status}`);
-const answer=typeof data==='string'?data:
-data.result||data.response||data.text||data.insight||data.output||'';
-if(!answer)throw Error('Empty response');
-if(result)result.textContent=answer;
-else if(status)status.textContent=answer;
-if(status)status.textContent=lang==='en'?'Insight generated successfully.':'تم إنشاء الصياغة بنجاح.';
-window.currentTheologicalWording=answer;
-}catch(e){if(status)status.textContent=(lang==='en'?'Error: ':'تعذر إنشاء الصياغة: ')+e.message;}
-}
-
-document.addEventListener('click',e=>{
-const btn=e.target.closest('button');
-if(!btn)return;
-if(btn.id==='theological-generate-btn'||btn.matches('[onclick*="generateTheologicalWording"]')||/صياغة لاهوتية|Theological Insight/.test(btn.textContent)){
-e.preventDefault();e.stopImmediatePropagation();theology();
-}
-},true);
-
-window.generateTheologicalWording=theology;
-window.requestTheologicalWording=theology;
-
-const observer=new MutationObserver(records=>{
-for(const r of records)r.addedNodes.forEach(n=>{
-if(n.nodeType===1)translate(n);
-});
-});
-function init(){
-document.documentElement.lang=lang;
-document.documentElement.dir=lang==='ar'?'rtl':'ltr';
-styles();header();translate();
-observer.observe(document.body,{childList:true,subtree:true});
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
-else init();
-
-})();
-</script>
 </body>
 </html>
