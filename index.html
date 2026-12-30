@@ -38,7 +38,6 @@
     <style>
         :root {
             --bg-main: #ffffff;
-            --bg-primary: var(--bg-main);
             --bg-surface: #f8fafc;
             --bg-elevated: #eef3f8;
             --bg-header: rgba(255, 255, 255, 0.94);
@@ -59,7 +58,6 @@
         }
         [data-theme="sepia"] {
             --bg-main: #f6f1e6;
-            --bg-primary: var(--bg-main);
             --bg-surface: #ede5d4;
             --bg-elevated: #e3d8c1;
             --bg-header: rgba(246, 241, 230, 0.94);
@@ -80,7 +78,6 @@
         }
         [data-theme="dark"] {
             --bg-main: #0f172a;
-            --bg-primary: var(--bg-main);
             --bg-surface: #1e293b;
             --bg-elevated: #273549;
             --bg-header: rgba(15, 23, 42, 0.94);
@@ -377,6 +374,34 @@ body {
     width: 100%;
     max-width: 100%;
     overflow-x: clip;
+}
+
+/* Compact chapter title area: keep book/chapter/translation visible without
+   pushing the verse text or commentary far down the screen. */
+#chapter-header-block {
+    margin-top: 0 !important;
+    margin-bottom: 0.5rem !important;
+    padding: 0 !important;
+    line-height: 1.2;
+}
+#chapter-header-block > * {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+#chapter-header-block #chapter-heading {
+    font-size: clamp(1.35rem, 3.5vw, 1.8rem) !important;
+    line-height: 1.25 !important;
+}
+#chapter-header-block #chapter-subheading {
+    font-size: 0.75rem !important;
+    line-height: 1.25 !important;
+}
+#chapter-header-block > div {
+    padding-top: 0.25rem !important;
+}
+@media (max-width: 767px) {
+    #chapter-header-block { margin-bottom: 0.35rem !important; }
+    #chapter-header-block #chapter-heading { font-size: 1.35rem !important; }
 }
 
 /* ==========================================================================
@@ -764,201 +789,6 @@ body {
         font-weight: 700;
     }
 }
-
-        /* ================================================================
-           AGAPE READER — SELF-CONTAINED VIEWPORT LAYER (additive override)
-           ================================================================ */
-        html, body {
-            width: 100%;
-            max-width: 100%;
-            height: 100%;
-            min-height: 0;
-            overscroll-behavior: none;
-        }
-        body:not(.breakout-disabled) {
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100vh;
-            height: 100dvh;
-            max-width: 100vw;
-            max-height: 100vh;
-            max-height: 100dvh;
-            z-index: 2147483647;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            background-color: var(--bg-primary);
-            padding-top: env(safe-area-inset-top);
-        }
-        body:not(.breakout-disabled) > .studio-header,
-        body:not(.breakout-disabled) > header.studio-header {
-            position: relative;
-            inset: auto;
-            z-index: 20;
-            flex: 0 0 auto;
-            width: 100%;
-            max-width: 100%;
-        }
-        #main-reader-container {
-            position: fixed;
-            top: var(--agape-shell-header-height, 58px);
-            inset-inline: 0;
-            bottom: 0;
-            width: 100vw;
-            height: auto;
-            min-height: 0;
-            max-width: 100vw;
-            max-height: none;
-            flex: 1 1 auto;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            margin: 0;
-            padding: clamp(0.55rem, 1.5vh, 1.2rem) clamp(0.65rem, 2vw, 1.5rem) 0;
-            background-color: var(--bg-primary);
-        }
-        #chapter-header-block {
-            flex: 0 0 auto;
-            transition: max-height .24s ease, opacity .2s ease, margin .24s ease, padding .24s ease;
-            overflow: hidden;
-        }
-        #reading-grid {
-            flex: 1 1 auto;
-            min-height: 0;
-            min-width: 0;
-            overflow-y: auto;
-            overflow-x: auto;
-            overscroll-behavior: contain;
-            scroll-padding-bottom: 96px;
-            padding-bottom: 96px;
-            -webkit-overflow-scrolling: touch;
-        }
-        #primary-scroll-col, #compare-column, #study-bible-pane {
-            min-height: 0;
-        }
-        #reading-grid > #primary-scroll-col,
-        #reading-grid > #compare-column,
-        #reading-grid > #study-bible-pane {
-            max-height: none !important;
-            overflow: visible !important;
-            min-height: min-content;
-        }
-        #reader-bottom-navigation {
-            flex: 0 0 auto;
-            margin-top: 0;
-            padding-top: .55rem;
-            padding-bottom: max(10px, env(safe-area-inset-bottom));
-            background: var(--bg-primary);
-            position: relative;
-            z-index: 5;
-        }
-        body.breakout-disabled {
-            position: static;
-            inset: auto;
-            width: auto;
-            height: auto;
-            max-width: none;
-            max-height: none;
-            z-index: auto;
-            overflow: auto;
-        }
-        @media (max-width: 1024px) {
-            body:not(.breakout-disabled) {
-                width: 100vw;
-                height: 100vh;
-                height: 100dvh;
-                max-width: 100vw;
-                max-height: 100vh;
-                max-height: 100dvh;
-            }
-            .studio-header > div {
-                max-width: 100% !important;
-                padding-inline: .45rem !important;
-                gap: .3rem !important;
-            }
-            #chapter-header-block {
-                text-align: start;
-                margin: 0 0 .45rem !important;
-                padding: .25rem .25rem .4rem;
-                display: grid;
-                grid-template-columns: auto minmax(0, 1fr) auto;
-                align-items: center;
-                column-gap: .45rem;
-                row-gap: .15rem;
-            }
-            #chapter-header-block #testament-badge {
-                grid-column: 1;
-                grid-row: 1;
-                font-size: .58rem !important;
-                padding: .08rem .4rem !important;
-            }
-            #chapter-header-block #chapter-heading {
-                grid-column: 2 / 4;
-                grid-row: 1;
-                font-size: clamp(1.05rem, 4vw, 1.35rem) !important;
-                line-height: 1.25;
-                margin: 0;
-            }
-            #chapter-header-block #chapter-subheading {
-                grid-column: 1 / 4;
-                grid-row: 2;
-                font-size: .68rem !important;
-                line-height: 1.25;
-                margin: 0;
-            }
-            #chapter-header-block > div {
-                grid-column: 1 / 4;
-                grid-row: 3;
-                max-width: none !important;
-                padding-top: .15rem !important;
-                gap: .4rem !important;
-            }
-            #chapter-header-block > div button {
-                min-height: 32px;
-                padding: .25rem .55rem !important;
-                font-size: .65rem !important;
-            }
-            #chapter-header-block #connection-status-pill {
-                font-size: .58rem;
-                padding: .2rem .45rem;
-            }
-            #chapter-header-block.chapter-header-compact {
-                max-height: 0 !important;
-                opacity: 0;
-                margin: 0 !important;
-                padding-block: 0 !important;
-                border: 0;
-            }
-            #mobile-pane-tabs { flex: 0 0 auto; }
-            #reading-grid {
-                padding-bottom: 96px !important;
-                scroll-padding-bottom: 96px !important;
-            }
-            #reader-bottom-navigation {
-                gap: .35rem !important;
-                padding-top: .4rem !important;
-                padding-bottom: max(10px, env(safe-area-inset-bottom)) !important;
-            }
-            #reader-bottom-navigation > button {
-                min-width: 0;
-                padding: .45rem .55rem !important;
-                font-size: .66rem !important;
-                white-space: nowrap;
-            }
-            #reader-bottom-navigation > div { gap: .2rem !important; }
-            #reader-bottom-navigation #chapter-progress-label {
-                font-size: .62rem;
-                white-space: nowrap;
-            }
-            #reader-bottom-navigation [data-i18n="brandVersion"] { display: none; }
-            #fullscreen-toggle-btn { min-height: 34px; padding-inline: .45rem !important; }
-        }
-        @media (max-width: 420px) {
-            #reader-bottom-navigation > button { padding-inline: .35rem !important; font-size: .59rem !important; }
-            #reader-bottom-navigation #chapter-progress-label { padding-inline: .45rem !important; }
-            #fullscreen-toggle-btn .hidden { display: none !important; }
-        }
     </style>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -1007,7 +837,6 @@ body {
 
             <!-- Header shortcuts and Agape tools -->
             <div class="flex items-center gap-1.5 shrink-0 order-first">
-                <button type="button" id="fullscreen-toggle-btn" onclick="toggleReaderFullscreen()" class="action-btn px-2.5 py-1.5 rounded-xl text-xs font-bold" aria-label="ملء الشاشة / تكبير" data-i18n-aria="ariaFullscreen" title="ملء الشاشة / تكبير" data-i18n-title="ariaFullscreen"><span aria-hidden="true">⛶</span><span class="hidden sm:inline" data-i18n="btnFullscreen">ملء الشاشة</span></button>
                 <button type="button" id="shortcuts-toggle" onclick="toggleShortcutsCard()" class="action-btn w-9 h-9 rounded-xl flex items-center justify-center" title="إظهار/إخفاء الاختصارات" data-i18n-title="titleShortcuts" aria-label="إظهار أو إخفاء بطاقة الاختصارات" data-i18n-aria="ariaShortcuts" aria-controls="verse-action-bar" aria-expanded="true">⌘</button>
                 <button type="button" id="tools-toggle" onclick="toggleToolsDrawer()" class="action-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1" title="أدوات وإعدادات أغابي الشرق" data-i18n-title="titleTools" aria-label="فتح أدوات أغابي الشرق" data-i18n-aria="ariaTools" aria-controls="tools-drawer" aria-expanded="false">
                     <span>☰</span><span class="hidden sm:inline" data-i18n="btnTools">أدوات</span>
@@ -1116,13 +945,13 @@ body {
 
     <!-- Distraction-Free Reading Canvas -->
     <main id="main-reader-container" class="flex-1 w-full max-w-[780px] mx-auto px-4 sm:px-8 py-6 sm:py-10 pb-36">
-        <!-- Chapter Header & Top Navigation -->
-        <div id="chapter-header-block" class="text-center mb-7 space-y-3">
-            <span id="testament-badge" class="inline-block text-[11px] font-bold px-3 py-0.5 rounded-full border" style="color: var(--accent-gold); border-color: var(--accent-gold);">العهد القديم</span>
-            <h1 id="chapter-heading" class="text-3xl sm:text-4xl font-bold font-amiri" style="color: var(--accent);">سفر التكوين</h1>
-            <p id="chapter-subheading" class="text-sm font-medium" style="color: var(--text-secondary);">الإصحاح 1 • فاندايك</p>
+        <!-- Compact Chapter Header & Top Navigation -->
+        <div id="chapter-header-block" class="text-center mb-2 space-y-1">
+            <span id="testament-badge" class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full border" style="color: var(--accent-gold); border-color: var(--accent-gold);">العهد القديم</span>
+            <h1 id="chapter-heading" class="text-2xl sm:text-3xl font-bold font-amiri" style="color: var(--accent);">سفر التكوين</h1>
+            <p id="chapter-subheading" class="text-xs font-medium" style="color: var(--text-secondary);">الإصحاح 1 • فاندايك</p>
 
-            <div class="flex items-center justify-between gap-3 pt-2 max-w-md mx-auto">
+            <div class="flex items-center justify-between gap-3 pt-1 max-w-md mx-auto">
                 <button type="button" onclick="navigateChapter(-1)" class="action-btn px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1">
                     <span class="dir-arrow">←</span><span data-i18n="btnPrevChapter">الإصحاح السابق</span>
                 </button>
@@ -1224,7 +1053,7 @@ body {
         </div>
 
         <!-- Clean Bottom Chapter Navigation -->
-        <footer id="reader-bottom-navigation" class="mt-10 pt-6 border-t flex items-center justify-between gap-4" style="border-color: var(--border-color);">
+        <footer class="mt-10 pt-6 border-t flex items-center justify-between gap-4" style="border-color: var(--border-color);">
             <button type="button" id="prev-chapter-btn" onclick="navigateChapter(-1)" class="action-btn px-4 sm:px-6 py-2.5 rounded-xl font-semibold text-xs sm:text-sm"><span class="dir-arrow">←</span> <span data-i18n="btnPrevChapter">الإصحاح السابق</span></button>
             <div class="flex flex-col items-center gap-2">
                 <span id="chapter-progress-label" class="text-xs font-bold px-3.5 py-1.5 rounded-full" style="background-color: var(--accent-soft); color: var(--accent);">إصحاح 1 من 50</span>
@@ -1529,8 +1358,6 @@ body {
             ar: {
                 brandName: "أغابي الشرق",
                 brandVersion: "أغابي الشرق v1.1.0",
-                btnFullscreen: "ملء الشاشة",
-                ariaFullscreen: "ملء الشاشة / تكبير",
                 ariaBook: "السفر",
                 ariaChapter: "الإصحاح",
                 titlePrimaryTrans: "اختيار الترجمة الأساسية",
@@ -1703,8 +1530,6 @@ body {
             en: {
                 brandName: "Agape East",
                 brandVersion: "Agape East v1.1.0",
-                btnFullscreen: "Fullscreen",
-                ariaFullscreen: "Enter or exit fullscreen",
                 ariaBook: "Book",
                 ariaChapter: "Chapter",
                 titlePrimaryTrans: "Select Primary Translation",
@@ -2915,7 +2740,49 @@ body {
         }
         function buildPresentationPopupHtml() {
             const channelName = JSON.stringify(PRESENTATION_CHANNEL_NAME);
-            return `<!doctype html><html lang="${currentUiLang}" dir="${currentUiLang === "ar" ? "rtl" : "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(t("titlePresentation"))}</title><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@600;700&family=Gentium+Plus:wght@400;700&display=swap" rel="stylesheet"><style>body{margin:0;min-height:100vh;background:#080b12;color:#f8fafc;font-family:'Cairo',sans-serif;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:42px 56px 96px;box-sizing:border-box;overflow:hidden}#ref{font-size:20px;opacity:.68;margin-bottom:34px;text-align:center}#primary,#secondary{width:100%;max-width:1280px;text-align:center;font-family:'Amiri','Gentium Plus',serif;line-height:1.72;word-break:break-word}#secondary{margin-top:34px;opacity:.92}#bar{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;opacity:.16;transition:opacity .2s}body:hover #bar,#bar:focus-within{opacity:1}button{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}#close{position:fixed;top:16px;left:16px;opacity:.25}#close:hover{opacity:1}</style></head><body><button id="close" onclick="send('close')">${escapeHtml(t("btnExitEsc"))}</button><div id="ref"></div><div id="primary"></div><div id="secondary"></div><div id="bar"><button onclick="send('verse',-1)">← ${escapeHtml(t("btnPrevVerse"))}</button><button onclick="send('chapter',-1)">⇤ ${escapeHtml(t("btnPrevChapter"))}</button><button onclick="send('chapter',1)">${escapeHtml(t("btnNextChapter"))} ⇥</button><button onclick="send('verse',1)">${escapeHtml(t("btnNextVerse"))} →</button><button onclick="send('font',-2)">A−</button><button onclick="send('font',2)">A+</button></div><script>const ch=('BroadcastChannel'in window)?new BroadcastChannel(${channelName}):null;function send(command,delta=0){const msg={type:'presenter-command',command,delta};try{ch&&ch.postMessage(msg);}catch(_){}try{window.opener&&!window.opener.closed&&window.opener.postMessage(msg,'*');}catch(_){}}function render(s){if(!s||s.type!=='presenter-state')return;document.getElementById('ref').textContent=s.reference||'';const p=document.getElementById('primary'),sec=document.getElementById('secondary');p.textContent=s.primaryText||'';p.dir=s.primaryDir||'rtl';p.style.fontSize=(s.fontSize||46)+'px';sec.textContent=s.secondaryText||'';sec.dir=s.secondaryDir||'ltr';sec.style.fontSize=Math.max(20,(s.fontSize||46)-4)+'px';sec.style.display=s.secondaryText?'block':'none';}if(ch)ch.onmessage=e=>render(e.data);window.addEventListener('message',e=>render(e.data));document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowDown')send('verse',1);else if(e.key==='ArrowRight'||e.key==='ArrowUp')send('verse',-1);else if(e.key==='PageDown')send('chapter',1);else if(e.key==='PageUp')send('chapter',-1);else if(e.key==='Escape')send('close');});try{ch&&ch.postMessage({type:'REQUEST_STATE'});}catch(_){}try{window.opener&&!window.opener.closed&&window.opener.postMessage({type:'REQUEST_STATE'},'*');}catch(_){}window.addEventListener('beforeunload',()=>send('close'));<\/script></body></html>`;
+            return `<!doctype html><html lang="${currentUiLang}" dir="${currentUiLang === "ar" ? "rtl" : "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(t("titlePresentation"))}</title><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@600;700&family=Gentium+Plus:wght@400;700&display=swap" rel="stylesheet"><style>body{margin:0;min-height:100vh;background:#080b12;color:#f8fafc;font-family:'Cairo',sans-serif;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:42px 56px 96px;box-sizing:border-box;overflow:hidden}#ref{font-size:20px;opacity:.68;margin-bottom:34px;text-align:center}#primary,#secondary{width:100%;max-width:1280px;text-align:center;font-family:'Amiri','Gentium Plus',serif;line-height:1.72;word-break:break-word}#secondary{margin-top:34px;opacity:.92}#bar{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;opacity:.16;transition:opacity .2s}body:hover #bar,#bar:focus-within{opacity:1}button{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}#close{position:fixed;top:16px;left:16px;opacity:.25}#close:hover{opacity:1}
+
+/* Agape East compact reader header: preserve all existing controls and behavior. */
+.studio-header > div {
+    padding-top: 0.3rem !important;
+    padding-bottom: 0.3rem !important;
+    gap: 0.35rem !important;
+}
+.studio-header #book-select,
+.studio-header #chapter-select {
+    min-height: 32px !important;
+    height: 32px !important;
+    padding-top: 0.2rem !important;
+    padding-bottom: 0.2rem !important;
+    line-height: 1.2 !important;
+}
+.studio-header #primary-custom-dropdown > button {
+    min-height: 32px !important;
+    height: 32px !important;
+    padding-top: 0.2rem !important;
+    padding-bottom: 0.2rem !important;
+    line-height: 1.2 !important;
+}
+@media (max-width: 1024px) {
+    .studio-header > div {
+        row-gap: 0.25rem !important;
+        padding-top: 0.25rem !important;
+        padding-bottom: 0.25rem !important;
+    }
+    .studio-header > div > .flex.items-center.gap-1\.5.flex-1 {
+        min-height: 32px;
+    }
+    #main-reader-container {
+        padding-top: 0.35rem !important;
+        padding-bottom: 4.5rem !important;
+    }
+    #primary-scroll-col,
+    #compare-column:not(.hidden),
+    #study-bible-pane:not(.hidden) {
+        padding-bottom: 1.25rem !important;
+    }
+}
+</style></head><body><button id="close" onclick="send('close')">${escapeHtml(t("btnExitEsc"))}</button><div id="ref"></div><div id="primary"></div><div id="secondary"></div><div id="bar"><button onclick="send('verse',-1)">← ${escapeHtml(t("btnPrevVerse"))}</button><button onclick="send('chapter',-1)">⇤ ${escapeHtml(t("btnPrevChapter"))}</button><button onclick="send('chapter',1)">${escapeHtml(t("btnNextChapter"))} ⇥</button><button onclick="send('verse',1)">${escapeHtml(t("btnNextVerse"))} →</button><button onclick="send('font',-2)">A−</button><button onclick="send('font',2)">A+</button></div><script>const ch=('BroadcastChannel'in window)?new BroadcastChannel(${channelName}):null;function send(command,delta=0){const msg={type:'presenter-command',command,delta};try{ch&&ch.postMessage(msg);}catch(_){}try{window.opener&&!window.opener.closed&&window.opener.postMessage(msg,'*');}catch(_){}}function render(s){if(!s||s.type!=='presenter-state')return;document.getElementById('ref').textContent=s.reference||'';const p=document.getElementById('primary'),sec=document.getElementById('secondary');p.textContent=s.primaryText||'';p.dir=s.primaryDir||'rtl';p.style.fontSize=(s.fontSize||46)+'px';sec.textContent=s.secondaryText||'';sec.dir=s.secondaryDir||'ltr';sec.style.fontSize=Math.max(20,(s.fontSize||46)-4)+'px';sec.style.display=s.secondaryText?'block':'none';}if(ch)ch.onmessage=e=>render(e.data);window.addEventListener('message',e=>render(e.data));document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowDown')send('verse',1);else if(e.key==='ArrowRight'||e.key==='ArrowUp')send('verse',-1);else if(e.key==='PageDown')send('chapter',1);else if(e.key==='PageUp')send('chapter',-1);else if(e.key==='Escape')send('close');});try{ch&&ch.postMessage({type:'REQUEST_STATE'});}catch(_){}try{window.opener&&!window.opener.closed&&window.opener.postMessage({type:'REQUEST_STATE'},'*');}catch(_){}window.addEventListener('beforeunload',()=>send('close'));<\/script></body></html>`;
         }
         function openChurchPresentation() {
             churchPresentationActive = true;
@@ -3591,94 +3458,6 @@ body {
         syncPaneState();
     }
 })();
-    
-        /* Additive fullscreen + mobile chapter-header controller. */
-        (function initSelfContainedReaderShell() {
-            const mobileViewport = window.matchMedia('(max-width: 1024px)');
-            const chapterHeader = document.getElementById('chapter-header-block');
-            const readingGrid = document.getElementById('reading-grid');
-            const fullscreenButton = document.getElementById('fullscreen-toggle-btn');
-            const shellHeader = document.querySelector('body > .studio-header');
-
-            function sizeReaderViewport() {
-                if (!shellHeader || document.body.classList.contains('breakout-disabled')) return;
-                const measured = Math.ceil(shellHeader.getBoundingClientRect().height);
-                document.body.style.setProperty('--agape-shell-header-height', `${measured}px`);
-            }
-
-            window.toggleReaderFullscreen = async function toggleReaderFullscreen() {
-                try {
-                    if (document.fullscreenElement) {
-                        await document.exitFullscreen();
-                    } else if (document.documentElement.requestFullscreen) {
-                        await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-                    } else {
-                        document.body.classList.toggle('breakout-disabled');
-                    }
-                } catch (error) {
-                    // Sandboxed/cross-origin iframes may deny native fullscreen.
-                    // The fixed viewport shell remains active as the graceful fallback.
-                    if (fullscreenButton) {
-                        fullscreenButton.setAttribute('aria-pressed', 'false');
-                        fullscreenButton.title = currentUiLang === 'en'
-                            ? 'Fullscreen is restricted by the host frame; reader overlay remains active'
-                            : 'قيّد إطار الموقع وضع ملء الشاشة؛ سيظل القارئ في وضع العرض المستقل';
-                    }
-                    if (typeof showToast === 'function') {
-                        showToast(currentUiLang === 'en'
-                            ? 'Native fullscreen is restricted by the host page'
-                            : 'وضع ملء الشاشة الأصلي مقيّد من صفحة الاستضافة');
-                    }
-                }
-                syncFullscreenButton();
-            };
-
-            function syncFullscreenButton() {
-                if (!fullscreenButton) return;
-                const active = Boolean(document.fullscreenElement);
-                fullscreenButton.setAttribute('aria-pressed', String(active));
-                fullscreenButton.setAttribute('aria-label', currentUiLang === 'en'
-                    ? (active ? 'Exit fullscreen' : 'Enter fullscreen')
-                    : (active ? 'الخروج من ملء الشاشة' : 'ملء الشاشة / تكبير'));
-            }
-            document.addEventListener('fullscreenchange', syncFullscreenButton);
-            document.addEventListener('fullscreenerror', syncFullscreenButton);
-
-            let previousTop = 0;
-            let lastHeaderToggle = 0;
-            if (readingGrid && chapterHeader) {
-                readingGrid.addEventListener('scroll', () => {
-                    if (!mobileViewport.matches) {
-                        chapterHeader.classList.remove('chapter-header-compact');
-                        previousTop = readingGrid.scrollTop;
-                        return;
-                    }
-                    const currentTop = readingGrid.scrollTop;
-                    const delta = currentTop - previousTop;
-                    if (currentTop <= 18) {
-                        chapterHeader.classList.remove('chapter-header-compact');
-                    } else if (Math.abs(delta) >= 5 && Date.now() - lastHeaderToggle > 70) {
-                        chapterHeader.classList.toggle('chapter-header-compact', delta > 0);
-                        lastHeaderToggle = Date.now();
-                    }
-                    previousTop = currentTop;
-                }, { passive: true });
-            }
-            const refreshShell = () => {
-                sizeReaderViewport();
-                if (!mobileViewport.matches && chapterHeader) {
-                    chapterHeader.classList.remove('chapter-header-compact');
-                }
-                syncFullscreenButton();
-            };
-            mobileViewport.addEventListener?.('change', refreshShell);
-            window.addEventListener('resize', refreshShell, { passive: true });
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', refreshShell, { once: true });
-            } else {
-                refreshShell();
-            }
-        })();
-</script>
+    </script>
 </body>
 </html>
