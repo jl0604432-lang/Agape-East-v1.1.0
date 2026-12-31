@@ -966,7 +966,7 @@ body {
   #main-reader-container.reader-workspace {
     display: flex; flex: 1 0 auto; flex-direction: column;
     width: 100%; max-width: none; min-width: 0;
-    margin: 0; padding: .5rem clamp(.5rem, 1.4vw, 1.25rem) calc(var(--reader-controls-height, 12.5rem) + 1rem);
+    margin: 0; padding: .5rem clamp(.5rem, 1.4vw, 1.25rem) calc(var(--reader-controls-height, 0px) + 1rem);
   }
   #chapter-header-block { margin-bottom: .35rem; }
   #chapter-header-block h1 { margin-block: .1rem; }
@@ -994,13 +994,62 @@ body {
     #primary-scroll-col { max-width: 96rem; margin-inline: auto; }
   }
   @media (max-width: 640px) {
-    #main-reader-container.reader-workspace { padding: .35rem .45rem calc(var(--reader-controls-height, 12rem) + 1rem); }
+    #main-reader-container.reader-workspace { padding: .35rem .45rem calc(var(--reader-controls-height, 0px) + 1rem); }
     #chapter-header-block .max-w-md { max-width: 100%; }
     .chapter-navigation { gap: .35rem; margin-top: .8rem; }
     .chapter-navigation button { padding-inline: .55rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto !important; }
+  }
+</style>
+
+
+<style id="ea-embedded-reader-conflict-fixes">
+  html.ea-embedded-reader #pojo-a11y-toolbar,
+  html.ea-embedded-reader .pojo-a11y-toolbar,
+  html.ea-embedded-reader #acsb-trigger,
+  html.ea-embedded-reader .acsb-trigger,
+  html.ea-embedded-reader #userwayAccessibilityIcon,
+  html.ea-embedded-reader .userway_accessibility_icon,
+  html.ea-embedded-reader .uwy,
+  html.ea-embedded-reader #INDmenu-btn,
+  html.ea-embedded-reader .ind-widget,
+  html.ea-embedded-reader #accessibility-widget,
+  html.ea-embedded-reader .accessibility-widget,
+  html.ea-embedded-reader #a11y-widget,
+  html.ea-embedded-reader .a11y-widget,
+  html.ea-embedded-reader .wahout,
+  html.ea-embedded-reader #wahout,
+  html.ea-embedded-reader [data-accessibility-widget],
+  html.ea-embedded-reader [class*="accessibility-toggle"],
+  html.ea-embedded-reader [id*="accessibility-toggle"] {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  #verse-action-bar {
+    position: fixed !important;
+    inset-inline: 0 !important;
+    inset-block-end: 0 !important;
+    inset-block-start: auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    z-index: 1000 !important;
+    box-sizing: border-box !important;
+    transform: translateY(0) !important;
+    padding-bottom: calc(.4rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #verse-action-bar.visible-bar {
+    transform: translateY(0) !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+  #verse-action-bar.hidden-bar {
+    transform: translateY(calc(100% + 12px)) !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
   }
 </style>
 
@@ -1252,10 +1301,10 @@ body {
                         </div>
                     </div>
                     <select id="study-commentator" class="control-select rounded-xl px-3 py-2 text-xs font-bold w-full" onchange="changeStudyCommentator(this.value)">
-                        <option value="matthew-henry">Matthew Henry</option>
-                        <option value="adam-clarke">Adam Clarke</option>
-                        <option value="john-gill">John Gill</option>
-                        <option value="jamieson-fausset-brown">Jamieson-Fausset-Brown</option>
+                        <option value="matthew-henry">Matthew Henry's Complete Commentary</option>
+                        <option value="john-gill">John Gill's Exposition of the Entire Bible</option>
+                        <option value="jamieson-fausset-brown">Jamieson-Fausset-Brown Bible Commentary</option>
+                        <option value="john-calvin">John Calvin's Commentaries</option>
                     </select>
                     <div id="study-chapter-label" class="text-xs opacity-70"></div>
                 </div>
@@ -2946,6 +2995,44 @@ body {
     }
 }
 </style></head><body><button id="close" onclick="send('close')">${escapeHtml(t("btnExitEsc"))}</button><div id="ref"></div><div id="primary"></div><div id="secondary"></div><div id="bar"><button onclick="send('verse',-1)">← ${escapeHtml(t("btnPrevVerse"))}</button><button onclick="send('chapter',-1)">⇤ ${escapeHtml(t("btnPrevChapter"))}</button><button onclick="send('chapter',1)">${escapeHtml(t("btnNextChapter"))} ⇥</button><button onclick="send('verse',1)">${escapeHtml(t("btnNextVerse"))} →</button><button onclick="send('font',-2)">A−</button><button onclick="send('font',2)">A+</button></div><script>const ch=('BroadcastChannel'in window)?new BroadcastChannel(${channelName}):null;function send(command,delta=0){const msg={type:'presenter-command',command,delta};try{ch&&ch.postMessage(msg);}catch(_){}try{window.opener&&!window.opener.closed&&window.opener.postMessage(msg,'*');}catch(_){}}function render(s){if(!s||s.type!=='presenter-state')return;document.getElementById('ref').textContent=s.reference||'';const p=document.getElementById('primary'),sec=document.getElementById('secondary');p.textContent=s.primaryText||'';p.dir=s.primaryDir||'rtl';p.style.fontSize=(s.fontSize||46)+'px';sec.textContent=s.secondaryText||'';sec.dir=s.secondaryDir||'ltr';sec.style.fontSize=Math.max(20,(s.fontSize||46)-4)+'px';sec.style.display=s.secondaryText?'block':'none';}if(ch)ch.onmessage=e=>render(e.data);window.addEventListener('message',e=>render(e.data));document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowDown')send('verse',1);else if(e.key==='ArrowRight'||e.key==='ArrowUp')send('verse',-1);else if(e.key==='PageDown')send('chapter',1);else if(e.key==='PageUp')send('chapter',-1);else if(e.key==='Escape')send('close');});try{ch&&ch.postMessage({type:'REQUEST_STATE'});}catch(_){}try{window.opener&&!window.opener.closed&&window.opener.postMessage({type:'REQUEST_STATE'},'*');}catch(_){}window.addEventListener('beforeunload',()=>send('close'));<\/script>
+
+<script id="ea-reader-dock-space-sync">
+(() => {
+  const bar = document.getElementById('verse-action-bar');
+  const workspace = document.getElementById('main-reader-container');
+  if (!bar || !workspace) return;
+  const syncDockSpace = () => {
+    const isOpen = bar.classList.contains('visible-bar') &&
+      !bar.hidden &&
+      getComputedStyle(bar).display !== 'none';
+    const height = isOpen ? Math.ceil(bar.getBoundingClientRect().height) : 0;
+    workspace.style.setProperty('--reader-controls-height', height + 'px');
+  };
+  syncDockSpace();
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(syncDockSpace);
+    observer.observe(bar);
+  }
+  const classObserver = new MutationObserver(syncDockSpace);
+  classObserver.observe(bar, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+  window.addEventListener('resize', syncDockSpace, { passive: true });
+  window.addEventListener('orientationchange', syncDockSpace, { passive: true });
+})();
+<\/script>
+<script id="ea-embedded-reader-detect">
+(() => {
+  try {
+    if (window.self !== window.top) {
+      document.documentElement.classList.add('ea-embedded-reader');
+      document.body?.classList.add('ea-embedded-reader');
+    }
+  } catch (_) {
+    document.documentElement.classList.add('ea-embedded-reader');
+    document.body?.classList.add('ea-embedded-reader');
+  }
+})();
+<\/script>
+
 </body></html>`;
         }
         function openChurchPresentation() {
@@ -3041,10 +3128,10 @@ body {
         }
 
         const STUDY_COMMENTATORS = {
-            "matthew-henry": "Matthew Henry",
-            "adam-clarke": "Adam Clarke",
-            "john-gill": "John Gill",
-            "jamieson-fausset-brown": "Jamieson-Fausset-Brown"
+            "matthew-henry": "Matthew Henry's Complete Commentary",
+            "john-gill": "John Gill's Exposition of the Entire Bible",
+            "jamieson-fausset-brown": "Jamieson-Fausset-Brown Bible Commentary",
+            "john-calvin": "John Calvin's Commentaries"
         };
         const STUDY_BOOK_SLUGS = ["genesis","exodus","leviticus","numbers","deuteronomy","joshua","judges","ruth","1-samuel","2-samuel","1-kings","2-kings","1-chronicles","2-chronicles","ezra","nehemiah","esther","job","psalms","proverbs","ecclesiastes","song-of-solomon","isaiah","jeremiah","lamentations","ezekiel","daniel","hosea","joel","amos","obadiah","jonah","micah","nahum","habakkuk","zephaniah","haggai","zechariah","malachi","matthew","mark","luke","john","acts","romans","1-corinthians","2-corinthians","galatians","ephesians","philippians","colossians","1-thessalonians","2-thessalonians","1-timothy","2-timothy","titus","philemon","hebrews","james","1-peter","2-peter","1-john","2-john","3-john","jude","revelation"];
         const STUDY_TRANSLATION_PREFIX = "agape_study_ar_v1_";
@@ -3127,14 +3214,14 @@ body {
             const slug = STUDY_BOOK_SLUGS[book.num - 1] || "";
             if (!slug) throw new Error(currentUiLang === "en" ? "This commentary is available for the 66 canonical books only." : "هذا الشرح متاح للأسفار القانونية الستة والستين فقط.");
             const candidateUrls = [
+                `https://bible.helloao.org/api/c/${commentator}/${slug}/${chapterNum}.json`,
                 `https://cdn.jsdelivr.net/gh/helloao/bible-api/api/${commentator}/${slug}/${chapterNum}.json`,
-                `https://raw.githubusercontent.com/helloao/bible-api/main/api/${commentator}/${slug}/${chapterNum}.json`,
-                `https://bible.helloao.org/api/c/${commentator}/${slug}/${chapterNum}.json`
+                `https://raw.githubusercontent.com/helloao/bible-api/main/api/${commentator}/${slug}/${chapterNum}.json`
             ];
             let lastErr = null;
             for (const url of candidateUrls) {
                 try {
-                    const { data } = await safeFetchJson(url, { timeoutMs: 8500 });
+                    const data = await fetchJsonWithTimeout(url, 8500);
                     const notes = extractCommentaryNotes(data, chapterNum);
                     if (notes.length) { STUDY_MEMORY_CACHE.set(memKey, notes); return notes; }
                 } catch (err) { lastErr = err; }
@@ -3563,25 +3650,6 @@ body {
   window.addEventListener('resize', () => { if (!popover.classList.contains('hidden')) placePopover(); }, {passive:true});
   window.addEventListener('scroll', () => { if (!popover.classList.contains('hidden')) placePopover(); }, {passive:true});
   syncColor(activeColor);
-})();
-</script>
-
-<script id="ea-reader-dynamic-controls-space">
-(() => {
-  const bar = document.getElementById('verse-action-bar');
-  const workspace = document.getElementById('main-reader-container');
-  if (!bar || !workspace) return;
-  const update = () => {
-    const visible = getComputedStyle(bar).display !== 'none' && getComputedStyle(bar).visibility !== 'hidden';
-    const height = visible ? Math.ceil(bar.getBoundingClientRect().height) : 0;
-    workspace.style.setProperty('--reader-controls-height', `${height}px`);
-  };
-  update();
-  if ('ResizeObserver' in window) {
-    const observer = new ResizeObserver(update);
-    observer.observe(bar);
-  }
-  window.addEventListener('resize', update, { passive: true });
 })();
 </script>
 </body>
