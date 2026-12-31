@@ -793,8 +793,8 @@ body {
 
 /* Fixed reading action footer: header-matched surface with safe-area clearance. */
 #verse-action-bar {
-    left: 0 !important;
-    right: 0 !important;
+    position: fixed !important;
+    inset-inline: 0 !important;
     bottom: 0 !important;
     width: 100% !important;
     max-width: none !important;
@@ -807,7 +807,7 @@ body {
     -webkit-backdrop-filter: blur(16px);
     box-shadow: 0 -8px 24px rgba(2, 6, 23, 0.10), 0 -1px 0 var(--border-color);
     padding: 0.45rem max(0.75rem, env(safe-area-inset-right)) calc(0.45rem + env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left)) !important;
-    z-index: 40;
+    z-index: 1000 !important;
     display: block;
     transform: translateY(0) !important;
 }
@@ -952,85 +952,6 @@ body {
 </style>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-
-<style id="ea-reader-layout-refactor">
-  :root { --reader-header-height: 64px; --reader-controls-height: 0px; }
-  *, *::before, *::after { box-sizing: border-box; }
-  html { min-height: 100%; scroll-padding-top: calc(var(--reader-header-height) + 1rem); }
-  body[data-theme] {
-    min-height: 100vh; min-height: 100dvh; height: auto;
-    display: flex; flex-direction: column; margin: 0;
-    overflow-x: clip; padding: 0;
-  }
-  .studio-header { flex: 0 0 auto; }
-  #main-reader-container.reader-workspace {
-    display: flex; flex: 1 0 auto; flex-direction: column;
-    width: 100%; max-width: none; min-width: 0;
-    margin: 0; padding: .5rem clamp(.5rem, 1.4vw, 1.25rem) calc(var(--reader-controls-height, 0px) + 1rem);
-  }
-  #chapter-header-block { margin-bottom: .35rem; }
-  #chapter-header-block h1 { margin-block: .1rem; }
-  #primary-scroll-col, #compare-column, #study-bible-pane { min-width: 0; }
-  #primary-verses-container, #compare-verses-container {
-    max-width: 100%; overflow-wrap: anywhere;
-    line-height: 1.9; text-wrap: pretty;
-  }
-  .chapter-navigation {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: .75rem; width: 100%; max-width: 92rem; margin: 1.25rem auto 0;
-    padding: .75rem 0 0; border-top: 1px solid var(--border-color);
-  }
-  #verse-action-bar {
-    padding: .55rem max(.65rem, env(safe-area-inset-right, 0px))
-             calc(.55rem + env(safe-area-inset-bottom, 0px))
-             max(.65rem, env(safe-area-inset-left, 0px));
-    max-height: min(34dvh, 15rem); overflow-y: auto;
-    overscroll-behavior: contain;
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  }
-  #verse-action-bar .grid { gap: .35rem; }
-  #verse-action-bar .verse-card-action { min-height: 2.65rem; }
-  @media (min-width: 1280px) {
-    #primary-scroll-col { max-width: 96rem; margin-inline: auto; }
-  }
-  @media (max-width: 640px) {
-    #main-reader-container.reader-workspace { padding: .35rem .45rem calc(var(--reader-controls-height, 0px) + 1rem); }
-    #chapter-header-block .max-w-md { max-width: 100%; }
-    .chapter-navigation { gap: .35rem; margin-top: .8rem; }
-    .chapter-navigation button { padding-inline: .55rem; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto !important; }
-  }
-</style>
-
-
-<style id="ea-embedded-reader-conflict-fixes">
-  #verse-action-bar {
-    position: fixed !important;
-    inset-inline: 0 !important;
-    inset-block-end: 0 !important;
-    inset-block-start: auto !important;
-    width: 100% !important;
-    max-width: none !important;
-    margin: 0 !important;
-    z-index: 1000 !important;
-    box-sizing: border-box !important;
-    transform: translateY(0) !important;
-    padding-bottom: calc(.4rem + env(safe-area-inset-bottom, 0px)) !important;
-  }
-  #verse-action-bar.visible-bar {
-    transform: translateY(0) !important;
-    opacity: 1 !important;
-    pointer-events: auto !important;
-  }
-  #verse-action-bar.hidden-bar {
-    transform: translateY(calc(100% + 12px)) !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
-  }
-</style>
-
 </head>
 <body data-theme="sepia" class="min-h-screen flex flex-col notranslate">
 
@@ -1183,7 +1104,7 @@ body {
     </aside>
 
     <!-- Distraction-Free Reading Canvas -->
-    <main id="main-reader-container" class="reader-workspace" tabindex="-1">
+    <main id="main-reader-container" class="flex-1 w-full max-w-none mx-auto px-4 sm:px-8 py-6 sm:py-10 pb-36">
         <!-- Compact Chapter Header & Top Navigation -->
         <div id="chapter-header-block" class="text-center mb-2 space-y-1">
             <span id="testament-badge" class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full border" style="color: var(--accent-gold); border-color: var(--accent-gold);">العهد القديم</span>
@@ -1279,10 +1200,10 @@ body {
                         </div>
                     </div>
                     <select id="study-commentator" class="control-select rounded-xl px-3 py-2 text-xs font-bold w-full" onchange="changeStudyCommentator(this.value)">
-                        <option value="matthew-henry">Matthew Henry's Complete Commentary</option>
-                        <option value="john-gill">John Gill's Exposition of the Entire Bible</option>
-                        <option value="jamieson-fausset-brown">Jamieson-Fausset-Brown Bible Commentary</option>
-                        <option value="john-calvin">John Calvin's Commentaries</option>
+                        <option value="matthew-henry">Matthew Henry</option>
+                        <option value="john-gill">John Gill</option>
+                        <option value="jamieson-fausset-brown">Jamieson-Fausset-Brown</option>
+                        <option value="john-calvin">John Calvin</option>
                     </select>
                     <div id="study-chapter-label" class="text-xs opacity-70"></div>
                 </div>
@@ -1292,7 +1213,7 @@ body {
         </div>
 
         <!-- Clean Bottom Chapter Navigation -->
-        <nav class="chapter-navigation" aria-label="تنقّل الإصحاحات">
+        <nav class="mt-10 pt-6 border-t flex items-center justify-between gap-4" style="border-color: var(--border-color);" aria-label="Chapter navigation">
             <button type="button" id="prev-chapter-btn" onclick="navigateChapter(-1)" class="action-btn px-4 sm:px-6 py-2.5 rounded-xl font-semibold text-xs sm:text-sm"><span class="dir-arrow">←</span> <span data-i18n="btnPrevChapter">الإصحاح السابق</span></button>
             <div class="flex flex-col items-center gap-2">
                 <span id="chapter-progress-label" class="text-xs font-bold px-3.5 py-1.5 rounded-full" style="background-color: var(--accent-soft); color: var(--accent);">إصحاح 1 من 50</span>
@@ -1302,8 +1223,8 @@ body {
         </nav>
     </main>
 
-    <!-- Fixed contextual reader controls; not a site footer -->
-    <aside id="verse-action-bar" class="visible-bar fixed inset-x-0 bottom-0 z-40 w-full border-t p-3 space-y-2" role="complementary" aria-label="أدوات الآية المحددة" style="border-color: var(--border-color);">
+    <!-- Fixed contextual verse action footer -->
+    <footer id="verse-action-bar" class="visible-bar fixed inset-x-0 bottom-0 z-40 w-full border-t p-3 space-y-2" role="contentinfo" style="border-color: var(--border-color);">
         <div class="flex items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--border-color);">
             <div class="flex items-center gap-2 min-w-0">
                 <span id="selected-verse-ref" class="text-sm font-bold truncate" style="color: var(--accent);">مزمور 23:1</span>
@@ -1355,7 +1276,7 @@ body {
             <button type="button" onclick="setHighlight('peach')" aria-label="تظليل خوخي" data-i18n-aria="hlPeach" class="hl-swatch" style="background-color: #fdba74;"></button>
             <button type="button" onclick="setHighlight(null)" title="إزالة التظليل" data-i18n-title="hlRemove" aria-label="إزالة التظليل" data-i18n-aria="hlRemove" class="action-btn px-2 py-0.5 rounded-lg text-[11px] font-bold">⌫</button>
         </div>
-    </aside>
+    </footer>
 
     <!-- Floating Word-by-Word & Interlinear Popover -->
     <aside id="cursor-ai-popover" class="hidden fixed z-[75] w-[92vw] max-w-xl rounded-2xl p-4 space-y-3">
@@ -2440,8 +2361,8 @@ body {
         }
 
         function syncMainContainerWidth() {
-            // Reader canvas remains full-bleed in every mode; panels manage their own measure.
             const main = document.getElementById("main-reader-container");
+            const wide = isCompareMode || studyBibleActive;
             main.classList.remove("max-w-7xl", "max-w-[780px]");
         }
 
@@ -2973,44 +2894,6 @@ body {
     }
 }
 </style></head><body><button id="close" onclick="send('close')">${escapeHtml(t("btnExitEsc"))}</button><div id="ref"></div><div id="primary"></div><div id="secondary"></div><div id="bar"><button onclick="send('verse',-1)">← ${escapeHtml(t("btnPrevVerse"))}</button><button onclick="send('chapter',-1)">⇤ ${escapeHtml(t("btnPrevChapter"))}</button><button onclick="send('chapter',1)">${escapeHtml(t("btnNextChapter"))} ⇥</button><button onclick="send('verse',1)">${escapeHtml(t("btnNextVerse"))} →</button><button onclick="send('font',-2)">A−</button><button onclick="send('font',2)">A+</button></div><script>const ch=('BroadcastChannel'in window)?new BroadcastChannel(${channelName}):null;function send(command,delta=0){const msg={type:'presenter-command',command,delta};try{ch&&ch.postMessage(msg);}catch(_){}try{window.opener&&!window.opener.closed&&window.opener.postMessage(msg,'*');}catch(_){}}function render(s){if(!s||s.type!=='presenter-state')return;document.getElementById('ref').textContent=s.reference||'';const p=document.getElementById('primary'),sec=document.getElementById('secondary');p.textContent=s.primaryText||'';p.dir=s.primaryDir||'rtl';p.style.fontSize=(s.fontSize||46)+'px';sec.textContent=s.secondaryText||'';sec.dir=s.secondaryDir||'ltr';sec.style.fontSize=Math.max(20,(s.fontSize||46)-4)+'px';sec.style.display=s.secondaryText?'block':'none';}if(ch)ch.onmessage=e=>render(e.data);window.addEventListener('message',e=>render(e.data));document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowDown')send('verse',1);else if(e.key==='ArrowRight'||e.key==='ArrowUp')send('verse',-1);else if(e.key==='PageDown')send('chapter',1);else if(e.key==='PageUp')send('chapter',-1);else if(e.key==='Escape')send('close');});try{ch&&ch.postMessage({type:'REQUEST_STATE'});}catch(_){}try{window.opener&&!window.opener.closed&&window.opener.postMessage({type:'REQUEST_STATE'},'*');}catch(_){}window.addEventListener('beforeunload',()=>send('close'));<\/script>
-
-<script id="ea-reader-dock-space-sync">
-(() => {
-  const bar = document.getElementById('verse-action-bar');
-  const workspace = document.getElementById('main-reader-container');
-  if (!bar || !workspace) return;
-  const syncDockSpace = () => {
-    const isOpen = bar.classList.contains('visible-bar') &&
-      !bar.hidden &&
-      getComputedStyle(bar).display !== 'none';
-    const height = isOpen ? Math.ceil(bar.getBoundingClientRect().height) : 0;
-    workspace.style.setProperty('--reader-controls-height', height + 'px');
-  };
-  syncDockSpace();
-  if ('ResizeObserver' in window) {
-    const observer = new ResizeObserver(syncDockSpace);
-    observer.observe(bar);
-  }
-  const classObserver = new MutationObserver(syncDockSpace);
-  classObserver.observe(bar, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
-  window.addEventListener('resize', syncDockSpace, { passive: true });
-  window.addEventListener('orientationchange', syncDockSpace, { passive: true });
-})();
-<\/script>
-<script id="ea-embedded-reader-detect">
-(() => {
-  try {
-    if (window.self !== window.top) {
-      document.documentElement.classList.add('ea-embedded-reader');
-      document.body?.classList.add('ea-embedded-reader');
-    }
-  } catch (_) {
-    document.documentElement.classList.add('ea-embedded-reader');
-    document.body?.classList.add('ea-embedded-reader');
-  }
-})();
-<\/script>
-
 </body></html>`;
         }
         function openChurchPresentation() {
@@ -3106,16 +2989,16 @@ body {
         }
 
         const STUDY_COMMENTATORS = {
-            "matthew-henry": "Matthew Henry's Complete Commentary",
-            "john-gill": "John Gill's Exposition of the Entire Bible",
-            "jamieson-fausset-brown": "Jamieson-Fausset-Brown Bible Commentary",
-            "john-calvin": "John Calvin's Commentaries"
+            "matthew-henry": "Matthew Henry",
+            "john-gill": "John Gill",
+            "jamieson-fausset-brown": "Jamieson-Fausset-Brown",
+            "john-calvin": "John Calvin"
         };
-        const STUDY_BOOK_USFM_IDS = ["GEN","EXO","LEV","NUM","DEU","JOS","JDG","RUT","1SA","2SA","1KI","2KI","1CH","2CH","EZR","NEH","EST","JOB","PSA","PRO","ECC","SNG","ISA","JER","LAM","EZK","DAN","HOS","JOL","AMO","OBA","JON","MIC","NAM","HAB","ZEP","HAG","ZEC","MAL","MAT","MRK","LUK","JHN","ACT","ROM","1CO","2CO","GAL","EPH","PHP","COL","1TH","2TH","1TI","2TI","TIT","PHM","HEB","JAS","1PE","2PE","1JN","2JN","3JN","JUD","REV"];
+        const STUDY_BOOK_SLUGS = ["GEN","EXO","LEV","NUM","DEU","JOS","JDG","RUT","1SA","2SA","1KI","2KI","1CH","2CH","EZR","NEH","EST","JOB","PSA","PRO","ECC","SNG","ISA","JER","LAM","EZK","DAN","HOS","JOL","AMO","OBA","JON","MIC","NAM","HAB","ZEP","HAG","ZEC","MAL","MAT","MRK","LUK","JHN","ACT","ROM","1CO","2CO","GAL","EPH","PHP","COL","1TH","2TH","1TI","2TI","TIT","PHM","HEB","JAS","1PE","2PE","1JN","2JN","3JN","JUD","REV"];
         const STUDY_TRANSLATION_PREFIX = "agape_study_ar_v1_";
         const STUDY_MEMORY_CACHE = new Map();
         let studyBibleActive = false;
-        let studyCommentator = localStorage.getItem("agape_study_commentator") || "matthew-henry";
+        let studyCommentator = STUDY_COMMENTATORS[localStorage.getItem("agape_study_commentator")] ? localStorage.getItem("agape_study_commentator") : "matthew-henry";
         let studyArabicEnabled = localStorage.getItem("agape_study_arabic") !== "false";
         let studyLoadSeq = 0;
 
@@ -3167,11 +3050,11 @@ body {
                 if (!clean) return;
                 notes.push({ verse: String(verse || "—"), text: clean });
             };
-            const list = Array.isArray(data) ? data : (data?.verses || data?.notes || data?.commentary || data?.data || data?.chapter?.verses || null);
+            const list = Array.isArray(data) ? data : (data?.verses || data?.notes || data?.commentary || data?.data || data?.chapter?.verses || data?.chapter?.content || null);
             if (Array.isArray(list)) {
                 list.forEach((item, idx) => {
                     if (typeof item === "string") pushNote(idx + 1, item);
-                    else if (item && typeof item === "object") pushNote(item.verse ?? item.number ?? item.ref ?? idx + 1, item.text ?? item.content ?? item.commentary ?? item.note ?? item.body ?? "");
+                    else if (item && typeof item === "object") pushNote(item.verse ?? item.number ?? item.ref ?? idx + 1, Array.isArray(item.content) ? item.content.filter(part => typeof part === "string").join("\n") : item.text ?? item.content ?? item.commentary ?? item.note ?? item.body ?? "");
                 });
             } else if (data && typeof data === "object") {
                 if (typeof data.text === "string" || typeof data.commentary === "string" || typeof data.content === "string") {
@@ -3189,20 +3072,19 @@ body {
         async function fetchStudyCommentary(commentator, book, chapterNum) {
             const memKey = studyCacheKey(commentator, book.num, chapterNum);
             if (STUDY_MEMORY_CACHE.has(memKey)) return STUDY_MEMORY_CACHE.get(memKey);
-            const usfmBookId = STUDY_BOOK_USFM_IDS[book.num - 1] || "";
-            const chapterNumber = Number.parseInt(chapterNum, 10);
-            if (!usfmBookId) throw new Error(currentUiLang === "en" ? "This commentary is available for the 66 canonical books only." : "هذا الشرح متاح للأسفار القانونية الستة والستين فقط.");
-            if (!Number.isInteger(chapterNumber) || chapterNumber < 1) throw new Error("Invalid commentary chapter number.");
+            const bookCode = STUDY_BOOK_SLUGS[book.num - 1] || "";
+            const chapterNumber = Math.max(1, Math.floor(Number(chapterNum) || 1));
+            if (!/^[A-Z0-9]{3}$/.test(bookCode)) throw new Error(currentUiLang === "en" ? "This commentary is available for the 66 canonical books only." : "هذا الشرح متاح للأسفار القانونية الستة والستين فقط.");
             const candidateUrls = [
-                `https://bible.helloao.org/api/c/${commentator}/${usfmBookId}/${chapterNumber}.json`,
-                `https://cdn.jsdelivr.net/gh/helloao/bible-api/api/${commentator}/${usfmBookId}/${chapterNumber}.json`,
-                `https://raw.githubusercontent.com/helloao/bible-api/main/api/${commentator}/${usfmBookId}/${chapterNumber}.json`
+                `https://bible.helloao.org/api/c/${commentator}/${bookCode}/${chapterNumber}.json`,
+                `https://cdn.jsdelivr.net/gh/helloao/bible-api/api/c/${commentator}/${bookCode}/${chapterNumber}.json`,
+                `https://raw.githubusercontent.com/helloao/bible-api/main/api/c/${commentator}/${bookCode}/${chapterNumber}.json`
             ];
             let lastErr = null;
             for (const url of candidateUrls) {
                 try {
                     const data = await fetchJsonWithTimeout(url, 8500);
-                    const notes = extractCommentaryNotes(data, chapterNum);
+                    const notes = extractCommentaryNotes(data, chapterNumber);
                     if (notes.length) { STUDY_MEMORY_CACHE.set(memKey, notes); return notes; }
                 } catch (err) { lastErr = err; }
             }
