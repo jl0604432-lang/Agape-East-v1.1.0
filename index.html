@@ -1006,28 +1006,6 @@ body {
 
 
 <style id="ea-embedded-reader-conflict-fixes">
-  html.ea-embedded-reader #pojo-a11y-toolbar,
-  html.ea-embedded-reader .pojo-a11y-toolbar,
-  html.ea-embedded-reader #acsb-trigger,
-  html.ea-embedded-reader .acsb-trigger,
-  html.ea-embedded-reader #userwayAccessibilityIcon,
-  html.ea-embedded-reader .userway_accessibility_icon,
-  html.ea-embedded-reader .uwy,
-  html.ea-embedded-reader #INDmenu-btn,
-  html.ea-embedded-reader .ind-widget,
-  html.ea-embedded-reader #accessibility-widget,
-  html.ea-embedded-reader .accessibility-widget,
-  html.ea-embedded-reader #a11y-widget,
-  html.ea-embedded-reader .a11y-widget,
-  html.ea-embedded-reader .wahout,
-  html.ea-embedded-reader #wahout,
-  html.ea-embedded-reader [data-accessibility-widget],
-  html.ea-embedded-reader [class*="accessibility-toggle"],
-  html.ea-embedded-reader [id*="accessibility-toggle"] {
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
   #verse-action-bar {
     position: fixed !important;
     inset-inline: 0 !important;
@@ -3133,7 +3111,7 @@ body {
             "jamieson-fausset-brown": "Jamieson-Fausset-Brown Bible Commentary",
             "john-calvin": "John Calvin's Commentaries"
         };
-        const STUDY_BOOK_SLUGS = ["genesis","exodus","leviticus","numbers","deuteronomy","joshua","judges","ruth","1-samuel","2-samuel","1-kings","2-kings","1-chronicles","2-chronicles","ezra","nehemiah","esther","job","psalms","proverbs","ecclesiastes","song-of-solomon","isaiah","jeremiah","lamentations","ezekiel","daniel","hosea","joel","amos","obadiah","jonah","micah","nahum","habakkuk","zephaniah","haggai","zechariah","malachi","matthew","mark","luke","john","acts","romans","1-corinthians","2-corinthians","galatians","ephesians","philippians","colossians","1-thessalonians","2-thessalonians","1-timothy","2-timothy","titus","philemon","hebrews","james","1-peter","2-peter","1-john","2-john","3-john","jude","revelation"];
+        const STUDY_BOOK_USFM_IDS = ["GEN","EXO","LEV","NUM","DEU","JOS","JDG","RUT","1SA","2SA","1KI","2KI","1CH","2CH","EZR","NEH","EST","JOB","PSA","PRO","ECC","SNG","ISA","JER","LAM","EZK","DAN","HOS","JOL","AMO","OBA","JON","MIC","NAM","HAB","ZEP","HAG","ZEC","MAL","MAT","MRK","LUK","JHN","ACT","ROM","1CO","2CO","GAL","EPH","PHP","COL","1TH","2TH","1TI","2TI","TIT","PHM","HEB","JAS","1PE","2PE","1JN","2JN","3JN","JUD","REV"];
         const STUDY_TRANSLATION_PREFIX = "agape_study_ar_v1_";
         const STUDY_MEMORY_CACHE = new Map();
         let studyBibleActive = false;
@@ -3211,12 +3189,14 @@ body {
         async function fetchStudyCommentary(commentator, book, chapterNum) {
             const memKey = studyCacheKey(commentator, book.num, chapterNum);
             if (STUDY_MEMORY_CACHE.has(memKey)) return STUDY_MEMORY_CACHE.get(memKey);
-            const slug = STUDY_BOOK_SLUGS[book.num - 1] || "";
-            if (!slug) throw new Error(currentUiLang === "en" ? "This commentary is available for the 66 canonical books only." : "هذا الشرح متاح للأسفار القانونية الستة والستين فقط.");
+            const usfmBookId = STUDY_BOOK_USFM_IDS[book.num - 1] || "";
+            const chapterNumber = Number.parseInt(chapterNum, 10);
+            if (!usfmBookId) throw new Error(currentUiLang === "en" ? "This commentary is available for the 66 canonical books only." : "هذا الشرح متاح للأسفار القانونية الستة والستين فقط.");
+            if (!Number.isInteger(chapterNumber) || chapterNumber < 1) throw new Error("Invalid commentary chapter number.");
             const candidateUrls = [
-                `https://bible.helloao.org/api/c/${commentator}/${slug}/${chapterNum}.json`,
-                `https://cdn.jsdelivr.net/gh/helloao/bible-api/api/${commentator}/${slug}/${chapterNum}.json`,
-                `https://raw.githubusercontent.com/helloao/bible-api/main/api/${commentator}/${slug}/${chapterNum}.json`
+                `https://bible.helloao.org/api/c/${commentator}/${usfmBookId}/${chapterNumber}.json`,
+                `https://cdn.jsdelivr.net/gh/helloao/bible-api/api/${commentator}/${usfmBookId}/${chapterNumber}.json`,
+                `https://raw.githubusercontent.com/helloao/bible-api/main/api/${commentator}/${usfmBookId}/${chapterNumber}.json`
             ];
             let lastErr = null;
             for (const url of candidateUrls) {
