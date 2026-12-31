@@ -793,8 +793,8 @@ body {
 
 /* Fixed reading action footer: header-matched surface with safe-area clearance. */
 #verse-action-bar {
-    position: fixed !important;
-    inset-inline: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
     bottom: 0 !important;
     width: 100% !important;
     max-width: none !important;
@@ -807,7 +807,7 @@ body {
     -webkit-backdrop-filter: blur(16px);
     box-shadow: 0 -8px 24px rgba(2, 6, 23, 0.10), 0 -1px 0 var(--border-color);
     padding: 0.45rem max(0.75rem, env(safe-area-inset-right)) calc(0.45rem + env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left)) !important;
-    z-index: 1000 !important;
+    z-index: 40;
     display: block;
     transform: translateY(0) !important;
 }
@@ -880,7 +880,7 @@ body {
   height: auto !important;
   box-sizing: border-box !important;
   overflow: visible !important;
-  z-index: 100 !important;
+  z-index: 1000 !important;
 }
 #verse-action-bar > .flex.items-center.justify-between.gap-2.pb-2.border-b{
   display:none !important;
@@ -1213,7 +1213,7 @@ body {
         </div>
 
         <!-- Clean Bottom Chapter Navigation -->
-        <nav class="mt-10 pt-6 border-t flex items-center justify-between gap-4" style="border-color: var(--border-color);" aria-label="Chapter navigation">
+        <nav aria-label="تنقل الإصحاحات" class="mt-10 pt-6 border-t flex items-center justify-between gap-4" style="border-color: var(--border-color);">
             <button type="button" id="prev-chapter-btn" onclick="navigateChapter(-1)" class="action-btn px-4 sm:px-6 py-2.5 rounded-xl font-semibold text-xs sm:text-sm"><span class="dir-arrow">←</span> <span data-i18n="btnPrevChapter">الإصحاح السابق</span></button>
             <div class="flex flex-col items-center gap-2">
                 <span id="chapter-progress-label" class="text-xs font-bold px-3.5 py-1.5 rounded-full" style="background-color: var(--accent-soft); color: var(--accent);">إصحاح 1 من 50</span>
@@ -1224,7 +1224,7 @@ body {
     </main>
 
     <!-- Fixed contextual verse action footer -->
-    <footer id="verse-action-bar" class="visible-bar fixed inset-x-0 bottom-0 z-40 w-full border-t p-3 space-y-2" role="contentinfo" style="border-color: var(--border-color);">
+    <footer id="verse-action-bar" class="visible-bar fixed bottom-0 inset-inline-0 z-[1000] w-full border-t p-3 space-y-2" role="contentinfo" style="position: fixed; bottom: 0; inset-inline: 0; width: 100%; z-index: 1000; border-color: var(--border-color);">
         <div class="flex items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--border-color);">
             <div class="flex items-center gap-2 min-w-0">
                 <span id="selected-verse-ref" class="text-sm font-bold truncate" style="color: var(--accent);">مزمور 23:1</span>
@@ -1930,6 +1930,90 @@ body {
         function escapeHtml(val) { return String(val ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])); }
         function escapeAttr(val) { return escapeHtml(val); }
         function stripTashkeel(t) { return (t || "").replace(/[\u064B-\u065F\u0670\u0640]/g, ""); }
+        const HEBREW_GLOSS_DICT = {
+            "בראשית": "في البدء",
+            "אלהים": "الله",
+            "אֱלֹהִים": "الله",
+            "יהוה": "الرب",
+            "אור": "نور",
+            "חשך": "ظلمة",
+            "שמים": "السماء",
+            "ארץ": "الأرض",
+            "מים": "مياه",
+            "יום": "يوم",
+            "לילה": "ليل",
+            "טוב": "صالح / حسن",
+            "אדם": "إنسان / آدم",
+            "חסד": "رحمة / محبة عهد",
+            "חֶסֶד": "رحمة / محبة عهد",
+            "שלום": "سلام",
+            "אמת": "حق",
+            "רוח": "روح",
+            "לב": "قلب",
+            "נפש": "نفس",
+            "דבר": "كلمة",
+            "ברית": "عهد"
+        };
+        function findLexiconFallback(rawTerm, srcLang = "all", options = {}) {
+            const strict = Boolean(options && options.strict);
+            const q = String(rawTerm || "").trim();
+            if (!q || typeof BIBLE_LEXICON_DB === "undefined") return null;
+            const stripMarks = (s) => String(s || "").toLowerCase().replace(/[\u0591-\u05C7\u064B-\u065F\u0670]/g, "");
+            const stripArabicPrefixes = (s) => {
+                let out = stripMarks(s).replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim();
+                const tokens = out.split(" ").map(tok => {
+                    let t = tok;
+                    if (t.startsWith("وال") && t.length > 4) t = t.slice(3);
+                    else if (t.startsWith("بال") && t.length > 4) t = t.slice(3);
+                    else if (t.startsWith("كال") && t.length > 4) t = t.slice(3);
+                    else if (t.startsWith("فال") && t.length > 4) t = t.slice(3);
+                    else if (t.startsWith("ال") && t.length > 3) t = t.slice(2);
+                    else if (/^[وبكلف]/.test(t) && t.length > 3) t = t.slice(1);
+                    return t;
+                });
+                return tokens.join(" ").trim();
+            };
+            const qNorm = stripMarks(q);
+            const qArStem = stripArabicPrefixes(q);
+            const qGreek = typeof normalizeGreekKey === "function" ? normalizeGreekKey(q) : qNorm;
+            const strongsMatch = q.match(/^(G|H)\s*(\d+)$/i);
+            const isOT = typeof state !== "undefined" && typeof state.bookIndex === "number" && state.bookIndex < 39;
+            let bestEntry = null, bestScore = 0;
+            for (const entry of BIBLE_LEXICON_DB) {
+                let score = 0;
+                const sCode = String(entry.strongs || "").toUpperCase();
+                if (strongsMatch) {
+                    const target = (strongsMatch[1] + strongsMatch[2]).toUpperCase();
+                    if (sCode.includes(target)) score += 120;
+                }
+                const termNorm = stripMarks(entry.term || "");
+                const termStem = stripArabicPrefixes(entry.term || "");
+                const exactAr = Boolean(qArStem && termStem && qArStem === termStem);
+                if (exactAr) score += 110;
+                else if (!strict && qArStem && termStem && (termStem.includes(qArStem) || qArStem.includes(termStem))) score += 85;
+                if (!strict && qNorm && termNorm && (qNorm.includes(termNorm) || termNorm.includes(qNorm))) score += 60;
+                const expNorm = stripArabicPrefixes(entry.explanationAr || "");
+                if (!strict && qArStem && qArStem.length >= 2 && expNorm.includes(qArStem)) score += 35;
+                const grWord = String(entry.greek?.word || "");
+                const heWord = String(entry.hebrew?.word || "");
+                const exactGr = Boolean(grWord && qGreek && normalizeGreekKey(grWord) === qGreek);
+                const exactHe = Boolean(heWord && qNorm && stripMarks(heWord) === qNorm);
+                if (exactGr || exactHe) score += 105;
+                else if (!strict) {
+                    if (srcLang === "el" && grWord && grWord.includes(q)) score += 95;
+                    if (srcLang === "he" && heWord && heWord.includes(q)) score += 95;
+                }
+                if (strict && !(strongsMatch && score >= 120) && !exactAr && !exactGr && !exactHe) {
+                    continue;
+                }
+                if (score > 0) {
+                    if (srcLang === "he" || (srcLang === "all" && isOT && entry.hebrew?.word)) score += 12;
+                    if (srcLang === "el" || (srcLang === "all" && !isOT && entry.greek?.word)) score += 12;
+                }
+                if (score > bestScore) { bestScore = score; bestEntry = entry; }
+            }
+            return bestEntry;
+        }
         function normalizeArabicSearch(text) { return stripTashkeel(String(text || "")).toLowerCase().replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim(); }
         function normalizeScriptKey(text) { return String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim(); }
         function normalizeGreekKey(w) { return String(w || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\u0370-\u03ff]/g, ""); }
@@ -1981,7 +2065,8 @@ body {
             { term: "روح", strongs: "G4151 / H7307", explanationAr: "نسمة الحياة وقوة الله العاملة والمحيية في الكون وفي المؤمن.", greek: { word: "πνεῦμα", translit: "pneuma", arMeaning: "الروح / النسمة والقدرة" }, hebrew: { word: "רוּחַ", translit: "ruach", arMeaning: "روح / ريح ونسمة حياة" } },
             { term: "ملكوت", strongs: "G932 / H4438", explanationAr: "سلطان الله وسيادته الملوكية وحكمه العادل في القلوب والأبدية.", greek: { word: "βασιλεία", translit: "basileia", arMeaning: "الملكوت / السيادة والملك" }, hebrew: { word: "מַלְכוּת", translit: "malkut", arMeaning: "مُلك / سلطان وسيادة" } },
             { term: "الله", strongs: "G2316 / H430", explanationAr: "الإله الواحد الحي والخالق القدير صاحب السلطان الأسمى.", greek: { word: "θεός", translit: "theos", arMeaning: "الله / الإله الحق" }, hebrew: { word: "אֱלֹהִים", translit: "Elohim", arMeaning: "الله / الإله القدير" } },
-            { term: "رب", strongs: "G2962 / H3068", explanationAr: "السيد والرب المطلق واسم العهد الإلهي المقدس.", greek: { word: "κύριος", translit: "kyrios", arMeaning: "الرب / السيد صاحب السلطان" }, hebrew: { word: "יְהוָה", translit: "YHWH (Adonai)", arMeaning: "الرب / اسم العهد الإلهي" } }
+            { term: "رب", strongs: "G2962 / H3068", explanationAr: "السيد والرب المطلق واسم العهد الإلهي المقدس.", greek: { word: "κύριος", translit: "kyrios", arMeaning: "الرب / السيد صاحب السلطان" }, hebrew: { word: "יְהוָה", translit: "YHWH (Adonai)", arMeaning: "الرب / اسم العهد الإلهي" } },
+            { term: "غمر", strongs: "G12 / H8415", explanationAr: "العمق السحيق / اللُّجّة / الغمر (تكوين 1: 2) — في العبرية תְּהוֹם (Tehom, H8415) وفي اليونانية ἄβυσσος (Abyssos, G12).", greek: { word: "ἄβυσσος", translit: "Abyssos", arMeaning: "الهاوية / العمق / الغمر" }, hebrew: { word: "תְּהוֹם", translit: "Tehom", arMeaning: "العمق السحيق / اللُّجّة / الغمر" } }
         ];
 
         const CORE_66_BOOKS = [
@@ -2105,9 +2190,7 @@ body {
             const { forceRefresh = false, timeoutMs = 9000, cacheKey = safeFetchCacheKey(url), signal = null } = options;
             if (!forceRefresh) { const cached = readSafeFetchCache(cacheKey); if (cached !== null) return { data: cached, viaProxy: false, fromCache: true }; }
             const attempts = [
-                { url: String(url), label: "direct" },
-                { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(String(url))}`, label: "AllOrigins" },
-                { url: `https://corsproxy.io/?url=${encodeURIComponent(String(url))}`, label: "CorsProxy" }
+                { url: String(url), label: "direct" }
             ];
             let lastError = null;
             for (const attempt of attempts) {
@@ -2363,7 +2446,8 @@ body {
         function syncMainContainerWidth() {
             const main = document.getElementById("main-reader-container");
             const wide = isCompareMode || studyBibleActive;
-            main.classList.remove("max-w-7xl", "max-w-[780px]");
+            main.classList.toggle("max-w-7xl", wide);
+            main.classList.toggle("max-w-none", true);
         }
 
         async function loadChapter(forceRefresh = false) {
@@ -2431,13 +2515,31 @@ body {
             const low = clean.toLowerCase();
             if (srcLang === "en" && ENGLISH_GLOSS_DICT[low]) return ENGLISH_GLOSS_DICT[low];
             if (srcLang === "el") { const gk = normalizeGreekKey(clean); if (GREEK_GLOSS_DICT[gk]) return GREEK_GLOSS_DICT[gk]; }
+            if (srcLang === "he") { const hk = stripTashkeel(clean); if (HEBREW_GLOSS_DICT[clean]) return HEBREW_GLOSS_DICT[clean]; if (HEBREW_GLOSS_DICT[hk]) return HEBREW_GLOSS_DICT[hk]; }
+            const lexHit = findLexiconFallback(clean, srcLang);
+            if (lexHit) {
+                if (srcLang === "el" && lexHit.greek?.arMeaning) return lexHit.greek.arMeaning;
+                if (srcLang === "he" && lexHit.hebrew?.arMeaning) return lexHit.hebrew.arMeaning;
+                if (lexHit.term) return lexHit.term;
+            }
             const cacheKey = `${srcLang}:${low}`; if (wordTranslationCache[cacheKey]) return wordTranslationCache[cacheKey];
+            // Primary: free CORS-enabled Google Translate GTX endpoint
             try {
-                const data = await fetchJsonSafe(`${MYMEMORY_API_URL}?q=${encodeURIComponent(clean)}&langpair=${srcLang}|ar`, 3500);
-                const tVal = sanitizeVerseText(data?.responseData?.translatedText || "");
-                if (tVal && tVal.toLowerCase() !== low && !/MYMEMORY/i.test(tVal)) { wordTranslationCache[cacheKey] = tVal; writeStorageJson(WORD_DICT_CACHE_KEY, wordTranslationCache); return tVal; }
+                const gtxUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(srcLang)}&tl=ar&dt=t&q=${encodeURIComponent(clean)}`;
+                const gtxData = await fetchJsonWithTimeout(gtxUrl, 4500);
+                if (Array.isArray(gtxData?.[0])) {
+                    const gtxVal = sanitizeVerseText(gtxData[0].map(part => (Array.isArray(part) ? (part[0] || "") : "")).join(""));
+                    if (gtxVal && gtxVal.toLowerCase() !== low) { wordTranslationCache[cacheKey] = gtxVal; writeStorageJson(WORD_DICT_CACHE_KEY, wordTranslationCache); return gtxVal; }
+                }
             } catch (_) {}
-            return clean;
+            // Fallback: MyMemory
+            try {
+                const directUrl = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${encodeURIComponent(srcLang)}|ar`;
+                const data = await fetchJsonSafe(directUrl, 4500);
+                const tVal = sanitizeVerseText(data?.responseData?.translatedText || "");
+                if (tVal && tVal.toLowerCase() !== low && !/MYMEMORY|QUERY LENGTH/i.test(tVal)) { wordTranslationCache[cacheKey] = tVal; writeStorageJson(WORD_DICT_CACHE_KEY, wordTranslationCache); return tVal; }
+            } catch (_) {}
+            return transliterateToArabicScript(clean, srcLang) || clean;
         }
         function isArabicTranslationCode(code) { const c = sanitizeCode(code, "SVD"); if (["SVD", "SAB", "JESUIT_1881", "AOV", "ARVANDYKE"].includes(c)) return true; const local = localTranslationsStore[c]; return Boolean(local && local.dir === "rtl" && !/greek|el|en|he|ku|oshb|wlc/i.test(c)); }
 
@@ -2661,7 +2763,7 @@ body {
             const labelBadge = badgeText || (currentUiLang === "en" ? "Local Lexicon" : "معجم معتمد");
             const grRaw = item.greek?.word || "—", heRaw = item.hebrew?.word || "—", grTranslit = item.greek?.translit || item.greek?.pronunciation || extractPronunciation(grRaw), heTranslit = item.hebrew?.translit || item.hebrew?.pronunciation || extractPronunciation(heRaw);
             const showGreek = activeLexiconLang === "all" || activeLexiconLang === "el" || activeLexiconLang === "ar", showHebrew = activeLexiconLang === "all" || activeLexiconLang === "he" || activeLexiconLang === "ar";
-            return `<article class="p-4 rounded-2xl border space-y-3" style="background-color:var(--bg-main);border-color:${highlightAccent ? "var(--accent)" : "var(--border-color)"}"><div class="flex flex-wrap justify-between items-center gap-2"><div class="flex items-center gap-2"><h4 class="font-bold text-lg font-amiri" style="color:var(--accent)">${escapeHtml(item.term)}</h4>${item.strongs ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full border" style="border-color:var(--accent-gold);color:var(--accent-gold)">${escapeHtml(item.strongs)}</span>` : ""}</div><div class="flex items-center gap-1.5"><span class="lang-badge badge-ar">${escapeHtml(labelBadge)}</span><button type="button" data-copy="${escapeAttr(item.term)}" onclick="copyLexiconText(this.dataset.copy,'${escapeAttr(item.term)}')" class="action-btn px-2 py-0.5 rounded-lg text-[11px] font-bold">${escapeHtml(t("actCopy"))}</button></div></div><p class="text-xs sm:text-sm leading-relaxed">${escapeHtml(item.explanationAr || "")}</p><div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">${showGreek ? buildOriginBox({ title: currentUiLang === "en" ? "Greek Origin (el-GR)" : "الأصل اليوناني (el-GR)", word: grRaw, translit: grTranslit, meaning: item.greek?.arMeaning, speakLang: "el-GR", accentBorder: activeLexiconLang === "el" }) : ""}${showHebrew ? buildOriginBox({ title: currentUiLang === "en" ? "Hebrew Origin (he-IL)" : "الأصل العبري (he-IL)", word: heRaw, translit: heTranslit, meaning: item.hebrew?.arMeaning, speakLang: "he-IL", accentBorder: activeLexiconLang === "he" }) : ""}</div></article>`;
+            return `<article class="p-4 rounded-2xl border space-y-3" style="background-color:var(--bg-main);border-color:${highlightAccent ? "var(--accent)" : "var(--border-color)"}"><div class="flex flex-wrap justify-between items-center gap-2"><div class="flex items-center gap-2"><h4 class="font-bold text-lg font-amiri" style="color:var(--accent)">${escapeHtml(item.term)}</h4>${item.strongs && String(item.strongs).trim() ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full border" style="border-color:var(--accent-gold);color:var(--accent-gold)">${escapeHtml(item.strongs)}</span>` : ""}</div><div class="flex items-center gap-1.5"><span class="lang-badge badge-ar">${escapeHtml(labelBadge)}</span><button type="button" data-copy="${escapeAttr(item.term)}" onclick="copyLexiconText(this.dataset.copy,'${escapeAttr(item.term)}')" class="action-btn px-2 py-0.5 rounded-lg text-[11px] font-bold">${escapeHtml(t("actCopy"))}</button></div></div>${item.arabicDefinition ? `<div id="lexicon-arabic-def" class="p-2.5 rounded-xl border text-xs leading-relaxed" style="background-color:var(--bg-card);border-color:var(--border-color)"><span class="font-bold ml-1" style="color:var(--accent)">${currentUiLang === "en" ? "Arabic Definition (Wiktionary):" : "تعريف عربي-عربي (ويكاموس):"}</span><span>${escapeHtml(item.arabicDefinition)}</span></div>` : ""}<p class="text-xs sm:text-sm leading-relaxed">${escapeHtml(item.explanationAr || "")}</p><div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">${showGreek ? buildOriginBox({ title: currentUiLang === "en" ? "Greek Origin (el-GR)" : "الأصل اليوناني (el-GR)", word: grRaw, translit: grTranslit, meaning: item.greek?.arMeaning, speakLang: "el-GR", accentBorder: activeLexiconLang === "el" }) : ""}${showHebrew ? buildOriginBox({ title: currentUiLang === "en" ? "Hebrew Origin (he-IL)" : "الأصل العبري (he-IL)", word: heRaw, translit: heTranslit, meaning: item.hebrew?.arMeaning, speakLang: "he-IL", accentBorder: activeLexiconLang === "he" }) : ""}</div></article>`;
         }
         function scoreLexiconMatch(item, qAr, qRaw) {
             if (!qAr && !qRaw) return 1;
@@ -2685,29 +2787,206 @@ body {
         async function fetchOpenLexiconForQuery(rawQuery, notify = false) {
             const term = String(rawQuery || "").trim(), statusEl = document.getElementById("lexicon-source-status");
             if (!isSafeExternalTerm(term)) { if (notify) showToast(currentUiLang === "en" ? "Please enter a valid term or Strong's code" : "يرجى إدخال مفردة نصية أو رمز سترونغ صالح"); return; }
-            const strongsMatch = term.match(/^(G|H)\s*(\d+)$/i), cacheKey = `${normalizeArabicSearch(term)}|${normalizeScriptKey(term)}`, cached = openLexiconCache[cacheKey];
-            if (cached && cached.ts && (Date.now() - cached.ts) < 1000 * 60 * 60 * 24 * 7) { dynamicLexiconEntries = [cached.entry]; if (statusEl) statusEl.textContent = currentUiLang === "en" ? `Cached result for "${term}"` : `نتيجة محفوظة لـ «${term}»`; document.getElementById("lexicon-results").innerHTML = renderLexiconCard(cached.entry, currentUiLang === "en" ? "Cached" : "كاش آمن", true); return; }
+
+            const stripArabicPrefixesAndDiacritics = (input) => {
+                // Preserve trailing ة (do not replace with ه during normalization)
+                let norm = stripTashkeel(String(input || "")).toLowerCase().replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim();
+                const prefixes = ["وال", "فال", "بال", "كال", "لل", "ال", "و", "ف", "ب", "ك", "ل"];
+                let changed = true;
+                while (changed && norm.length > 2) {
+                    changed = false;
+                    for (const p of prefixes) {
+                        if (norm.startsWith(p) && norm.length - p.length >= 2) {
+                            norm = norm.slice(p.length);
+                            changed = true;
+                            break;
+                        }
+                    }
+                }
+                return norm || stripTashkeel(String(input || "")).trim();
+            };
+
+            const gtxTranslateText = async (txt, sl, tl, signal, timeoutMs = 4500) => {
+                const qText = String(txt || "").trim();
+                if (!qText) return "";
+                // Primary: free CORS-enabled Google Translate GTX endpoint
+                try {
+                    const gtxUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(qText)}`;
+                    const gtxData = await fetchJsonWithTimeout(gtxUrl, timeoutMs, signal);
+                    if (Array.isArray(gtxData?.[0])) {
+                        const out = sanitizeVerseText(gtxData[0].map(part => (Array.isArray(part) ? (part[0] || "") : "")).join(""));
+                        if (out) return out;
+                    }
+                } catch (_) {}
+                // Fallback: MyMemory
+                try {
+                    const mmUrl = `${MYMEMORY_API_URL}?q=${encodeURIComponent(qText)}&langpair=${encodeURIComponent(sl)}|${encodeURIComponent(tl)}`;
+                    const mmData = await fetchJsonSafe(mmUrl, timeoutMs, signal);
+                    const out = sanitizeVerseText(mmData?.responseData?.translatedText || "");
+                    if (out && !/MYMEMORY|QUERY LENGTH|INVALID LANGUAGE PAIR|AUTO DETECT/i.test(out)) return out;
+                } catch (_) {}
+                return "";
+            };
+
+            const isValidMyMemoryText = (txt) => {
+                const t = String(txt || "").trim();
+                return Boolean(t) && !/MYMEMORY|QUERY LENGTH|INVALID LANGUAGE PAIR|AUTO DETECT/i.test(t);
+            };
+
+            const fetchArabicWiktionaryDefinition = async (arWord, signal) => {
+                const cleanWord = String(arWord || "").replace(/[\u064B-\u065F\u0670]/g, "").trim();
+                if (!cleanWord || typeof WIKTIONARY_AR_API === "undefined") return "";
+                const stripHtml = (s) => {
+                    const div = document.createElement("div");
+                    div.innerHTML = String(s || "");
+                    return (div.textContent || "").replace(/\s+/g, " ").trim();
+                };
+                try {
+                    const searchUrl = `${WIKTIONARY_AR_API}?action=query&list=search&srsearch=${encodeURIComponent(cleanWord)}&srlimit=1&format=json&origin=*`;
+                    const searchData = await fetchJsonSafe(searchUrl, 4500, signal);
+                    const hit = searchData?.query?.search?.[0];
+                    const snippet = stripHtml(hit?.snippet || "");
+                    if (snippet && snippet.length >= 6) return snippet.slice(0, 260);
+                    if (hit?.title) {
+                        const parseUrl = `${WIKTIONARY_AR_API}?action=parse&page=${encodeURIComponent(hit.title)}&prop=text&format=json&origin=*`;
+                        const parseData = await fetchJsonSafe(parseUrl, 4500, signal);
+                        const rawHtml = parseData?.parse?.text?.["*"] || "";
+                        const parsedText = stripHtml(rawHtml);
+                        if (parsedText && parsedText.length >= 6) return parsedText.slice(0, 260);
+                    }
+                    return "";
+                } catch (_) {
+                    return "";
+                }
+            };
+
+            const strongsMatch = term.match(/^(G|H)\s*(\d+)$/i);
+            const isOT = typeof state !== "undefined" && typeof state.bookIndex === "number" && state.bookIndex < 39;
+            const preferredLang = strongsMatch ? (strongsMatch[1].toUpperCase() === "H" ? "he" : "el") : (isOT ? "he" : "el");
+            const normalizedArTerm = stripArabicPrefixesAndDiacritics(term);
+            const isArabicInput = /[\u0600-\u06FF]/.test(term);
+
+            // Alias normalization for common biblical variants (e.g., المياه -> ماء, الغمر -> غمر)
+            const aliasNorm = normalizedArTerm === "مياه" ? "ماء" : normalizedArTerm;
+
+            const strictMatch = findLexiconFallback(term, preferredLang, { strict: true })
+                || findLexiconFallback(term, "all", { strict: true })
+                || (aliasNorm ? (findLexiconFallback(aliasNorm, preferredLang, { strict: true }) || findLexiconFallback(aliasNorm, "all", { strict: true })) : null);
+
+            if (strictMatch && (strongsMatch || strictMatch.hebrew?.word || strictMatch.greek?.word)) {
+                const heWord = strictMatch.hebrew?.word || "—";
+                const grWord = strictMatch.greek?.word || "—";
+                const resolvedStrongs = strongsMatch ? `${strongsMatch[1].toUpperCase()}${strongsMatch[2]}` : (strictMatch.strongs || "");
+                const arLookupTarget = isArabicInput ? aliasNorm : (strictMatch.term || aliasNorm);
+                const arabicDefinition = await fetchArabicWiktionaryDefinition(arLookupTarget);
+                const entry = {
+                    term: strictMatch.term || term,
+                    strongs: resolvedStrongs,
+                    arabicDefinition,
+                    explanationAr: strictMatch.explanationAr || "",
+                    greek: {
+                        word: grWord,
+                        translit: strictMatch.greek?.translit || "",
+                        arMeaning: strictMatch.greek?.arMeaning || strictMatch.explanationAr || strictMatch.term || term
+                    },
+                    hebrew: {
+                        word: heWord,
+                        translit: strictMatch.hebrew?.translit || "",
+                        arMeaning: strictMatch.hebrew?.arMeaning || strictMatch.explanationAr || strictMatch.term || term
+                    },
+                    _isOpen: false
+                };
+                dynamicLexiconEntries = [entry];
+                if (statusEl) statusEl.textContent = currentUiLang === "en" ? `Biblical lexicon match (${resolvedStrongs})` : `مطابقة معجمية كتابية (${resolvedStrongs})`;
+                const resEl = document.getElementById("lexicon-results");
+                if (resEl) resEl.innerHTML = renderLexiconCard(entry, currentUiLang === "en" ? "Local Lexicon" : "معجم معتمد", false);
+                if (notify) showToast(currentUiLang === "en" ? "Dictionary card updated" : "تم تحديث بطاقة القاموس");
+                return;
+            }
+
             if (lexiconAbortController) lexiconAbortController.abort(); lexiconAbortController = new AbortController(); const { signal } = lexiconAbortController, reqSeq = ++lexiconRequestSeq;
-            if (statusEl) statusEl.textContent = currentUiLang === "en" ? `Searching for "${term}"...` : `جارٍ البحث الذكي عن «${term}»...`;
+            if (statusEl) statusEl.textContent = currentUiLang === "en" ? `Searching lexicons for "${term}"...` : `جارٍ البحث في المصادر عن «${term}»...`;
+
             try {
-                const lookupQuery = strongsMatch ? `Strong's ${strongsMatch[1].toUpperCase()}${strongsMatch[2]}` : term, isArabicInput = /[\u0600-\u06FF]/.test(lookupQuery);
-                const [wikiRes, elRes, heRes, arRes] = await Promise.allSettled([
-                    fetchJsonSafe(`${WIKTIONARY_AR_API}?action=query&list=search&srsearch=${encodeURIComponent(lookupQuery)}&format=json&origin=*`, 4500, signal),
-                    fetchJsonSafe(`${MYMEMORY_API_URL}?q=${encodeURIComponent(lookupQuery)}&langpair=${isArabicInput ? "ar|el" : "en|el"}`, 4500, signal),
-                    fetchJsonSafe(`${MYMEMORY_API_URL}?q=${encodeURIComponent(lookupQuery)}&langpair=${isArabicInput ? "ar|he" : "en|he"}`, 4500, signal),
-                    isArabicInput ? Promise.resolve(null) : fetchJsonSafe(`${MYMEMORY_API_URL}?q=${encodeURIComponent(lookupQuery)}&langpair=en|ar`, 4500, signal)
+                const lookupQuery = isArabicInput ? normalizedArTerm : term;
+                const [elRes, heRes, arEnRes, arDefRes] = await Promise.allSettled([
+                    gtxTranslateText(lookupQuery, isArabicInput ? "ar" : "en", "el", signal, 4500),
+                    gtxTranslateText(lookupQuery, isArabicInput ? "ar" : "en", "he", signal, 4500),
+                    isArabicInput ? gtxTranslateText(lookupQuery, "ar", "en", signal, 4500) : Promise.resolve(""),
+                    fetchArabicWiktionaryDefinition(isArabicInput ? normalizedArTerm : "", signal)
                 ]);
                 if (reqSeq !== lexiconRequestSeq) return;
-                const rawSnippet = wikiRes.status === "fulfilled" ? sanitizeVerseText(wikiRes.value?.query?.search?.[0]?.snippet || "") : "", cleanEl = elRes.status === "fulfilled" ? sanitizeVerseText(elRes.value?.responseData?.translatedText || "") : "", cleanHe = heRes.status === "fulfilled" ? sanitizeVerseText(heRes.value?.responseData?.translatedText || "") : "", cleanAr = (arRes && arRes.status === "fulfilled") ? sanitizeVerseText(arRes.value?.responseData?.translatedText || "") : "";
-                const validEl = cleanEl && !/MYMEMORY|QUERY LENGTH/i.test(cleanEl) ? cleanEl : "—", validHe = cleanHe && !/MYMEMORY|QUERY LENGTH/i.test(cleanHe) ? cleanHe : "—", displayTerm = isArabicInput ? term : (cleanAr && !/MYMEMORY/i.test(cleanAr) ? `${cleanAr} (${term})` : term);
-                const entry = { term: displayTerm, strongs: strongsMatch ? `${strongsMatch[1].toUpperCase()}${strongsMatch[2]}` : "", explanationAr: rawSnippet || `نتيجة بحث ذكية للمفردة «${term}» مع المقابل اليوناني والعبري واللفظ الصوتي.`, greek: { word: validEl, translit: validEl !== "—" ? stripPolytonicGreek(validEl) : "", arMeaning: validEl !== "—" ? `مقابل «${term}» في اليونانية` : "غير متوفر حالياً" }, hebrew: { word: validHe, translit: validHe !== "—" ? validHe : "", arMeaning: validHe !== "—" ? `مقابل «${term}» في العبرية` : "غير متوفر حالياً" }, _isOpen: true };
+
+                let cleanEl = elRes.status === "fulfilled" ? String(elRes.value || "").trim() : "";
+                let cleanHe = heRes.status === "fulfilled" ? String(heRes.value || "").trim() : "";
+                const bridgedEn = (arEnRes && arEnRes.status === "fulfilled") ? String(arEnRes.value || "").trim() : "";
+                const arabicDefinition = (arDefRes && arDefRes.status === "fulfilled") ? String(arDefRes.value || "").trim() : "";
+
+                if (isArabicInput && isValidMyMemoryText(bridgedEn)) {
+                    const [enElBridge, enHeBridge] = await Promise.allSettled([
+                        (!isValidMyMemoryText(cleanEl) || !/[\u0370-\u03FF\u1F00-\u1FFF]/.test(cleanEl))
+                            ? gtxTranslateText(bridgedEn, "en", "el", signal, 4000)
+                            : Promise.resolve(""),
+                        (!isValidMyMemoryText(cleanHe) || !/[\u0590-\u05FF]/.test(cleanHe))
+                            ? gtxTranslateText(bridgedEn, "en", "he", signal, 4000)
+                            : Promise.resolve("")
+                    ]);
+                    if (reqSeq !== lexiconRequestSeq) return;
+                    const bridgedEl = (enElBridge.status === "fulfilled" && enElBridge.value) ? String(enElBridge.value || "").trim() : "";
+                    const bridgedHe = (enHeBridge.status === "fulfilled" && enHeBridge.value) ? String(enHeBridge.value || "").trim() : "";
+                    if (isValidMyMemoryText(bridgedEl)) cleanEl = bridgedEl;
+                    if (isValidMyMemoryText(bridgedHe)) cleanHe = bridgedHe;
+                }
+
+                const validEl = isValidMyMemoryText(cleanEl) ? cleanEl : "—";
+                const validHe = isValidMyMemoryText(cleanHe) ? cleanHe : "—";
+
+                const [grBackRes, heBackRes] = await Promise.allSettled([
+                    validEl !== "—" ? gtxTranslateText(validEl, "el", "ar", signal, 4000) : Promise.resolve(""),
+                    validHe !== "—" ? gtxTranslateText(validHe, "he", "ar", signal, 4000) : Promise.resolve("")
+                ]);
+                if (reqSeq !== lexiconRequestSeq) return;
+
+                const grBackAr = (grBackRes.status === "fulfilled" && grBackRes.value) ? String(grBackRes.value || "").trim() : "";
+                const heBackAr = (heBackRes.status === "fulfilled" && heBackRes.value) ? String(heBackRes.value || "").trim() : "";
+                const baseMeaning = isValidMyMemoryText(bridgedEn) ? `${normalizedArTerm} (${bridgedEn})` : (normalizedArTerm || term);
+                const grMeaning = isValidMyMemoryText(grBackAr) ? grBackAr : baseMeaning;
+                const heMeaning = isValidMyMemoryText(heBackAr) ? heBackAr : baseMeaning;
+
+                const entry = {
+                    term,
+                    strongs: "",
+                    arabicDefinition,
+                    explanationAr: arabicDefinition ? "" : (currentUiLang === "en" ? `Dynamic lexicon lookup for "${normalizedArTerm || term}"` : `تحليل لغوي مباشر للمفردة «${normalizedArTerm || term}»`),
+                    greek: { word: validEl, translit: validEl !== "—" ? stripPolytonicGreek(validEl) : "", arMeaning: grMeaning },
+                    hebrew: { word: validHe, translit: validHe !== "—" ? validHe : "", arMeaning: heMeaning },
+                    _isOpen: true
+                };
                 dynamicLexiconEntries = [entry];
-                if (validEl !== "—" || validHe !== "—" || rawSnippet) { openLexiconCache[cacheKey] = { ts: Date.now(), entry }; writeStorageJson(LEXICON_OPEN_CACHE_KEY, openLexiconCache); }
-                if (statusEl) statusEl.textContent = currentUiLang === "en" ? `Fetched origin & pronunciation for "${term}"` : `تم جلب المعنى والأصل واللفظ لـ «${term}»`;
-                document.getElementById("lexicon-results").innerHTML = renderLexiconCard(entry, currentUiLang === "en" ? "Open Source" : "مصدر مفتوح", true);
+                if (statusEl) statusEl.textContent = currentUiLang === "en" ? `Dynamic origin lookup for "${term}"` : `تم جلب الأصل والنطق والترجمة لـ «${term}»`;
+                const resEl = document.getElementById("lexicon-results");
+                if (resEl) resEl.innerHTML = renderLexiconCard(entry, currentUiLang === "en" ? "Open Source" : "مصدر مفتوح", true);
                 if (notify) showToast(currentUiLang === "en" ? "Dictionary card updated" : "تم تحديث بطاقة القاموس");
-            } catch (err) { if (err?.name === "AbortError" || reqSeq !== lexiconRequestSeq) return; if (statusEl) statusEl.textContent = currentUiLang === "en" ? "Could not reach open sources; use local lexicon." : "تعذّر الوصول للمصادر المفتوحة؛ يمكنك الاعتماد على المعجم المحلي"; if (notify) showToast(currentUiLang === "en" ? "Failed to connect to open sources" : "تعذّر الاتصال بالمصادر المفتوحة"); }
+            } catch (err) {
+                if (err?.name === "AbortError" || reqSeq !== lexiconRequestSeq) return;
+                const arDefFallback = await fetchArabicWiktionaryDefinition(normalizedArTerm);
+                const fallbackEntry = {
+                    term,
+                    strongs: "",
+                    arabicDefinition: arDefFallback,
+                    explanationAr: currentUiLang === "en" ? `No Strong's match for "${term}"` : `لا يوجد تطابق في قاموس سترونغ لـ «${term}»`,
+                    greek: { word: "—", translit: "", arMeaning: normalizedArTerm || term },
+                    hebrew: { word: "—", translit: "", arMeaning: normalizedArTerm || term },
+                    _isOpen: false
+                };
+                dynamicLexiconEntries = [fallbackEntry];
+                const resEl = document.getElementById("lexicon-results");
+                if (resEl) resEl.innerHTML = renderLexiconCard(fallbackEntry, currentUiLang === "en" ? "Open Source" : "مصدر مفتوح", false);
+                if (notify) showToast(currentUiLang === "en" ? "Dictionary card updated" : "تم تحديث بطاقة القاموس");
+            }
         }
+
+        
         function extractChapterKeywordsToLexicon() {
             if (!Array.isArray(currentChapterVerses) || !currentChapterVerses.length) { showToast(currentUiLang === "en" ? "No verses loaded in current chapter" : "لا توجد آيات محمّلة في الإصحاح الحالي"); return; }
             const stopWords = new Set(["في", "من", "الى", "على", "عن", "مع", "كان", "كانت", "الذي", "التي", "هو", "هي", "هم", "ان", "ما", "لا", "لم", "لن", "قد", "ثم", "او", "و", "ف", "ب", "ل", "كل", "هذا", "هذه", "ذلك", "تلك", "the", "and", "that", "for", "with", "not", "his", "her", "from", "was", "were", "have", "they", "unto", "shall"]), freq = new Map();
@@ -2738,8 +3017,8 @@ body {
         function openToolsDrawer() { syncDrawerIndicators(); document.getElementById("tools-backdrop")?.classList.add("open"); document.getElementById("tools-drawer")?.classList.add("open"); document.getElementById("tools-toggle")?.setAttribute("aria-expanded", "true"); }
         function closeToolsDrawer() { document.getElementById("tools-backdrop")?.classList.remove("open"); document.getElementById("tools-drawer")?.classList.remove("open"); document.getElementById("tools-toggle")?.setAttribute("aria-expanded", "false"); }
         function toggleToolsDrawer() { document.getElementById("tools-drawer")?.classList.contains("open") ? closeToolsDrawer() : openToolsDrawer(); }
-        function showShortcutsCard() { const bar = document.getElementById("verse-action-bar"); bar?.classList.replace("hidden-bar", "visible-bar"); document.getElementById("shortcuts-toggle")?.setAttribute("aria-expanded", "true"); }
-        function hideShortcutsCard() { const bar = document.getElementById("verse-action-bar"); bar?.classList.replace("visible-bar", "hidden-bar"); document.getElementById("shortcuts-toggle")?.setAttribute("aria-expanded", "false"); }
+        function showShortcutsCard() { const bar = document.getElementById("verse-action-bar"); if (!bar) return; bar.style.display = ""; bar.classList.remove("hidden-bar"); bar.classList.add("visible-bar"); document.getElementById("shortcuts-toggle")?.setAttribute("aria-expanded", "true"); }
+        function hideShortcutsCard() { const bar = document.getElementById("verse-action-bar"); if (!bar) return; bar.classList.remove("visible-bar"); bar.classList.add("hidden-bar"); bar.style.display = "none"; document.getElementById("shortcuts-toggle")?.setAttribute("aria-expanded", "false"); }
         function toggleShortcutsCard() { document.getElementById("verse-action-bar")?.classList.contains("visible-bar") ? hideShortcutsCard() : showShortcutsCard(); }
         function syncDrawerIndicators() {
             const fLbl = document.getElementById("drawer-font-size-label"); if (fLbl) fLbl.textContent = String(state.fontSize);
@@ -2994,11 +3273,11 @@ body {
             "jamieson-fausset-brown": "Jamieson-Fausset-Brown",
             "john-calvin": "John Calvin"
         };
-        const STUDY_BOOK_SLUGS = ["GEN","EXO","LEV","NUM","DEU","JOS","JDG","RUT","1SA","2SA","1KI","2KI","1CH","2CH","EZR","NEH","EST","JOB","PSA","PRO","ECC","SNG","ISA","JER","LAM","EZK","DAN","HOS","JOL","AMO","OBA","JON","MIC","NAM","HAB","ZEP","HAG","ZEC","MAL","MAT","MRK","LUK","JHN","ACT","ROM","1CO","2CO","GAL","EPH","PHP","COL","1TH","2TH","1TI","2TI","TIT","PHM","HEB","JAS","1PE","2PE","1JN","2JN","3JN","JUD","REV"];
+        const STUDY_BOOK_SLUGS = ["genesis","exodus","leviticus","numbers","deuteronomy","joshua","judges","ruth","1-samuel","2-samuel","1-kings","2-kings","1-chronicles","2-chronicles","ezra","nehemiah","esther","job","psalms","proverbs","ecclesiastes","song-of-solomon","isaiah","jeremiah","lamentations","ezekiel","daniel","hosea","joel","amos","obadiah","jonah","micah","nahum","habakkuk","zephaniah","haggai","zechariah","malachi","matthew","mark","luke","john","acts","romans","1-corinthians","2-corinthians","galatians","ephesians","philippians","colossians","1-thessalonians","2-thessalonians","1-timothy","2-timothy","titus","philemon","hebrews","james","1-peter","2-peter","1-john","2-john","3-john","jude","revelation"];
         const STUDY_TRANSLATION_PREFIX = "agape_study_ar_v1_";
         const STUDY_MEMORY_CACHE = new Map();
         let studyBibleActive = false;
-        let studyCommentator = STUDY_COMMENTATORS[localStorage.getItem("agape_study_commentator")] ? localStorage.getItem("agape_study_commentator") : "matthew-henry";
+        let studyCommentator = localStorage.getItem("agape_study_commentator") || "matthew-henry";
         let studyArabicEnabled = localStorage.getItem("agape_study_arabic") !== "false";
         let studyLoadSeq = 0;
 
@@ -3050,61 +3329,166 @@ body {
                 if (!clean) return;
                 notes.push({ verse: String(verse || "—"), text: clean });
             };
-            const list = Array.isArray(data) ? data : (data?.verses || data?.notes || data?.commentary || data?.data || data?.chapter?.verses || data?.chapter?.content || null);
+            const joinContentParts = (content) => {
+                if (typeof content === "string") return content;
+                if (Array.isArray(content)) {
+                    return content.map(part => {
+                        if (typeof part === "string") return part;
+                        if (part && typeof part === "object") return part.text ?? part.content ?? "";
+                        return "";
+                    }).filter(Boolean).join("\n\n");
+                }
+                if (content && typeof content === "object") return content.text ?? content.content ?? "";
+                return "";
+            };
+            // Strictly parse HelloAO commentary structure: data.chapter.content
+            if (Array.isArray(data?.chapter?.content)) {
+                data.chapter.content.forEach((item, idx) => {
+                    if (!item) return;
+                    if (typeof item === "string") {
+                        pushNote(chapterNum || (idx + 1), item);
+                    } else if (typeof item === "object") {
+                        const verseNum = item.verseNumber ?? item.verse ?? item.number ?? item.ref ?? (chapterNum || (idx + 1));
+                        const text = joinContentParts(item.content ?? item.text ?? item.commentary ?? item.note ?? item.body ?? "");
+                        if (text) pushNote(verseNum, text);
+                    }
+                });
+                return notes;
+            }
+            const ignoredMetaKeys = /^(thisChapterLink|nextChapterApiLink|previousChapterApiLink|simpleChapterApiLink|firstChapterApiLink|lastChapterApiLink|translation|book|chapter|commentary|source|license|id|name)$/i;
+            const list = Array.isArray(data) ? data : (data?.verses || data?.notes || data?.commentary || data?.data || data?.chapter?.verses || null);
             if (Array.isArray(list)) {
                 list.forEach((item, idx) => {
                     if (typeof item === "string") pushNote(idx + 1, item);
-                    else if (item && typeof item === "object") pushNote(item.verse ?? item.number ?? item.ref ?? idx + 1, Array.isArray(item.content) ? item.content.filter(part => typeof part === "string").join("\n") : item.text ?? item.content ?? item.commentary ?? item.note ?? item.body ?? "");
+                    else if (item && typeof item === "object") pushNote(item.verseNumber ?? item.verse ?? item.number ?? item.ref ?? idx + 1, joinContentParts(item.content ?? item.text ?? item.commentary ?? item.note ?? item.body ?? ""));
                 });
             } else if (data && typeof data === "object") {
                 if (typeof data.text === "string" || typeof data.commentary === "string" || typeof data.content === "string") {
                     pushNote(chapterNum, data.text || data.commentary || data.content);
                 } else {
                     Object.entries(data).forEach(([k, v]) => {
-                        if (/^(book|chapter|translation|commentary|source|license|id|name)$/i.test(k)) return;
+                        if (ignoredMetaKeys.test(k)) return;
                         if (typeof v === "string") pushNote(k, v);
-                        else if (v && typeof v === "object") pushNote(v.verse ?? k, v.text ?? v.content ?? v.commentary ?? "");
+                        else if (v && typeof v === "object") pushNote(v.verseNumber ?? v.verse ?? k, joinContentParts(v.content ?? v.text ?? v.commentary ?? ""));
                     });
                 }
             }
             return notes;
         }
+        const HELLOAO_USFM_BOOKS = [
+            "GEN","EXO","LEV","NUM","DEU","JOS","JDG","RUT","1SA","2SA",
+            "1KI","2KI","1CH","2CH","EZR","NEH","EST","JOB","PSA","PRO",
+            "ECC","SNG","ISA","JER","LAM","EZK","DAN","HOS","JOL","AMO",
+            "OBA","JON","MIC","NAM","HAB","ZEP","HAG","ZEC","MAL","MAT",
+            "MRK","LUK","JHN","ACT","ROM","1CO","2CO","GAL","EPH","PHP",
+            "COL","1TH","2TH","1TI","2TI","TIT","PHM","HEB","JAS","1PE",
+            "2PE","1JN","2JN","3JN","JUD","REV"
+        ];
         async function fetchStudyCommentary(commentator, book, chapterNum) {
             const memKey = studyCacheKey(commentator, book.num, chapterNum);
             if (STUDY_MEMORY_CACHE.has(memKey)) return STUDY_MEMORY_CACHE.get(memKey);
-            const bookCode = STUDY_BOOK_SLUGS[book.num - 1] || "";
-            const chapterNumber = Math.max(1, Math.floor(Number(chapterNum) || 1));
-            if (!/^[A-Z0-9]{3}$/.test(bookCode)) throw new Error(currentUiLang === "en" ? "This commentary is available for the 66 canonical books only." : "هذا الشرح متاح للأسفار القانونية الستة والستين فقط.");
-            const candidateUrls = [
-                `https://bible.helloao.org/api/c/${commentator}/${bookCode}/${chapterNumber}.json`,
-                `https://cdn.jsdelivr.net/gh/helloao/bible-api/api/c/${commentator}/${bookCode}/${chapterNumber}.json`,
-                `https://raw.githubusercontent.com/helloao/bible-api/main/api/c/${commentator}/${bookCode}/${chapterNumber}.json`
-            ];
-            let lastErr = null;
-            for (const url of candidateUrls) {
-                try {
-                    const data = await fetchJsonWithTimeout(url, 8500);
-                    const notes = extractCommentaryNotes(data, chapterNumber);
-                    if (notes.length) { STUDY_MEMORY_CACHE.set(memKey, notes); return notes; }
-                } catch (err) { lastErr = err; }
+            const usfmId = HELLOAO_USFM_BOOKS[book.num - 1] || "";
+            if (!usfmId) throw new Error(currentUiLang === "en" ? "This commentary is available for the 66 canonical books only." : "هذا الشرح متاح للأسفار القانونية الستة والستين فقط.");
+            const url = `https://bible.helloao.org/api/c/${encodeURIComponent(commentator)}/${usfmId}/${chapterNum}.json`;
+            try {
+                const data = await fetchJsonWithTimeout(url, 9000);
+                const notes = extractCommentaryNotes(data, chapterNum);
+                if (notes.length) { STUDY_MEMORY_CACHE.set(memKey, notes); return notes; }
+                throw new Error(currentUiLang === "en" ? "No commentary notes returned." : "لم يتم إرجاع ملاحظات تفسيرية.");
+            } catch (err) {
+                throw new Error(err?.message || (currentUiLang === "en" ? "Could not reach open commentary source." : "تعذر الوصول إلى مصدر التفسير المفتوح."));
             }
-            throw new Error(lastErr?.message || (currentUiLang === "en" ? "Could not reach open commentary source." : "تعذر الوصول إلى مصدر التفسير المفتوح."));
         }
         async function translateStudyChunk(text) {
-            const url = `${MYMEMORY_API_URL}?q=${encodeURIComponent(text)}&langpair=en|ar`;
-            const { data } = await safeFetchJson(url, { timeoutMs: 9000 });
-            const translated = sanitizeVerseText(data?.responseData?.translatedText || "");
-            if (!translated || /MYMEMORY WARNING/i.test(translated)) throw new Error("Translation quota reached");
-            return translated;
+            const clean = String(text || "").trim();
+            if (!clean) return "";
+            const fetchWithAbort = async (url, timeoutMs = 5000) => {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), timeoutMs);
+                try {
+                    const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
+                    if (response.status === 429) {
+                        const err = new Error("HTTP 429");
+                        err.status = 429;
+                        throw err;
+                    }
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return await response.json();
+                } finally {
+                    clearTimeout(timer);
+                }
+            };
+            // Primary: free CORS-enabled Google Translate GTX endpoint with 5s AbortController timeout
+            try {
+                const gtxUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q=${encodeURIComponent(clean)}`;
+                const gtxData = await fetchWithAbort(gtxUrl, 5000);
+                if (Array.isArray(gtxData?.[0])) {
+                    const gtxText = gtxData[0].map(part => (Array.isArray(part) ? (part[0] || "") : "")).join("").trim();
+                    if (gtxText) return sanitizeVerseText(gtxText);
+                }
+            } catch (_) {}
+            // Fallback: MyMemory with 5s AbortController timeout
+            try {
+                const url = `${MYMEMORY_API_URL}?q=${encodeURIComponent(clean)}&langpair=en|ar`;
+                const data = await fetchWithAbort(url, 5000);
+                const translated = sanitizeVerseText(data?.responseData?.translatedText || "");
+                if (!translated || /MYMEMORY WARNING/i.test(translated)) {
+                    const err = new Error("Translation quota reached");
+                    err.status = 429;
+                    throw err;
+                }
+                return translated;
+            } catch (err) {
+                if (err?.status === 429) throw err;
+                return "";
+            }
         }
         async function translateLongStudyText(text) {
             const clean = String(text || "").trim();
             if (!clean) return "";
-            const parts = [];
-            for (let i = 0; i < clean.length; i += 420) parts.push(clean.slice(i, i + 420));
+            const MAX_CHUNK = 450;
+            const splitIntoChunks = (str) => {
+                if (str.length <= MAX_CHUNK) return [str];
+                const sentences = str.split(/(?<=[.;?!\n])\s+/);
+                const chunks = [];
+                let current = "";
+                for (const sentence of sentences) {
+                    const s = sentence.trim();
+                    if (!s) continue;
+                    if (!current) {
+                        if (s.length <= MAX_CHUNK) {
+                            current = s;
+                        } else {
+                            for (let i = 0; i < s.length; i += MAX_CHUNK) {
+                                chunks.push(s.slice(i, i + MAX_CHUNK).trim());
+                            }
+                        }
+                    } else if ((current.length + 1 + s.length) <= MAX_CHUNK) {
+                        current += " " + s;
+                    } else {
+                        chunks.push(current);
+                        if (s.length <= MAX_CHUNK) {
+                            current = s;
+                        } else {
+                            for (let i = 0; i < s.length; i += MAX_CHUNK) {
+                                chunks.push(s.slice(i, i + MAX_CHUNK).trim());
+                            }
+                            current = "";
+                        }
+                    }
+                }
+                if (current) chunks.push(current);
+                return chunks;
+            };
+            const parts = splitIntoChunks(clean);
             const out = [];
-            for (const part of parts) out.push(await translateStudyChunk(part));
-            return out.join(" ");
+            for (let i = 0; i < parts.length; i++) {
+                if (i > 0) await new Promise(resolve => setTimeout(resolve, 300));
+                const translatedPart = await translateStudyChunk(parts[i]);
+                if (!translatedPart) return "";
+                out.push(translatedPart);
+            }
+            return out.join(" ").trim();
         }
         function renderStudyNotes(notes, useArabic) {
             const target = document.getElementById("study-commentary-content");
@@ -3123,23 +3507,114 @@ body {
                 const notes = await fetchStudyCommentary(studyCommentator, book, chapterNum);
                 if (seq !== studyLoadSeq) return;
                 renderStudyNotes(notes, false);
+
+                const hasArabic = (txt) => /[\u0600-\u06FF]/.test(String(txt || ""));
+                const applyCachedOrTranslated = (idx, text) => {
+                    const p = document.getElementById(`study-note-text-${idx}`);
+                    if (p && text) {
+                        p.textContent = text;
+                        if (p.parentElement) p.parentElement.dir = "rtl";
+                    }
+                    const btn = document.getElementById(`study-translate-btn-${idx}`);
+                    if (btn) btn.remove();
+                };
+
+                const translateSingleNote = async (idx, btnEl = null) => {
+                    const note = notes[idx];
+                    if (!note) return false;
+                    const key = studyTranslateCacheKey(studyCommentator, book.num, chapterNum, note.verse);
+                    let cached = localStorage.getItem(key);
+                    if (cached && hasArabic(cached)) {
+                        applyCachedOrTranslated(idx, cached);
+                        return true;
+                    }
+                    if (btnEl) {
+                        btnEl.disabled = true;
+                        btnEl.textContent = "جارٍ الترجمة…";
+                    }
+                    try {
+                        const ar = await translateLongStudyText(note.text);
+                        if (seq !== studyLoadSeq) return false;
+                        if (ar && hasArabic(ar)) {
+                            localStorage.setItem(key, ar);
+                            applyCachedOrTranslated(idx, ar);
+                            return true;
+                        }
+                    } catch (_) {}
+                    if (btnEl && btnEl.isConnected) {
+                        btnEl.disabled = false;
+                        btnEl.textContent = "ترجمة الشرح للعربية";
+                    }
+                    return false;
+                };
+
+                // Render compact on-demand "ترجمة الشرح للعربية" button next to each note header
+                // and immediately restore any valid cached Arabic translations (never caching English).
+                notes.forEach((note, idx) => {
+                    const key = studyTranslateCacheKey(studyCommentator, book.num, chapterNum, note.verse);
+                    const cached = localStorage.getItem(key);
+                    if (cached && hasArabic(cached)) {
+                        applyCachedOrTranslated(idx, cached);
+                        return;
+                    }
+                    if (cached && !hasArabic(cached)) {
+                        localStorage.removeItem(key);
+                    }
+                    const article = content.querySelectorAll("article.study-note")[idx];
+                    const h4 = article?.querySelector("h4");
+                    if (!h4) return;
+                    h4.style.display = "flex";
+                    h4.style.alignItems = "center";
+                    h4.style.justifyContent = "space-between";
+                    h4.style.gap = "0.5rem";
+                    h4.style.flexWrap = "wrap";
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.id = `study-translate-btn-${idx}`;
+                    btn.textContent = "ترجمة الشرح للعربية";
+                    btn.style.cssText = "font-size:0.72rem;font-weight:700;padding:0.2rem 0.55rem;border-radius:0.5rem;border:1px solid var(--border-color);background:var(--bg-surface);color:var(--accent);cursor:pointer;line-height:1.4;";
+                    btn.addEventListener("click", async () => {
+                        const ok = await translateSingleNote(idx, btn);
+                        if (seq !== studyLoadSeq) return;
+                        status.textContent = ok
+                            ? (currentUiLang === "en" ? "Translated to Arabic" : "تمت الترجمة إلى العربية")
+                            : (currentUiLang === "en" ? "Unable to translate right now (rate limit)." : "تعذرت الترجمة حالياً (حد الطلبات).");
+                    });
+                    h4.appendChild(btn);
+                });
+
                 if (!studyArabicEnabled) {
                     status.textContent = currentUiLang === "en" ? `Loaded ${notes.length} commentary notes (English).` : `تم تحميل ${notes.length} ملاحظة تفسيرية (بالإنجليزية).`;
                     return;
                 }
-                status.textContent = currentUiLang === "en" ? "Translating commentary to Arabic…" : "جارٍ ترجمة الشرح إلى العربية…";
-                for (let i = 0; i < notes.length; i++) {
-                    if (seq !== studyLoadSeq) return;
-                    const note = notes[i], key = studyTranslateCacheKey(studyCommentator, book.num, chapterNum, note.verse);
-                    let ar = localStorage.getItem(key);
-                    if (!ar) {
-                        try { ar = await translateLongStudyText(note.text); localStorage.setItem(key, ar); }
-                        catch (_) { ar = ""; }
-                    }
-                    const p = document.getElementById(`study-note-text-${i}`);
-                    if (p && ar) { p.textContent = ar; p.parentElement.dir = "rtl"; }
+
+                // Auto-translate ONLY the currently selected verse (if matched) or the first note
+                let targetIdx = 0;
+                const selVerse = (currentSelectedVerseIndex !== null && currentChapterVerses[currentSelectedVerseIndex])
+                    ? String(currentChapterVerses[currentSelectedVerseIndex].verse)
+                    : null;
+                if (selVerse) {
+                    const matched = notes.findIndex(n => String(n.verse) === selVerse);
+                    if (matched >= 0) targetIdx = matched;
                 }
-                status.textContent = currentUiLang === "en" ? `Loaded ${notes.length} commentary notes.` : `تم عرض ${notes.length} ملاحظة تفسيرية (العربية عند توفر الترجمة).`;
+
+                const targetNote = notes[targetIdx];
+                if (!targetNote) {
+                    status.textContent = "";
+                    return;
+                }
+                const targetKey = studyTranslateCacheKey(studyCommentator, book.num, chapterNum, targetNote.verse);
+                const targetCached = localStorage.getItem(targetKey);
+                if (targetCached && hasArabic(targetCached)) {
+                    status.textContent = currentUiLang === "en" ? "Translated to Arabic" : "تمت الترجمة إلى العربية";
+                    return;
+                }
+                status.textContent = currentUiLang === "en" ? "Translating first note to Arabic…" : "جارٍ ترجمة الشرح الأول إلى العربية…";
+                const ok = await translateSingleNote(targetIdx, document.getElementById(`study-translate-btn-${targetIdx}`));
+                if (seq !== studyLoadSeq) return;
+                status.textContent = ok
+                    ? (currentUiLang === "en" ? "Translated first note (click button on other notes to translate)." : "تمت ترجمة الشرح الأول (اضغط الزر لترجمة باقي الملاحظات).")
+                    : "";
             } catch (err) {
                 if (seq !== studyLoadSeq) return;
                 status.textContent = err?.message || (currentUiLang === "en" ? "Unable to load commentary for this chapter." : "تعذر تحميل التفسير لهذا الإصحاح حالياً.");
