@@ -789,9 +789,221 @@ body {
         font-weight: 700;
     }
 }
-    </style>
+    
+
+/* Fixed reading action footer: header-matched surface with safe-area clearance. */
+#verse-action-bar {
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    box-sizing: border-box;
+    border-inline: 0 !important;
+    border-bottom: 0 !important;
+    border-radius: 0 !important;
+    background: var(--bg-header) !important;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 -8px 24px rgba(2, 6, 23, 0.10), 0 -1px 0 var(--border-color);
+    padding: 0.45rem max(0.75rem, env(safe-area-inset-right)) calc(0.45rem + env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left)) !important;
+    z-index: 40;
+    display: block;
+    transform: translateY(0) !important;
+}
+#verse-action-bar.hidden-bar {
+    transform: translateY(110%) !important;
+    opacity: 0;
+    pointer-events: none;
+}
+#verse-action-bar.visible-bar {
+    transform: translateY(0) !important;
+    opacity: 1;
+    pointer-events: auto;
+}
+#main-reader-container {
+    padding-bottom: calc(10.5rem + env(safe-area-inset-bottom)) !important;
+    scroll-padding-bottom: calc(10.5rem + env(safe-area-inset-bottom));
+}
+#primary-scroll-col,
+#compare-column:not(.hidden),
+#study-bible-pane:not(.hidden) {
+    scroll-padding-bottom: calc(10.5rem + env(safe-area-inset-bottom));
+}
+@media (max-width: 640px) {
+    #verse-action-bar { padding-inline: 0.5rem !important; }
+    #verse-action-bar .grid.grid-cols-4 { gap: 0.3rem !important; }
+    #verse-action-bar .verse-card-action { min-height: 42px; padding: 0.35rem 0.2rem; }
+    #verse-action-bar .flex.items-center.justify-center.gap-2.pt-1 { gap: 0.35rem !important; }
+    #main-reader-container {
+        padding-bottom: calc(10.75rem + env(safe-area-inset-bottom)) !important;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #verse-action-bar { transition: none !important; }
+}
+
+/* Single-button highlight palette UX; original swatches and handlers are preserved. */
+#highlight-color-trigger {
+    flex: 0 0 42px; width: 42px; height: 42px; min-width: 42px;
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0; border: 1px solid var(--border-color); border-radius: 999px;
+    background: var(--bg-surface); cursor: pointer; touch-action: manipulation;
+}
+.highlight-color-trigger-dot {
+    display: block; width: 23px; height: 23px; border-radius: 50%;
+    background: #fde047; border: 2px solid rgba(15,23,42,.22);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
+}
+.highlight-color-popover {
+    position: fixed; z-index: 90; display: flex; align-items: center; justify-content: center;
+    gap: 9px; max-width: calc(100vw - 16px); padding: 10px 12px;
+    border: 1px solid var(--border-color); border-radius: 16px;
+    background: var(--bg-glass); color: var(--text-primary);
+    box-shadow: 0 10px 30px rgba(15,23,42,.2); backdrop-filter: blur(12px);
+}
+.highlight-color-popover.hidden { display: none !important; }
+.highlight-color-popover .hl-swatch { flex: 0 0 30px; width: 30px; height: 30px; min-width: 30px; border-radius: 50%; border: 2px solid rgba(15,23,42,.18); cursor: pointer; touch-action: manipulation; }
+.highlight-color-popover .hl-swatch:focus-visible, #highlight-color-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 375px) {
+    .highlight-color-popover { gap: 6px; padding: 8px; }
+    .highlight-color-popover .hl-swatch { flex-basis: 28px; width: 28px; height: 28px; min-width: 28px; }
+    .highlight-color-popover [data-i18n="lblHighlight"] { display: none; }
+    #highlight-color-trigger { flex-basis: 38px; width: 38px; height: 38px; min-width: 38px; }
+}
+
+
+/* Surgical slim-footer overrides: presentation only; keep all original controls/handlers. */
+#verse-action-bar{
+  padding: 2px max(4px, env(safe-area-inset-right)) calc(2px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left)) !important;
+  min-height: 48px !important;
+  height: auto !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+  z-index: 100 !important;
+}
+#verse-action-bar > .flex.items-center.justify-between.gap-2.pb-2.border-b{
+  display:none !important;
+}
+#verse-action-bar > .grid.grid-cols-4{
+  display:flex !important;
+  flex-wrap:nowrap !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:clamp(2px, 0.6vw, 6px) !important;
+  width:100% !important;
+  min-width:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  overflow:visible !important;
+}
+#verse-action-bar .verse-card-action,
+#verse-action-bar #highlight-color-trigger{
+  flex:1 1 0 !important;
+  min-width:0 !important;
+  width:auto !important;
+  max-width:none !important;
+  height:42px !important;
+  min-height:42px !important;
+  padding:0 2px !important;
+  margin:0 !important;
+  border-radius:9px !important;
+  gap:0 !important;
+  font-size:0 !important;
+  line-height:1 !important;
+  white-space:nowrap !important;
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+#verse-action-bar .verse-card-action > span:not(:first-child),
+#verse-action-bar #app-download-cta{
+  display:none !important;
+}
+#verse-action-bar .verse-card-action > span:first-child{
+  font-size:18px !important;
+  line-height:1 !important;
+}
+#verse-action-bar .verse-card-action svg{
+  width:19px !important;height:19px !important;flex:0 0 19px !important;
+}
+#highlight-color-trigger{
+  flex:0 0 36px !important;width:36px !important;height:36px !important;min-width:36px !important;
+  border-radius:50% !important;
+}
+.highlight-color-trigger-dot{width:20px !important;height:20px !important;}
+#highlight-color-popover{
+  position:fixed !important;
+  z-index:99999 !important;
+  overflow:visible !important;
+  max-width:calc(100vw - 12px) !important;
+  box-sizing:border-box !important;
+}
+#highlight-color-popover.hidden{display:none !important;}
+@media (max-width:375px){
+  #verse-action-bar{padding-inline:3px !important;}
+  #verse-action-bar > .grid.grid-cols-4{gap:2px !important;}
+  #verse-action-bar .verse-card-action{height:40px !important;min-height:40px !important;}
+  #verse-action-bar #highlight-color-trigger{flex-basis:34px !important;width:34px !important;height:34px !important;min-width:34px !important;}
+  #verse-action-bar .verse-card-action > span:first-child{font-size:17px !important;}
+}
+
+</style>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+<style id="ea-reader-layout-refactor">
+  :root { --reader-header-height: 64px; --reader-controls-height: 0px; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { min-height: 100%; scroll-padding-top: calc(var(--reader-header-height) + 1rem); }
+  body[data-theme] {
+    min-height: 100vh; min-height: 100dvh; height: auto;
+    display: flex; flex-direction: column; margin: 0;
+    overflow-x: clip; padding: 0;
+  }
+  .studio-header { flex: 0 0 auto; }
+  #main-reader-container.reader-workspace {
+    display: flex; flex: 1 0 auto; flex-direction: column;
+    width: 100%; max-width: none; min-width: 0;
+    margin: 0; padding: .5rem clamp(.5rem, 1.4vw, 1.25rem) calc(var(--reader-controls-height, 12.5rem) + 1rem);
+  }
+  #chapter-header-block { margin-bottom: .35rem; }
+  #chapter-header-block h1 { margin-block: .1rem; }
+  #primary-scroll-col, #compare-column, #study-bible-pane { min-width: 0; }
+  #primary-verses-container, #compare-verses-container {
+    max-width: 100%; overflow-wrap: anywhere;
+    line-height: 1.9; text-wrap: pretty;
+  }
+  .chapter-navigation {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: .75rem; width: 100%; max-width: 92rem; margin: 1.25rem auto 0;
+    padding: .75rem 0 0; border-top: 1px solid var(--border-color);
+  }
+  #verse-action-bar {
+    padding: .55rem max(.65rem, env(safe-area-inset-right, 0px))
+             calc(.55rem + env(safe-area-inset-bottom, 0px))
+             max(.65rem, env(safe-area-inset-left, 0px));
+    max-height: min(34dvh, 15rem); overflow-y: auto;
+    overscroll-behavior: contain;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+  #verse-action-bar .grid { gap: .35rem; }
+  #verse-action-bar .verse-card-action { min-height: 2.65rem; }
+  @media (min-width: 1280px) {
+    #primary-scroll-col { max-width: 96rem; margin-inline: auto; }
+  }
+  @media (max-width: 640px) {
+    #main-reader-container.reader-workspace { padding: .35rem .45rem calc(var(--reader-controls-height, 12rem) + 1rem); }
+    #chapter-header-block .max-w-md { max-width: 100%; }
+    .chapter-navigation { gap: .35rem; margin-top: .8rem; }
+    .chapter-navigation button { padding-inline: .55rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto !important; }
+  }
+</style>
+
 </head>
 <body data-theme="sepia" class="min-h-screen flex flex-col notranslate">
 
@@ -944,7 +1156,7 @@ body {
     </aside>
 
     <!-- Distraction-Free Reading Canvas -->
-    <main id="main-reader-container" class="flex-1 w-full max-w-[780px] mx-auto px-4 sm:px-8 py-6 sm:py-10 pb-36">
+    <main id="main-reader-container" class="reader-workspace" tabindex="-1">
         <!-- Compact Chapter Header & Top Navigation -->
         <div id="chapter-header-block" class="text-center mb-2 space-y-1">
             <span id="testament-badge" class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full border" style="color: var(--accent-gold); border-color: var(--accent-gold);">العهد القديم</span>
@@ -1053,18 +1265,18 @@ body {
         </div>
 
         <!-- Clean Bottom Chapter Navigation -->
-        <footer class="mt-10 pt-6 border-t flex items-center justify-between gap-4" style="border-color: var(--border-color);">
+        <nav class="chapter-navigation" aria-label="تنقّل الإصحاحات">
             <button type="button" id="prev-chapter-btn" onclick="navigateChapter(-1)" class="action-btn px-4 sm:px-6 py-2.5 rounded-xl font-semibold text-xs sm:text-sm"><span class="dir-arrow">←</span> <span data-i18n="btnPrevChapter">الإصحاح السابق</span></button>
             <div class="flex flex-col items-center gap-2">
                 <span id="chapter-progress-label" class="text-xs font-bold px-3.5 py-1.5 rounded-full" style="background-color: var(--accent-soft); color: var(--accent);">إصحاح 1 من 50</span>
                 <span class="text-[10px] font-semibold opacity-45" aria-label="إصدار التطبيق" data-i18n="brandVersion">أغابي الشرق v1.1.0</span>
             </div>
             <button type="button" id="next-chapter-btn" onclick="navigateChapter(1)" class="action-btn px-4 sm:px-6 py-2.5 rounded-xl font-semibold text-xs sm:text-sm"><span data-i18n="btnNextChapter">الإصحاح التالي</span> <span class="dir-arrow">→</span></button>
-        </footer>
+        </nav>
     </main>
 
-    <!-- Unified Contextual Verse Action Card (Smart Floating Popover) -->
-    <div id="verse-action-bar" class="visible-bar fixed bottom-4 left-1/2 z-50 w-[94%] max-w-lg rounded-3xl border p-3.5 space-y-3" style="border-color: var(--border-color);">
+    <!-- Fixed contextual reader controls; not a site footer -->
+    <aside id="verse-action-bar" class="visible-bar fixed inset-x-0 bottom-0 z-40 w-full border-t p-3 space-y-2" role="complementary" aria-label="أدوات الآية المحددة" style="border-color: var(--border-color);">
         <div class="flex items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--border-color);">
             <div class="flex items-center gap-2 min-w-0">
                 <span id="selected-verse-ref" class="text-sm font-bold truncate" style="color: var(--accent);">مزمور 23:1</span>
@@ -1090,20 +1302,24 @@ body {
             <button type="button" id="bookmark-action-btn" onclick="toggleBookmark()" class="verse-card-action">
                 <span class="text-sm">★</span><span data-i18n="actBookmark">مفضلة</span>
             </button>
+            <button type="button" id="highlight-color-trigger" class="highlight-color-trigger" aria-label="اختيار لون التظليل" title="اختيار لون التظليل" aria-haspopup="true" aria-expanded="false">
+                <span class="highlight-color-trigger-dot" aria-hidden="true"></span>
+            </button>
             <button type="button" onclick="copySelectedVerse()" class="verse-card-action">
                 <span class="text-sm">⧉</span><span data-i18n="actCopy">نسخ</span>
             </button>
             <button type="button" onclick="shareSelectedVerse()" class="verse-card-action">
                 <span class="text-sm">↗</span><span data-i18n="actShare">مشاركة</span>
             </button>
-            <button type="button" onclick="generateTheologicalWording()" class="verse-card-action gold-action">
-                <span class="text-sm">✦</span><span data-i18n="actTheology">صياغة لاهوتية</span>
-            </button>
+            <a id="app-download-cta" href="#" onclick="handleAppDownload(event)" class="verse-card-action gold-action" aria-label="تحميل التطبيق" data-i18n-aria="downloadApp">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>
+                <span data-i18n="downloadApp">تحميل التطبيق</span>
+            </a>
         </div>
 
-        <!-- Compact Highlight Swatches -->
-        <div class="flex items-center justify-center gap-2 pt-1">
-            <span class="text-[11px] opacity-65 font-bold me-1" data-i18n="lblHighlight">تظليل:</span>
+        <!-- Highlight swatches remain intact in a compact floating palette -->
+        <div id="highlight-color-popover" class="highlight-color-popover hidden" role="dialog" aria-label="ألوان التظليل">
+            <span class="text-[11px] opacity-65 font-bold" data-i18n="lblHighlight">تظليل:</span>
             <button type="button" onclick="setHighlight('yellow')" aria-label="تظليل أصفر" data-i18n-aria="hlYellow" class="hl-swatch" style="background-color: #fde047;"></button>
             <button type="button" onclick="setHighlight('green')" aria-label="تظليل أخضر" data-i18n-aria="hlGreen" class="hl-swatch" style="background-color: #86efac;"></button>
             <button type="button" onclick="setHighlight('blue')" aria-label="تظليل أزرق" data-i18n-aria="hlBlue" class="hl-swatch" style="background-color: #7dd3fc;"></button>
@@ -1112,7 +1328,7 @@ body {
             <button type="button" onclick="setHighlight('peach')" aria-label="تظليل خوخي" data-i18n-aria="hlPeach" class="hl-swatch" style="background-color: #fdba74;"></button>
             <button type="button" onclick="setHighlight(null)" title="إزالة التظليل" data-i18n-title="hlRemove" aria-label="إزالة التظليل" data-i18n-aria="hlRemove" class="action-btn px-2 py-0.5 rounded-lg text-[11px] font-bold">⌫</button>
         </div>
-    </div>
+    </aside>
 
     <!-- Floating Word-by-Word & Interlinear Popover -->
     <aside id="cursor-ai-popover" class="hidden fixed z-[75] w-[92vw] max-w-xl rounded-2xl p-4 space-y-3">
@@ -1212,38 +1428,6 @@ body {
                     <div class="font-bold opacity-75" data-i18n="lblVerseCard">بطاقة الآية المصوّرة</div>
                     <img id="verse-card-preview-img" alt="بطاقة الآية" class="w-full rounded-2xl border shadow-sm" style="border-color: var(--border-color);">
                     <a id="verse-card-download-link" download="east-agape-verse-card.png" class="block w-full py-2.5 rounded-xl font-bold text-white text-center" style="background-color: var(--accent);" data-i18n="btnDownloadPng">تحميل البطاقة PNG</a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- AI-assisted theological wording modal -->
-    <div id="theological-modal" class="modal-overlay hidden fixed inset-0 z-[95] bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-        <div class="surface-card w-full max-w-2xl max-h-[88vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-            <div class="px-5 py-4 border-b flex items-center justify-between" style="border-color:var(--border-color);">
-                <div>
-                    <h3 class="text-base font-bold" style="color:var(--accent);" data-i18n="theoTitle">الصياغة العربية التفسيرية</h3>
-                    <p id="theological-reference" class="text-xs opacity-65 mt-1"></p>
-                </div>
-                <button type="button" onclick="closeModal('theological-modal')" class="p-1.5 rounded-lg" aria-label="إغلاق" data-i18n-aria="btnClose">✕</button>
-            </div>
-            <div class="p-4 sm:p-5 space-y-3 overflow-y-auto">
-                <div class="rounded-xl p-3 border" style="background:var(--bg-main);border-color:var(--border-color);">
-                    <div class="text-[11px] font-bold opacity-65 mb-1" data-i18n="theoSourceLabel">نص فاندايك — الأساس</div>
-                    <p id="theological-source-text" class="text-sm leading-8"></p>
-                </div>
-                <div id="theological-status" class="text-xs opacity-70" role="status" aria-live="polite" data-i18n="theoReady">اضغط «إنشاء الصياغة» لبدء المعالجة.</div>
-                <div id="theological-result-wrap" class="hidden rounded-xl p-4 border space-y-2" style="border-color:var(--accent-gold);">
-                    <div class="text-xs font-bold" style="color:var(--accent-gold);" data-i18n="theoDraftLabel">مسودة تفسيرية مولّدة آلياً</div>
-                    <p id="theological-result" class="text-base leading-9 font-amiri"></p>
-                    <p id="theological-notes" class="text-xs opacity-70"></p>
-                    <p id="theological-confidence" class="text-[10px] opacity-60"></p>
-                </div>
-                <p class="text-[11px] leading-6 opacity-60" data-i18n="theoDisclaimer">هذه صياغة تفسيرية مولّدة آلياً وليست ترجمة كتابية معتمدة. ينبغي مراجعتها لغوياً ولاهوتياً قبل استخدامها أو نشرها.</p>
-                <div class="flex flex-wrap gap-2">
-                    <button id="theological-generate-btn" type="button" onclick="requestTheologicalWording()" class="flex-1 min-w-[150px] py-2.5 rounded-xl font-bold text-white" style="background:var(--accent);" data-i18n="btnGenerateTheo">إنشاء الصياغة</button>
-                    <button id="theological-copy-btn" type="button" onclick="copyTheologicalWording()" class="action-btn px-4 py-2.5 rounded-xl font-bold" disabled data-i18n="btnCopyTheo">نسخ الصياغة</button>
-                    <button type="button" onclick="closeModal('theological-modal')" class="action-btn px-4 py-2.5 rounded-xl font-bold" data-i18n="btnClose">إغلاق</button>
                 </div>
             </div>
         </div>
@@ -1428,7 +1612,7 @@ body {
                 actBookmark: "مفضلة",
                 actCopy: "نسخ",
                 actShare: "مشاركة",
-                actTheology: "صياغة لاهوتية",
+                downloadApp: "تحميل التطبيق",
                 lblHighlight: "تظليل:",
                 hlYellow: "تظليل أصفر",
                 hlGreen: "تظليل أخضر",
@@ -1466,23 +1650,7 @@ body {
                 btnDelete: "حذف",
                 lblVerseCard: "بطاقة الآية المصوّرة",
                 btnDownloadPng: "تحميل البطاقة PNG",
-                theoTitle: "الصياغة العربية التفسيرية",
-                theoSourceLabel: "النص المرجعي — الأساس",
-                theoReady: "اضغط «إنشاء الصياغة» لبدء المعالجة.",
-                theoDraftLabel: "مسودة تفسيرية مولّدة آلياً",
-                theoDisclaimer: "هذه صياغة تفسيرية مولّدة آلياً وليست ترجمة كتابية معتمدة. ينبغي مراجعتها لغوياً ولاهوتياً قبل استخدامها أو نشرها.",
-                btnGenerateTheo: "إنشاء الصياغة",
-                btnGeneratingTheo: "جارٍ إنشاء الصياغة…",
-                btnCopyTheo: "نسخ الصياغة",
-                theoSending: "جارٍ إرسال الآية إلى خدمة الصياغة اللاهوتية…",
-                theoCached: "تم عرض الصياغة المحفوظة دون طلب جديد.",
-                theoCachedDevice: "صياغة محفوظة على هذا الجهاز.",
-                theoCompleted: "اكتملت الصياغة وحُفظت محلياً على هذا الجهاز.",
-                theoSelectFirst: "اختر آية من القارئ أولاً.",
-                theoErrPrefix: "تعذّر إنشاء الصياغة: ",
-                theoCopied: "تم نسخ الصياغة",
-                theoNoCopy: "لا توجد صياغة لنسخها",
-                theoCopyFail: "تعذّر النسخ من المتصفح",
+                copyFailed: "تعذّر النسخ من المتصفح",
                 theoCanGenerate: "يمكنك إنشاء صياغة تفسيرية اعتماداً على النص المختار.",
                 phQuickSearch: "ابحث بدون تشكيل في الإصحاح الحالي...",
                 scopeChapter: "الإصحاح الحالي",
@@ -1600,7 +1768,7 @@ body {
                 actBookmark: "Bookmark",
                 actCopy: "Copy",
                 actShare: "Share",
-                actTheology: "Theology",
+                downloadApp: "Download App",
                 lblHighlight: "Highlight:",
                 hlYellow: "Yellow highlight",
                 hlGreen: "Green highlight",
@@ -1638,8 +1806,6 @@ body {
                 btnDelete: "Delete",
                 lblVerseCard: "Verse Image Card",
                 btnDownloadPng: "Download Card PNG",
-                theoTitle: "Theological Formulation",
-                theoSourceLabel: "Reference Text — Basis",
                 theoReady: "Click \"Generate Formulation\" to begin.",
                 theoDraftLabel: "AI-Generated Theological Draft",
                 theoDisclaimer: "This is an AI-generated explanatory formulation and not an authoritative Bible translation. Review linguistically and theologically before use.",
@@ -1654,7 +1820,7 @@ body {
                 theoErrPrefix: "Failed to generate formulation: ",
                 theoCopied: "Formulation copied",
                 theoNoCopy: "No formulation available to copy",
-                theoCopyFail: "Failed to copy from browser",
+                copyFailed: "Failed to copy from browser",
                 theoCanGenerate: "You can generate an explanatory formulation based on the selected text.",
                 phQuickSearch: "Search in current chapter...",
                 scopeChapter: "Current Chapter",
@@ -1797,8 +1963,6 @@ body {
         const BOLLS_BASE = "https://bolls.life";
         const GETBIBLE_V2_BASE = "https://api.getbible.net/v2";
         // [Cloudflare Worker API] Public workers.dev endpoint format (replace <YOUR_SUBDOMAIN> if deploying to a different account)
-        const THEOLOGICAL_API_URL = "https://super-paper-3520east-agape-theology-api.jl0604432.workers.dev/api/theological-translation";
-        const THEOLOGICAL_CACHE_PREFIX = "agape_theological_wording_v1_";
         const MYMEMORY_API_URL = "https://api.mymemory.translated.net/get";
         const WIKTIONARY_AR_API = "https://ar.wiktionary.org/w/api.php";
         const CACHE_PREFIX = "agape_v13_3_";
@@ -2249,10 +2413,9 @@ body {
         }
 
         function syncMainContainerWidth() {
+            // Reader canvas remains full-bleed in every mode; panels manage their own measure.
             const main = document.getElementById("main-reader-container");
-            const wide = isCompareMode || studyBibleActive;
-            main.classList.toggle("max-w-7xl", wide);
-            main.classList.toggle("max-w-[780px]", !wide);
+            main.classList.remove("max-w-7xl", "max-w-[780px]");
         }
 
         async function loadChapter(forceRefresh = false) {
@@ -2527,7 +2690,7 @@ body {
         function extractPureGreek(w) { return String(w || "").replace(/\([^)]*\)/g, "").trim(); }
         function extractPureHebrew(w) { return String(w || "").replace(/\([^)]*\)/g, "").split("/")[0].trim(); }
         function extractPronunciation(w) { const m = String(w || "").match(/\(([^)]+)\)/); return m ? m[1].trim() : ""; }
-        function copyLexiconText(text, label = "") { const clean = String(text || "").trim(); if (!clean) return; navigator.clipboard?.writeText(clean).then(() => showToast(currentUiLang === "en" ? `Copied ${label}` : `تم نسخ ${label}`)).catch(() => showToast(t("theoCopyFail"))); }
+        function copyLexiconText(text, label = "") { const clean = String(text || "").trim(); if (!clean) return; navigator.clipboard?.writeText(clean).then(() => showToast(currentUiLang === "en" ? `Copied ${label}` : `تم نسخ ${label}`)).catch(() => showToast(t("copyFailed"))); }
         function openLexiconModal() {
             if (!isArabicTranslationCode(activeTranslation)) {
                 const idx = currentSelectedVerseIndex ?? 0;
@@ -2644,7 +2807,7 @@ body {
             const ref = `${getBookDisplayName(book)} ${chap.chapter}:${v.verse}`, payloadText = `«${v.text}» (${ref}) — ${t("brandName")}`;
             clearVerseSelection();
             try { if (navigator.share) { await navigator.share({ title: ref, text: payloadText }); showToast(t("verseShared")); return; } } catch (err) { if (err?.name === "AbortError") return; }
-            navigator.clipboard?.writeText(payloadText).then(() => showToast(t("verseShareCopied"))).catch(() => showToast(t("theoCopyFail")));
+            navigator.clipboard?.writeText(payloadText).then(() => showToast(t("verseShareCopied"))).catch(() => showToast(t("copyFailed")));
         }
         function openVerseNoteCardModal() {
             const idx = currentSelectedVerseIndex ?? 0, v = currentChapterVerses[idx]; if (!v) return;
@@ -2782,7 +2945,8 @@ body {
         padding-bottom: 1.25rem !important;
     }
 }
-</style></head><body><button id="close" onclick="send('close')">${escapeHtml(t("btnExitEsc"))}</button><div id="ref"></div><div id="primary"></div><div id="secondary"></div><div id="bar"><button onclick="send('verse',-1)">← ${escapeHtml(t("btnPrevVerse"))}</button><button onclick="send('chapter',-1)">⇤ ${escapeHtml(t("btnPrevChapter"))}</button><button onclick="send('chapter',1)">${escapeHtml(t("btnNextChapter"))} ⇥</button><button onclick="send('verse',1)">${escapeHtml(t("btnNextVerse"))} →</button><button onclick="send('font',-2)">A−</button><button onclick="send('font',2)">A+</button></div><script>const ch=('BroadcastChannel'in window)?new BroadcastChannel(${channelName}):null;function send(command,delta=0){const msg={type:'presenter-command',command,delta};try{ch&&ch.postMessage(msg);}catch(_){}try{window.opener&&!window.opener.closed&&window.opener.postMessage(msg,'*');}catch(_){}}function render(s){if(!s||s.type!=='presenter-state')return;document.getElementById('ref').textContent=s.reference||'';const p=document.getElementById('primary'),sec=document.getElementById('secondary');p.textContent=s.primaryText||'';p.dir=s.primaryDir||'rtl';p.style.fontSize=(s.fontSize||46)+'px';sec.textContent=s.secondaryText||'';sec.dir=s.secondaryDir||'ltr';sec.style.fontSize=Math.max(20,(s.fontSize||46)-4)+'px';sec.style.display=s.secondaryText?'block':'none';}if(ch)ch.onmessage=e=>render(e.data);window.addEventListener('message',e=>render(e.data));document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowDown')send('verse',1);else if(e.key==='ArrowRight'||e.key==='ArrowUp')send('verse',-1);else if(e.key==='PageDown')send('chapter',1);else if(e.key==='PageUp')send('chapter',-1);else if(e.key==='Escape')send('close');});try{ch&&ch.postMessage({type:'REQUEST_STATE'});}catch(_){}try{window.opener&&!window.opener.closed&&window.opener.postMessage({type:'REQUEST_STATE'},'*');}catch(_){}window.addEventListener('beforeunload',()=>send('close'));<\/script></body></html>`;
+</style></head><body><button id="close" onclick="send('close')">${escapeHtml(t("btnExitEsc"))}</button><div id="ref"></div><div id="primary"></div><div id="secondary"></div><div id="bar"><button onclick="send('verse',-1)">← ${escapeHtml(t("btnPrevVerse"))}</button><button onclick="send('chapter',-1)">⇤ ${escapeHtml(t("btnPrevChapter"))}</button><button onclick="send('chapter',1)">${escapeHtml(t("btnNextChapter"))} ⇥</button><button onclick="send('verse',1)">${escapeHtml(t("btnNextVerse"))} →</button><button onclick="send('font',-2)">A−</button><button onclick="send('font',2)">A+</button></div><script>const ch=('BroadcastChannel'in window)?new BroadcastChannel(${channelName}):null;function send(command,delta=0){const msg={type:'presenter-command',command,delta};try{ch&&ch.postMessage(msg);}catch(_){}try{window.opener&&!window.opener.closed&&window.opener.postMessage(msg,'*');}catch(_){}}function render(s){if(!s||s.type!=='presenter-state')return;document.getElementById('ref').textContent=s.reference||'';const p=document.getElementById('primary'),sec=document.getElementById('secondary');p.textContent=s.primaryText||'';p.dir=s.primaryDir||'rtl';p.style.fontSize=(s.fontSize||46)+'px';sec.textContent=s.secondaryText||'';sec.dir=s.secondaryDir||'ltr';sec.style.fontSize=Math.max(20,(s.fontSize||46)-4)+'px';sec.style.display=s.secondaryText?'block':'none';}if(ch)ch.onmessage=e=>render(e.data);window.addEventListener('message',e=>render(e.data));document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowDown')send('verse',1);else if(e.key==='ArrowRight'||e.key==='ArrowUp')send('verse',-1);else if(e.key==='PageDown')send('chapter',1);else if(e.key==='PageUp')send('chapter',-1);else if(e.key==='Escape')send('close');});try{ch&&ch.postMessage({type:'REQUEST_STATE'});}catch(_){}try{window.opener&&!window.opener.closed&&window.opener.postMessage({type:'REQUEST_STATE'},'*');}catch(_){}window.addEventListener('beforeunload',()=>send('close'));<\/script>
+</body></html>`;
         }
         function openChurchPresentation() {
             churchPresentationActive = true;
@@ -3066,116 +3230,13 @@ body {
         function setHighlight(color) { if (currentSelectedVerseIndex === null) { showToast(t("selectVerseFirst")); return; } const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex], v = currentChapterVerses[currentSelectedVerseIndex]; const key = `${book.num}:${chap.chapter}:${v.verse}`; if (!color) delete state.highlights[key]; else state.highlights[key] = color; writeStorageJson("agape_highlights", state.highlights); renderVerses("verses-container", currentChapterVerses, true); clearVerseSelection(); }
         function toggleBookmark() { if (currentSelectedVerseIndex === null) { showToast(t("selectVerseFirst")); return; } const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex], v = currentChapterVerses[currentSelectedVerseIndex]; const key = `${book.num}:${chap.chapter}:${v.verse}`, idx = state.bookmarks.findIndex(b => b.key === key); if (idx >= 0) { state.bookmarks.splice(idx, 1); showToast(t("bmRemoved")); } else { state.bookmarks.unshift({ key, bookIndex: state.bookIndex, chapterIndex: state.chapterIndex, verseNum: v.verse, reference: `${getBookDisplayName(book)} ${chap.chapter}:${v.verse}`, text: v.text }); showToast(t("bmAdded")); } writeStorageJson("agape_bookmarks", state.bookmarks); document.getElementById("bookmarks-badge")?.classList.toggle("hidden", state.bookmarks.length === 0); clearVerseSelection(); }
         function copySelectedVerse() { if (currentSelectedVerseIndex === null) return; const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex], v = currentChapterVerses[currentSelectedVerseIndex]; navigator.clipboard?.writeText(`«${v.text}» (${getBookDisplayName(book)} ${chap.chapter}:${v.verse})`); showToast(t("verseCopied")); clearVerseSelection(); }
-        function theologicalCacheKey(bookNum, chapterNum, verseNum, sourceText) {
-            let hash = 2166136261;
-            const input = `${bookNum}:${chapterNum}:${verseNum}:${sourceText}`;
-            for (let i = 0; i < input.length; i++) { hash ^= input.charCodeAt(i); hash = Math.imul(hash, 16777619); }
-            return `${THEOLOGICAL_CACHE_PREFIX}${bookNum}_${chapterNum}_${verseNum}_${(hash >>> 0).toString(16)}`;
-        }
-        function getSelectedTheologicalVerse() {
-            const book = books[state.bookIndex], chap = book?.chapters?.[state.chapterIndex];
-            const v = currentSelectedVerseIndex !== null ? currentChapterVerses[currentSelectedVerseIndex] : null;
-            if (!book || !chap || !v?.text) return null;
-            return {
-                book, chapter: chap.chapter, verse: v.verse,
-                reference: `${getBookDisplayName(book)} ${chap.chapter}:${v.verse}`,
-                text: state.showTashkeel ? v.text : stripTashkeel(v.text),
-                rawText: v.text
-            };
-        }
-        function renderTheologicalResult(data, cached = false) {
-            const wrap = document.getElementById("theological-result-wrap");
-            const result = document.getElementById("theological-result");
-            const notes = document.getElementById("theological-notes");
-            const confidence = document.getElementById("theological-confidence");
-            const copyBtn = document.getElementById("theological-copy-btn");
-            result.textContent = String(data?.wording || "").trim();
-            notes.textContent = Array.isArray(data?.notes) && data.notes.length ? `${currentUiLang === "en" ? "Notes: " : "ملاحظات: "}${data.notes.join(" — ")}` : "";
-            confidence.textContent = data?.confidence ? `${currentUiLang === "en" ? "Confidence: " : "مستوى الثقة: "}${data.confidence}` : "";
-            wrap.classList.remove("hidden");
-            copyBtn.disabled = !result.textContent;
-            document.getElementById("theological-status").textContent = cached ? t("theoCachedDevice") : t("theoCompleted");
-        }
-        function generateTheologicalWording() {
-            const selected = getSelectedTheologicalVerse();
-            if (!selected) { showToast(t("theoSelectFirst")); return; }
-            document.getElementById("theological-reference").textContent = selected.reference;
-            document.getElementById("theological-source-text").textContent = selected.text;
-            const cached = readStorageJson(theologicalCacheKey(selected.book.num, selected.chapter, selected.verse, selected.rawText), null);
-            const wrap = document.getElementById("theological-result-wrap");
-            const copyBtn = document.getElementById("theological-copy-btn");
-            if (cached?.wording) {
-                renderTheologicalResult(cached, true);
-            } else {
-                wrap.classList.add("hidden");
-                document.getElementById("theological-result").textContent = "";
-                document.getElementById("theological-notes").textContent = "";
-                document.getElementById("theological-confidence").textContent = "";
-                copyBtn.disabled = true;
-                document.getElementById("theological-status").textContent = t("theoCanGenerate");
-            }
-            openModal("theological-modal");
-        }
-        async function requestTheologicalWording() {
-            const selected = getSelectedTheologicalVerse();
-            if (!selected) { showToast(t("theoSelectFirst")); return; }
-            const cacheKey = theologicalCacheKey(selected.book.num, selected.chapter, selected.verse, selected.rawText);
-            const cached = readStorageJson(cacheKey, null);
-            if (cached?.wording) {
-                renderTheologicalResult(cached, true);
-                showToast(t("theoCached"));
-                return;
-            }
-            const btn = document.getElementById("theological-generate-btn");
-            const status = document.getElementById("theological-status");
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 30000);
-            btn.disabled = true;
-            btn.textContent = t("btnGeneratingTheo");
-            status.textContent = t("theoSending");
-            try {
-                const payload = {
-                    book: selected.book.en,
-                    book_ar: selected.book.ar,
-                    chapter: selected.chapter,
-                    verse: selected.verse,
-                    van_dyck: selected.rawText,
-                    translation: activeTranslation,
-                    style: "theological_arabic_explanatory"
-                };
-                const response = await fetch(THEOLOGICAL_API_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload),
-                    signal: controller.signal
-                });
-                const rawBody = await response.text();
-                let data = {};
-                try { data = rawBody ? JSON.parse(rawBody) : {}; } catch (_) { data = { raw: rawBody }; }
-                if (!response.ok) throw new Error(data?.error || data?.message || `HTTP ${response.status}`);
-                const wording = String(data?.translation || data?.wording || data?.arabic || data?.text || data?.result || data?.raw || "").trim();
-                if (!wording) throw new Error(currentUiLang === "en" ? "Empty response from server" : "استجابة فارغة من الخادم");
-                const saved = {
-                    wording,
-                    notes: Array.isArray(data?.notes) ? data.notes.map(String) : (data?.notes ? [String(data.notes)] : []),
-                    confidence: data?.confidence ? String(data.confidence) : "",
-                    createdAt: Date.now()
-                };
-                writeStorageJson(cacheKey, saved);
-                renderTheologicalResult(saved, false);
-            } catch (error) {
-                const message = error?.name === "AbortError" ? (currentUiLang === "en" ? "Request timed out" : "انتهت مهلة الاتصال بالخادم") : (error?.message || (currentUiLang === "en" ? "Network error" : "خطأ غير معروف"));
-                status.textContent = `${t("theoErrPrefix")}${message}`;
-            } finally {
-                clearTimeout(timer);
-                btn.disabled = false;
-                btn.textContent = t("btnGenerateTheo");
-            }
-        }
-        function copyTheologicalWording() {
-            const text = document.getElementById("theological-result").textContent.trim();
-            if (!text) { showToast(t("theoNoCopy")); return; }
-            navigator.clipboard?.writeText(text).then(() => showToast(t("theoCopied"))).catch(() => showToast(t("theoCopyFail")));
+
+        // Configure this URL with the production App Store / Play Store destination.
+        const APP_DOWNLOAD_URL = "";
+        function handleAppDownload(event) {
+            if (event) event.preventDefault();
+            if (APP_DOWNLOAD_URL) { window.open(APP_DOWNLOAD_URL, "_blank", "noopener,noreferrer"); return; }
+            showToast(currentUiLang === "en" ? "Add your app store URL to APP_DOWNLOAD_URL." : "أضف رابط المتجر إلى APP_DOWNLOAD_URL أولاً.");
         }
 
         function performLocalSearch(q) {
@@ -3242,7 +3303,7 @@ body {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openModal("search-modal"); document.getElementById("search-input")?.focus(); }
             if (e.key === "Escape") {
                 closeToolsDrawer(); closeAiPopover(); clearVerseSelection();
-                ["search-modal", "bookmarks-modal", "lexicon-modal", "atlas-modal", "local-translations-modal", "verse-note-modal", "theological-modal"].forEach(closeModal);
+                ["search-modal", "bookmarks-modal", "lexicon-modal", "atlas-modal", "local-translations-modal", "verse-note-modal"].forEach(closeModal);
             }
         });
         window.addEventListener("message", event => { handlePresenterCommand(event.data); });
@@ -3459,5 +3520,69 @@ body {
     }
 })();
     </script>
+
+<script>
+(() => {
+  const trigger = document.getElementById('highlight-color-trigger');
+  const popover = document.getElementById('highlight-color-popover');
+  if (!trigger || !popover) return;
+  /* Palette is a UI-only node; place it outside footer stacking/overflow contexts. */
+  if (popover.parentElement !== document.body) document.body.appendChild(popover);
+  const colorMap = { yellow:'#fde047', green:'#86efac', blue:'#7dd3fc', rose:'#fda4af', lavender:'#c4b5fd', peach:'#fdba74' };
+  const storageKey = 'agape_highlight_preference';
+  let activeColor = localStorage.getItem(storageKey) || 'yellow';
+  if (!colorMap[activeColor]) activeColor = 'yellow';
+  const syncColor = color => {
+    if (colorMap[color]) activeColor = color;
+    trigger.querySelector('.highlight-color-trigger-dot').style.backgroundColor = colorMap[activeColor];
+    trigger.dataset.activeColor = activeColor;
+  };
+  const placePopover = () => {
+    const r = trigger.getBoundingClientRect();
+    popover.style.left = '8px'; popover.style.right = 'auto'; popover.style.bottom = 'auto';
+    popover.style.top = '0px';
+    const p = popover.getBoundingClientRect();
+    const left = Math.max(8, Math.min(window.innerWidth - p.width - 8, r.left + r.width / 2 - p.width / 2));
+    const top = Math.max(8, r.top - p.height - 8);
+    popover.style.left = left + 'px'; popover.style.top = top + 'px';
+  };
+  const closePopover = () => { popover.classList.add('hidden'); trigger.setAttribute('aria-expanded','false'); };
+  trigger.addEventListener('click', e => {
+    e.stopPropagation();
+    const opening = popover.classList.contains('hidden');
+    if (!opening) { closePopover(); return; }
+    popover.classList.remove('hidden'); trigger.setAttribute('aria-expanded','true'); placePopover();
+  });
+  popover.querySelectorAll('.hl-swatch').forEach(button => button.addEventListener('click', () => {
+    const match = button.getAttribute('onclick')?.match(/setHighlight\('([^']+)'\)/);
+    if (match && colorMap[match[1]]) { syncColor(match[1]); localStorage.setItem(storageKey, match[1]); }
+    closePopover();
+  }));
+  document.addEventListener('click', e => { if (!popover.contains(e.target) && !trigger.contains(e.target)) closePopover(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePopover(); });
+  window.addEventListener('resize', () => { if (!popover.classList.contains('hidden')) placePopover(); }, {passive:true});
+  window.addEventListener('scroll', () => { if (!popover.classList.contains('hidden')) placePopover(); }, {passive:true});
+  syncColor(activeColor);
+})();
+</script>
+
+<script id="ea-reader-dynamic-controls-space">
+(() => {
+  const bar = document.getElementById('verse-action-bar');
+  const workspace = document.getElementById('main-reader-container');
+  if (!bar || !workspace) return;
+  const update = () => {
+    const visible = getComputedStyle(bar).display !== 'none' && getComputedStyle(bar).visibility !== 'hidden';
+    const height = visible ? Math.ceil(bar.getBoundingClientRect().height) : 0;
+    workspace.style.setProperty('--reader-controls-height', `${height}px`);
+  };
+  update();
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(update);
+    observer.observe(bar);
+  }
+  window.addEventListener('resize', update, { passive: true });
+})();
+</script>
 </body>
 </html>
