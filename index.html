@@ -9,7 +9,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700&family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700&family=Gentium+Plus:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Scheherazade+New:wght@400;600;700&family=Aref+Ruqaa:wght@400;700&family=Reem+Kufi:wght@400;700&family=Lateef:wght@400;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
@@ -723,7 +723,9 @@
         /* Church presentation */
         #presentation-stage { flex: 1 1 0; min-height: 0; width: 100%; overflow: hidden; display: flex; }
         #presentation-slide { margin: auto; width: 100%; display: flex; flex-direction: column; gap: 1.5rem; }
-        @media (orientation: landscape) { #presentation-slide.two { flex-direction: row; align-items: center; } #presentation-slide.two > div { flex: 1 1 0; min-width: 0; } }
+        #presentation-slide.two.side { flex-direction: row; align-items: center; } #presentation-slide.two.side > div { flex: 1 1 0; min-width: 0; }
+        #presentation-slide > div { overflow-wrap: anywhere; }
+        #presentation-stage { overflow: auto !important; }
         #church-presentation > div.presentation-controls { position: static !important; flex: 0 0 auto; margin-top: .5rem; }
         #church-presentation.blanked #presentation-stage, #church-presentation.blanked #presentation-reference { visibility: hidden; }
         #church-presentation:not(.presenter) { padding-top: 4.5rem !important; padding-bottom: max(.75rem, env(safe-area-inset-bottom)) !important; }
@@ -755,6 +757,29 @@
             #app-footer-strip > :not(#app-footer-close) { display: none; }
             #app-footer-close { min-width: 28px; min-height: 34px; }
         }
+
+        .phone-pane-ctl { display: none; }
+        @media (max-width: 1024px), (max-height: 520px) {
+            body { height: var(--app-h, 100dvh); padding-bottom: 0; }
+            #app-footer { position: relative !important; order: 99; flex: 0 0 auto; }
+        }
+        @media (max-width: 767px), (max-height: 520px) {
+            body.multi-pane #main-reader-container { display: flex; flex-direction: column; overflow: hidden; padding-block: .25rem; }
+            body.multi-pane #main-reader-container > :not(#mobile-pane-tabs):not(#reading-grid) { display: none !important; }
+            body.multi-pane #mobile-pane-tabs { position: static; flex: 0 0 auto; display: flex; align-items: center; gap: .2rem; overflow-x: auto; }
+            body.multi-pane #reading-grid { flex: 1 1 0; min-height: 0; margin: 0; }
+            body.multi-pane #reading-grid:not(.is-single-pane) > :not(.hidden) { height: 100%; min-height: 0; max-height: none !important; }
+            body.multi-pane .phone-pane-ctl { display: block; flex: 0 0 auto; min-width: 34px; min-height: 30px; border-radius: .6rem; border: 1px solid var(--border-color); background: var(--bg-main); font-weight: 700; }
+            body.multi-pane #phone-pane-close { position: sticky; inset-inline-end: 0; color: #e11d48; }
+        }
+
+        /* Verse card designer */
+        .card-tools { display: grid; gap: .55rem; }
+        .card-row { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+        .card-swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border-color); }
+        .card-chip { border: 1px solid var(--border-color); border-radius: 999px; padding: .3rem .7rem; font-weight: 700; background: var(--bg-main); }
+        #card-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: .35rem; }
+        #card-photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .6rem; cursor: pointer; }
 
     </style>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -926,6 +951,7 @@
         </div>
 
         <nav id="mobile-pane-tabs" class="tabs-hidden" aria-label="تبديل اللوحات">
+            <button type="button" class="phone-pane-ctl" onclick="document.getElementById('prev-chapter-btn').click()" aria-label="الإصحاح السابق" title="الإصحاح السابق">⏮</button>
             <button type="button" class="pane-tab-btn active" data-pane-target="primary-scroll-col">
                 <span data-i18n="lblPrimaryText">النص</span>
             </button>
@@ -938,6 +964,8 @@
             <button type="button" class="pane-tab-btn" data-pane-target="compare-column" id="tab-btn-compare">
                 <span data-i18n="lblCompareTrans">المقارنة</span>
             </button>
+            <button type="button" class="phone-pane-ctl" onclick="document.getElementById('next-chapter-btn').click()" aria-label="الإصحاح التالي" title="الإصحاح التالي">⏭</button>
+            <button type="button" class="phone-pane-ctl" id="phone-pane-close" onclick="closeVisiblePane()" aria-label="إغلاق العمود" title="إغلاق العمود">✕</button>
         </nav>
 
         <div id="reading-grid" class="is-single-pane">
@@ -1203,6 +1231,31 @@
                 <div class="pt-3 border-t space-y-2" style="border-color: var(--border-color);">
                     <div class="font-bold opacity-75" data-i18n="lblVerseCard">بطاقة الآية المصوّرة</div>
                     <img id="verse-card-preview-img" alt="بطاقة الآية" class="w-full rounded-2xl border shadow-sm" style="border-color: var(--border-color);">
+                    <div class="card-tools">
+                        <div class="font-bold">الخلفية · Background</div>
+                        <div class="card-row" id="card-swatches"></div>
+                        <div class="card-row">
+                            <label class="card-row">لون خاص <input type="color" id="card-bg-color" value="#1e3a5f" oninput="setCardPref({ bg: { type: 'color', value: this.value } })"></label>
+                            <label class="card-chip">صورة من جهازك<input type="file" accept="image/*" class="hidden" onchange="onCardUpload(this)"></label>
+                        </div>
+                        <div class="font-bold">صور طبيعية (ملكية عامة CC0) · Nature</div>
+                        <div class="card-row" id="card-categories"></div>
+                        <div id="card-photos" aria-live="polite"></div>
+                        <div class="font-bold">النص · Text</div>
+                        <div class="card-row">
+                            <label class="card-row">لون الخط <input type="color" id="card-text-color" value="#1e293b" oninput="setCardPref({ color: this.value })"></label>
+                            <button type="button" class="card-chip" onclick="setCardPref({ color: '' })">لون تلقائي</button>
+                        </div>
+                        <div class="card-row">
+                            <select id="card-font" class="control-select rounded-lg px-2 py-1" aria-label="نوع الخط" onchange="setCardPref({ font: this.value })"></select>
+                            <label class="card-row">الحجم <input type="range" id="card-size" min="28" max="80" step="2" oninput="setCardPref({ size: Number(this.value) })"></label>
+                        </div>
+                        <div class="card-row">
+                            <button type="button" class="card-chip" onclick="saveCardPrefs()">💾 حفظ إعداداتي</button>
+                            <button type="button" class="card-chip" onclick="resetCardPrefs()">استعادة الافتراضي</button>
+                            <button type="button" class="card-chip" onclick="shareVerseCard()">↗ مشاركة البطاقة</button>
+                        </div>
+                    </div>
                     <a id="verse-card-download-link" download="east-agape-verse-card.png" class="block w-full py-2.5 rounded-xl font-bold text-white text-center" style="background-color: var(--accent);" data-i18n="btnDownloadPng">تحميل البطاقة PNG</a>
                 </div>
             </div>
@@ -1306,6 +1359,7 @@
             <span class="mx-1 text-white/40">|</span>
             <button type="button" onclick="changePresentationFont(-2)" class="rounded-xl border border-white/25 px-3 py-2" aria-label="تصغير الخط">A−</button>
             <button type="button" onclick="changePresentationFont(2)" class="rounded-xl border border-white/25 px-3 py-2" aria-label="تكبير الخط">A+</button>
+            <button type="button" onclick="togglePresentationLayout()" class="rounded-xl border border-white/25 px-3 py-2 font-bold">⇅ التخطيط</button>
             <button type="button" id="presentation-blank-btn" onclick="togglePresentationBlank()" aria-pressed="false" class="rounded-xl border border-white/25 px-3 py-2 font-bold">⬛ تعتيم (B)</button>
         </div>
     </section>
@@ -2252,21 +2306,115 @@
         }
         function saveSelectedVerseNote() { const idx = currentSelectedVerseIndex ?? 0, v = currentChapterVerses[idx]; if (!v) return; const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex], key = `${book.num}:${chap.chapter}:${v.verse}`, val = (document.getElementById("verse-note-textarea")?.value || "").trim(); if (val) state.notes[key] = val; else delete state.notes[key]; writeStorageJson("agape_notes", state.notes); renderVerses("verses-container", currentChapterVerses, true); closeModal("verse-note-modal"); showToast(t("noteSaved")); }
         function deleteSelectedVerseNote() { const idx = currentSelectedVerseIndex ?? 0, v = currentChapterVerses[idx]; if (!v) return; const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex]; delete state.notes[`${book.num}:${chap.chapter}:${v.verse}`]; writeStorageJson("agape_notes", state.notes); renderVerses("verses-container", currentChapterVerses, true); closeModal("verse-note-modal"); showToast(t("noteDeleted")); }
+        /* Verse card designer: background, photo, text colour and font, saved per user */
+        const CARD_DEFAULTS = { bg: { type: "theme" }, color: "", font: "Amiri", size: 52 };
+        let cardPrefs = { ...CARD_DEFAULTS, ...readStorageJson("agape_card_prefs", {}) }, cardSource = null, cardImage = null, cardImageUrl = "";
+        const CARD_GRADIENTS = [["#f6f1e6", "#e6d9be"], ["#f8fafc", "#e2e8f0"], ["#0f172a", "#1e3a5f"], ["#134e4a", "#0f766e"], ["#4c1d95", "#be185d"], ["#7c2d12", "#f59e0b"], ["#052e16", "#65a30d"], ["#0c4a6e", "#7dd3fc"]];
+        const CARD_FONTS = ["Amiri", "Scheherazade New", "Cairo", "Aref Ruqaa", "Reem Kufi", "Lateef", "Gentium Plus", "Merriweather"];
+        const CARD_CATEGORIES = [["جبال", "mountain landscape"], ["بحر", "sea coast sunset"], ["سماء", "sky clouds"], ["غابة", "forest trees"], ["صحراء", "desert dunes"], ["زهور", "wildflowers meadow"]];
         function generateVerseCardDataUrl(verseText, reference, theme = "sepia") {
-            const canvas = document.createElement("canvas"); canvas.width = 1080; canvas.height = 1080; const ctx = canvas.getContext("2d");
-            const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
-            if (theme === "dark") { grad.addColorStop(0, "#0f172a"); grad.addColorStop(1, "#1e3a5f"); } else if (theme === "light") { grad.addColorStop(0, "#f8fafc"); grad.addColorStop(1, "#e2e8f0"); } else { grad.addColorStop(0, "#f6f1e6"); grad.addColorStop(1, "#e6d9be"); }
-            ctx.fillStyle = grad; ctx.fillRect(0, 0, 1080, 1080); ctx.strokeStyle = "#c6a052"; ctx.lineWidth = 6; ctx.strokeRect(48, 48, 984, 984);
-            const isAr = /[\u0600-\u06FF]/.test(verseText);
-            ctx.fillStyle = theme === "dark" ? "#f1f5f9" : "#1e293b"; ctx.font = isAr ? "bold 46px 'Amiri', serif" : "bold 42px 'Gentium Plus', serif"; ctx.textAlign = isAr ? "right" : "left"; ctx.direction = isAr ? "rtl" : "ltr";
-            const words = String(verseText || "").split(/\s+/), lines = []; let line = "";
-            for (const w of words) { const test = line ? `${line} ${w}` : w; if (ctx.measureText(test).width > 900 && line) { lines.push(line); line = w; } else line = test; }
-            if (line) lines.push(line);
-            const startY = Math.max(220, 520 - lines.length * 36);
-            lines.slice(0, 11).forEach((ln, i) => ctx.fillText(ln, isAr ? 990 : 90, startY + i * 74));
-            ctx.fillStyle = "#c6a052"; ctx.font = "bold 34px 'Cairo', 'Inter', sans-serif"; ctx.textAlign = "center"; ctx.fillText(`${reference} • ${t("brandName")}`, 540, 940);
+            cardSource = { verseText: String(verseText || ""), reference, theme };
+            if (cardPrefs.bg.type === "photo" && cardImageUrl !== cardPrefs.bg.value) loadCardPhoto(cardPrefs.bg.value);
+            return drawVerseCard();
+        }
+        function drawVerseCard() {
+            const { verseText, reference, theme } = cardSource, S = 1080;
+            const canvas = document.createElement("canvas"); canvas.width = canvas.height = S; const ctx = canvas.getContext("2d");
+            const bg = cardPrefs.bg, photo = bg.type === "photo" && cardImage && cardImageUrl === bg.value;
+            let dark = theme === "dark";
+            if (photo) {
+                const scale = Math.max(S / cardImage.width, S / cardImage.height), w = cardImage.width * scale, h = cardImage.height * scale;
+                ctx.drawImage(cardImage, (S - w) / 2, (S - h) / 2, w, h); ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(0, 0, S, S); dark = true;
+            } else {
+                let stops = theme === "dark" ? CARD_GRADIENTS[2] : theme === "light" ? CARD_GRADIENTS[1] : CARD_GRADIENTS[0];
+                if (bg.type === "gradient") stops = CARD_GRADIENTS[bg.value] || stops;
+                if (bg.type === "color") stops = [bg.value, bg.value];
+                if (bg.type === "gradient" || bg.type === "color") { const n = parseInt(stops[0].slice(1), 16); dark = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 140; }
+                const grad = ctx.createLinearGradient(0, 0, S, S); grad.addColorStop(0, stops[0]); grad.addColorStop(1, stops[1]); ctx.fillStyle = grad; ctx.fillRect(0, 0, S, S);
+            }
+            ctx.strokeStyle = "#c6a052"; ctx.lineWidth = 6; ctx.strokeRect(48, 48, 984, 984);
+            ctx.direction = /[\u0590-\u06FF]/.test(verseText) ? "rtl" : "ltr"; ctx.textAlign = "center";
+            const words = verseText.split(/\s+/).filter(Boolean); let size = cardPrefs.size, lines = [];
+            /* shrink until the whole verse fits, so long verses are never cut off */
+            for (;;) {
+                ctx.font = `bold ${size}px '${cardPrefs.font}', 'Amiri', serif`; lines = []; let line = "";
+                for (const w of words) { const test = line ? `${line} ${w}` : w; if (ctx.measureText(test).width > 880 && line) { lines.push(line); line = w; } else line = test; }
+                if (line) lines.push(line);
+                if (lines.length * size * 1.7 <= 760 || size <= 18) break;
+                size -= 2;
+            }
+            const color = cardPrefs.color || (dark ? "#f8fafc" : "#1e293b"), lh = size * 1.7, startY = 500 - (lines.length * lh) / 2 + size;
+            ctx.fillStyle = color; if (photo) { ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 8; }
+            lines.forEach((ln, i) => ctx.fillText(ln, S / 2, startY + i * lh));
+            ctx.fillStyle = dark ? "#e8d8b0" : "#8a6d2f"; ctx.font = "bold 34px 'Cairo', 'Inter', sans-serif"; ctx.fillText(`${reference} • ${t("brandName")}`, S / 2, 990);
             return canvas.toDataURL("image/png");
         }
+        async function refreshVerseCard() {
+            if (!cardSource) return;
+            try { await document.fonts.load(`bold 48px '${cardPrefs.font}'`, cardSource.verseText); } catch (_) {}
+            const url = drawVerseCard(), img = document.getElementById("verse-card-preview-img"), dl = document.getElementById("verse-card-download-link");
+            if (img) img.src = url; if (dl) dl.href = url;
+        }
+        function loadCardPhoto(url) {
+            const image = new Image(); image.crossOrigin = "anonymous";
+            image.onload = () => { cardImage = image; cardImageUrl = url; refreshVerseCard(); };
+            image.onerror = () => showToast("تعذّر تحميل الصورة");
+            image.src = url;
+        }
+        function setCardPref(change) {
+            cardPrefs = { ...cardPrefs, ...change };
+            if (change.bg?.type === "photo" && cardImageUrl !== change.bg.value) loadCardPhoto(change.bg.value); else refreshVerseCard();
+        }
+        function saveCardPrefs() { try { localStorage.setItem("agape_card_prefs", JSON.stringify(cardPrefs)); showToast("تم حفظ إعدادات البطاقة"); } catch (_) { showToast("تعذّر الحفظ: مساحة التخزين ممتلئة"); } }
+        function syncCardControls() {
+            document.getElementById("card-font").value = cardPrefs.font; document.getElementById("card-size").value = cardPrefs.size;
+            if (cardPrefs.color) document.getElementById("card-text-color").value = cardPrefs.color;
+            if (cardPrefs.bg.type === "color") document.getElementById("card-bg-color").value = cardPrefs.bg.value;
+        }
+        function resetCardPrefs() { cardPrefs = { ...CARD_DEFAULTS }; localStorage.removeItem("agape_card_prefs"); syncCardControls(); refreshVerseCard(); }
+        function onCardUpload(input) {
+            const file = input.files?.[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const image = new Image();
+                image.onload = () => {
+                    const c = document.createElement("canvas"), k = Math.min(1, 1080 / Math.max(image.width, image.height));
+                    c.width = Math.round(image.width * k); c.height = Math.round(image.height * k); c.getContext("2d").drawImage(image, 0, 0, c.width, c.height);
+                    setCardPref({ bg: { type: "photo", value: c.toDataURL("image/jpeg", 0.82) } });
+                };
+                image.src = reader.result;
+            };
+            reader.readAsDataURL(file); input.value = "";
+        }
+        /* Wikimedia Commons, filtered to CC0 images */
+        async function searchCardPhotos(term) {
+            const box = document.getElementById("card-photos"); box.textContent = "جارٍ التحميل…";
+            try {
+                const q = encodeURIComponent(`${term} haswbstatement:P275=Q6938433 filetype:bitmap`);
+                const data = await fetchJsonWithTimeout(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=${q}&prop=imageinfo&iiprop=url&iiurlwidth=1280`, 10000);
+                const urls = Object.values(data?.query?.pages || {}).map(p => p.imageinfo?.[0]?.thumburl).filter(Boolean);
+                box.replaceChildren();
+                if (!urls.length) { box.textContent = "لا توجد صور"; return; }
+                urls.forEach(url => { const im = document.createElement("img"); im.src = url; im.alt = term; im.loading = "lazy"; im.crossOrigin = "anonymous"; im.onclick = () => setCardPref({ bg: { type: "photo", value: url } }); box.appendChild(im); });
+            } catch (_) { box.textContent = "تعذّر تحميل الصور، تحقّق من الاتصال"; }
+        }
+        async function shareVerseCard() {
+            try {
+                const blob = await (await fetch(drawVerseCard())).blob(), file = new File([blob], "agape-verse.png", { type: "image/png" });
+                if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: cardSource.reference });
+                else document.getElementById("verse-card-download-link").click();
+            } catch (e) { if (e?.name !== "AbortError") document.getElementById("verse-card-download-link").click(); }
+        }
+        (function () {
+            const chip = (parent, cls, label, action) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = label; b.onclick = action; document.getElementById(parent).appendChild(b); return b; };
+            document.getElementById("card-swatches").replaceChildren(); document.getElementById("card-categories").replaceChildren(); document.getElementById("card-font").replaceChildren();
+            chip("card-swatches", "card-chip", "حسب المظهر", () => setCardPref({ bg: { type: "theme" } }));
+            CARD_GRADIENTS.forEach((g, i) => { const b = chip("card-swatches", "card-swatch", "", () => setCardPref({ bg: { type: "gradient", value: i } })); b.style.background = `linear-gradient(135deg, ${g[0]}, ${g[1]})`; b.setAttribute("aria-label", `خلفية ${i + 1}`); });
+            CARD_CATEGORIES.forEach(([label, term]) => chip("card-categories", "card-chip", label, () => searchCardPhotos(term)));
+            CARD_FONTS.forEach(name => document.getElementById("card-font").add(new Option(name, name)));
+            syncCardControls();
+        })();
+
         function downloadOfflineReader() {
             const embedded = { ...localTranslationsStore };
             Object.keys(embedded).forEach((k) => { if (BUNDLED_COMPARISON_TRANSLATIONS[k]) delete embedded[k]; });
@@ -2473,19 +2621,29 @@
             html,body{margin:0;height:100%;overflow:hidden;background:#080b12;color:#f8fafc;font-family:'Amiri','Gentium Plus',serif}
             .wrap{height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:3vh 4vw;gap:2vh}
             #ref{text-align:center;color:#e8d8b0;font-size:max(16px,2.6vh)}
-            #stage{flex:1;min-height:0;display:flex;overflow:hidden}
+            #stage{flex:1;min-height:0;display:flex;overflow:auto}
             #slide{margin:auto;width:100%;display:flex;flex-direction:column;gap:4vh;text-align:center;line-height:1.7;overflow-wrap:anywhere}
-            @media (orientation:landscape){#slide.two{flex-direction:row;align-items:center;gap:4vw}#slide.two>div{flex:1;min-width:0}}
+            #slide.two.side{flex-direction:row;align-items:center;gap:4vw}#slide.two.side>div{flex:1;min-width:0}#slide.two:not(.side)>#sec{border-top:1px solid #fff3;padding-top:3vh}
             .blank .wrap{visibility:hidden}.blank{background:#000!important}
             #full{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);padding:8px 16px;border-radius:10px;border:1px solid #fff5;background:#0f172acc;color:#fff;cursor:pointer}
             :fullscreen #full{display:none}
             </style></head><body><div class="wrap"><div id="ref"></div><div id="stage"><div id="slide"><div id="pri"></div><div id="sec"></div></div></div></div><button id="full">⛶ F</button></body></html>`;
         }
         let presentationBlank = false, presentationWatch = null;
-        function fitSlide(stage, slide, parts, size) {
-            const apply = px => parts.forEach((el, i) => el.style.fontSize = `${Math.round(px * (i ? 0.85 : 1))}px`);
-            let px = size; apply(px);
-            while (px > 12 && (slide.offsetHeight > stage.clientHeight || slide.scrollWidth > stage.clientWidth)) apply(px -= 2);
+        let presentationLayout = localStorage.getItem("agape_presentation_layout") || "rows";
+        let presentationZoom = Number(localStorage.getItem("agape_presentation_zoom")) || 0.9;
+        /* find the largest size that fits the screen, then apply the chosen zoom (above 100% the slide scrolls) */
+        function fitSlide(stage, slide, parts) {
+            if (!stage.clientHeight) return;
+            const apply = px => parts.forEach((el, i) => el.style.fontSize = `${Math.round(px * (i ? 0.88 : 1))}px`);
+            let low = 10, high = 220;
+            while (high - low > 1) { const mid = Math.floor((low + high) / 2); apply(mid); if (slide.offsetHeight <= stage.clientHeight && slide.scrollWidth <= stage.clientWidth) low = mid; else high = mid; }
+            apply(Math.max(10, low * presentationZoom)); stage.scrollTop = 0;
+        }
+        function togglePresentationLayout() {
+            presentationLayout = presentationLayout === "rows" ? "cols" : "rows";
+            localStorage.setItem("agape_presentation_layout", presentationLayout);
+            if (churchPresentationActive) renderChurchPresentation();
         }
         function broadcastPresentationState() {
             const win = presentationPopupWin; if (!churchPresentationActive || !win || win.closed) return;
@@ -2493,10 +2651,10 @@
             doc.getElementById("ref").textContent = `${st.bookTitle} ${st.chapter}:${st.verse}`;
             pri.dir = st.primaryDir || "rtl"; pri.textContent = st.primaryText;
             sec.dir = st.secondaryDir || "ltr"; sec.textContent = st.secondaryText; sec.style.display = st.secondaryText ? "" : "none";
-            doc.getElementById("slide").classList.toggle("two", Boolean(st.secondaryText));
+            doc.getElementById("slide").classList.toggle("two", Boolean(st.secondaryText)); doc.getElementById("slide").classList.toggle("side", presentationLayout === "cols");
             doc.documentElement.classList.toggle("blank", presentationBlank); doc.body.classList.toggle("blank", presentationBlank);
             /* the chosen size is relative to a 720px-high screen, then shrunk until the verse fits */
-            fitSlide(doc.getElementById("stage"), doc.getElementById("slide"), [pri, sec], presentationFontPx * Math.max(0.6, win.innerHeight / 720));
+            fitSlide(doc.getElementById("stage"), doc.getElementById("slide"), [pri, sec]);
         }
         function togglePresentationBlank(force) {
             presentationBlank = typeof force === "boolean" ? force : !presentationBlank;
@@ -2529,6 +2687,8 @@
                 if (e.code === "KeyF") full();
                 else if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); navigatePresentationVerse(1); }
                 else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); navigatePresentationVerse(-1); }
+                else if (e.key === "+" || e.key === "=") changePresentationFont(1);
+                else if (e.key === "-") changePresentationFont(-1);
                 else handlePresentationKey(e);
             });
             win.addEventListener("resize", broadcastPresentationState);
@@ -2556,8 +2716,8 @@
             document.getElementById("presentation-reference").textContent = `${st.bookTitle} ${st.chapter}:${st.verse} (${st.primaryLang}${st.secondaryLang ? " / " + st.secondaryLang : ""})`;
             priEl.dir = st.primaryDir; priEl.textContent = st.primaryText;
             secEl.dir = st.secondaryDir; secEl.textContent = st.secondaryText; secEl.classList.toggle("hidden", !st.secondaryText);
-            const slide = document.getElementById("presentation-slide"); slide.classList.toggle("two", Boolean(st.secondaryText));
-            fitSlide(document.getElementById("presentation-stage"), slide, [priEl, secEl], sec.classList.contains("presenter") ? 24 : presentationFontPx);
+            const slide = document.getElementById("presentation-slide"); slide.classList.toggle("two", Boolean(st.secondaryText)); slide.classList.toggle("side", presentationLayout === "cols");
+            fitSlide(document.getElementById("presentation-stage"), slide, [priEl, secEl]);
             broadcastPresentationState();
         }
         function navigatePresentationVerse(delta) {
@@ -2574,7 +2734,7 @@
             currentBook = books[bIdx].num; currentChapter = books[bIdx].chapters[cIdx].chapter; await loadChapter();
             selectVerse(startAtLast ? Math.max(0, currentChapterVerses.length - 1) : 0, true);
         }
-        function changePresentationFont(delta) { presentationFontPx = Math.max(24, Math.min(96, presentationFontPx + delta)); localStorage.setItem("agape_presentation_font_px", String(presentationFontPx)); renderChurchPresentation(); broadcastPresentationState(); }
+        function changePresentationFont(delta) { presentationZoom = Math.max(0.4, Math.min(1.6, Math.round((presentationZoom + Math.sign(delta) * 0.1) * 10) / 10)); localStorage.setItem("agape_presentation_zoom", String(presentationZoom)); if (churchPresentationActive) renderChurchPresentation(); showToast(`${Math.round(presentationZoom * 100)}%`); }
 
         const APP_DOWNLOAD_URL = "https://github.com/agape-east/releases/latest";
         function handleAppDownload(event) { event?.preventDefault?.(); showToast(currentUiLang === "en" ? "Use Export Offline Reader (HTML) from Tools or visit releases" : "يمكنك تصدير نسخة للعمل دون إنترنت من قائمة الأدوات أو فتح صفحة الإصدارات"); const win = window.open(APP_DOWNLOAD_URL, "_blank", "noopener,noreferrer"); if (!win) window.location.href = APP_DOWNLOAD_URL; }
@@ -2746,6 +2906,24 @@
             main.addEventListener("scroll", () => { const fill = document.getElementById("reading-progress-fill"); if (fill) fill.style.width = `${Math.min(100, (main.scrollTop / Math.max(1, main.scrollHeight - main.clientHeight)) * 100)}%`; }, { passive: true });
         })();
 
+        /* Closes whichever side column is on screen (the last one opened if the text is on screen) */
+        function closeVisiblePane() {
+            const closers = { "interlinear-pane": toggleInterlinear, "study-bible-pane": toggleStudyBible, "compare-column": toggleCompareMode };
+            const open = Object.keys(closers).filter(id => !document.getElementById(id).classList.contains("hidden"));
+            const active = document.querySelector("#mobile-pane-tabs .pane-tab-btn.active")?.dataset.paneTarget;
+            const id = open.includes(active) ? active : open[0];
+            if (id) closers[id]();
+            showPane("primary-scroll-col");
+        }
+        /* Use the height that is really visible, so the footer is never under the browser bars */
+        (function () {
+            const vv = window.visualViewport;
+            const fit = () => {
+                if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+                document.documentElement.style.setProperty("--app-h", `${Math.round(vv ? vv.height * vv.scale : window.innerHeight)}px`);
+            };
+            vv?.addEventListener("resize", fit); window.addEventListener("resize", fit); window.addEventListener("orientationchange", () => setTimeout(fit, 300)); fit();
+        })();
         /* Phone swipe layout */
         function isSwipeLayout() { return window.matchMedia("(max-width: 767px), (max-height: 520px)").matches; }
         function showPane(id) {
@@ -2772,6 +2950,7 @@
                 const compareOpen = Boolean(compareCol && !compareCol.classList.contains("hidden")), studyOpen = Boolean(studyPane && !studyPane.classList.contains("hidden")), interOpen = !document.getElementById("interlinear-pane").classList.contains("hidden"), sideOpen = studyOpen !== interOpen, activeCount = 1 + (compareOpen ? 1 : 0) + (studyOpen ? 1 : 0) + (interOpen ? 1 : 0);
                 grid.classList.toggle("is-single-pane", activeCount === 1);
                 grid.classList.toggle("study-layout", sideOpen && !compareOpen);
+                    document.body.classList.toggle("multi-pane", activeCount > 1);
                 grid.classList.toggle("study-layout-compare", sideOpen && compareOpen);
                 if (tabsNav) {
                     tabsNav.classList.toggle("tabs-hidden", activeCount <= 1);
