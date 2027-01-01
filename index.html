@@ -779,6 +779,7 @@
         .card-swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border-color); }
         .card-chip { border: 1px solid var(--border-color); border-radius: 999px; padding: .3rem .7rem; font-weight: 700; background: var(--bg-main); }
         #card-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: .35rem; }
+        #verse-card-preview-img { position: sticky; top: 0; z-index: 5; width: min(100%, 42dvh); margin-inline: auto; touch-action: none; cursor: move; user-select: none; }
         #card-photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .6rem; cursor: pointer; }
 
     </style>
@@ -919,6 +920,9 @@
 
             <div class="space-y-2 border-t pt-4" style="border-color: var(--border-color);">
                 <div class="font-bold opacity-70" data-i18n="lblTransOffline">الترجمات والعمل دون إنترنت</div>
+                <button type="button" onclick="openReadingPlans()" class="action-btn w-full py-2.5 px-3 rounded-xl text-start font-bold flex items-center justify-between">
+                    <span>📅 خطط القراءة والتأمل اليومي</span>
+                </button>
                 <button type="button" onclick="onManageTranslationsTap()" class="action-btn w-full py-2.5 px-3 rounded-xl text-start font-bold flex items-center justify-between" style="border-color: var(--accent-gold);">
                     <span data-i18n="btnManageLocal">إدارة واستيراد ترجمة (JSON/TXT/CSV)</span><span>+</span>
                 </button>
@@ -1241,7 +1245,22 @@
                         <div class="font-bold">صور طبيعية (ملكية عامة CC0) · Nature</div>
                         <div class="card-row" id="card-categories"></div>
                         <div id="card-photos" aria-live="polite"></div>
-                        <div class="font-bold">النص · Text</div>
+                        <div class="font-bold">فلاتر الألوان · Filters</div>
+                        <div class="card-row" id="card-filters"></div>
+                        <div class="text-xs opacity-70">اسحب نص الآية أو النص الإضافي فوق الصورة لتغيير موضعه.</div>
+                        <div class="font-bold">نص إضافي · Your text</div>
+                        <textarea id="card-extra-text" rows="2" class="control-select w-full rounded-lg p-2" placeholder="اكتب نصاً يظهر على البطاقة" oninput="updateCardExtra({ text: this.value })"></textarea>
+                        <div class="card-row">
+                            <label class="card-row">اللون <input type="color" id="card-extra-color" value="#d97706" oninput="updateCardExtra({ color: this.value })"></label>
+                            <select id="card-extra-font" class="control-select rounded-lg px-2 py-1" aria-label="خط النص الإضافي" onchange="updateCardExtra({ font: this.value })"></select>
+                            <label class="card-row">الحجم <input type="range" id="card-extra-size" min="20" max="90" step="2" value="40" oninput="updateCardExtra({ size: Number(this.value) })"></label>
+                        </div>
+                        <div class="card-row">
+                            <button type="button" class="card-chip" onclick="addCardExtra()">＋ نص جديد</button>
+                            <button type="button" class="card-chip" onclick="removeCardExtra()">حذف النص المحدد</button>
+                            <button type="button" class="card-chip" onclick="setCardPref({ pos: null })">توسيط الآية</button>
+                        </div>
+                        <div class="font-bold">نص الآية · Verse text</div>
                         <div class="card-row">
                             <label class="card-row">لون الخط <input type="color" id="card-text-color" value="#1e293b" oninput="setCardPref({ color: this.value })"></label>
                             <button type="button" class="card-chip" onclick="setCardPref({ color: '' })">لون تلقائي</button>
@@ -1257,6 +1276,32 @@
                         </div>
                     </div>
                     <a id="verse-card-download-link" download="east-agape-verse-card.png" class="block w-full py-2.5 rounded-xl font-bold text-white text-center" style="background-color: var(--accent);" data-i18n="btnDownloadPng">تحميل البطاقة PNG</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reading Plans Modal -->
+    <div id="plans-modal" class="modal-overlay hidden fixed inset-0 z-[80] bg-black/50 flex items-center justify-center p-3">
+        <div class="surface-card w-full max-w-2xl max-h-[85vh] rounded-2xl flex flex-col overflow-hidden" role="dialog" aria-label="خطط القراءة">
+            <div class="p-4 border-b flex items-center justify-between gap-2" style="border-color: var(--border-color);">
+                <strong style="color: var(--accent);">📅 خطط القراءة · Reading plans</strong>
+                <button type="button" onclick="closeModal('plans-modal')" aria-label="إغلاق" class="action-btn px-3 py-1 rounded-lg">✕</button>
+            </div>
+            <div class="p-4 space-y-3 overflow-y-auto text-sm" style="min-height:0">
+                <div class="card-row" id="plan-choices"></div>
+                <progress id="plan-progress" max="100" value="0" class="w-full"></progress>
+                <div class="card-row" style="justify-content: space-between;">
+                    <button type="button" class="card-chip" onclick="changePlanDay(-1)">السابق</button>
+                    <strong id="plan-day-label"></strong>
+                    <button type="button" class="card-chip" onclick="changePlanDay(1)">التالي</button>
+                </div>
+                <div class="card-row" id="plan-readings"></div>
+                <button type="button" id="plan-done-btn" class="card-chip" onclick="togglePlanDayDone()"></button>
+                <div class="pt-3 border-t space-y-2" style="border-color: var(--border-color);">
+                    <strong style="color: var(--accent-gold);">🕊 التأمل اليومي · C. H. Spurgeon</strong>
+                    <div id="devotion-status" class="text-xs opacity-70" aria-live="polite"></div>
+                    <p id="devotion-text" class="leading-loose" style="white-space: pre-line;"></p>
                 </div>
             </div>
         </div>
@@ -2307,13 +2352,15 @@
         function saveSelectedVerseNote() { const idx = currentSelectedVerseIndex ?? 0, v = currentChapterVerses[idx]; if (!v) return; const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex], key = `${book.num}:${chap.chapter}:${v.verse}`, val = (document.getElementById("verse-note-textarea")?.value || "").trim(); if (val) state.notes[key] = val; else delete state.notes[key]; writeStorageJson("agape_notes", state.notes); renderVerses("verses-container", currentChapterVerses, true); closeModal("verse-note-modal"); showToast(t("noteSaved")); }
         function deleteSelectedVerseNote() { const idx = currentSelectedVerseIndex ?? 0, v = currentChapterVerses[idx]; if (!v) return; const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex]; delete state.notes[`${book.num}:${chap.chapter}:${v.verse}`]; writeStorageJson("agape_notes", state.notes); renderVerses("verses-container", currentChapterVerses, true); closeModal("verse-note-modal"); showToast(t("noteDeleted")); }
         /* Verse card designer: background, photo, text colour and font, saved per user */
-        const CARD_DEFAULTS = { bg: { type: "theme" }, color: "", font: "Amiri", size: 52 };
+        const CARD_DEFAULTS = { bg: { type: "theme" }, color: "", font: "Amiri", size: 52, filter: "none", pos: null };
+        let cardExtras = [], cardExtraIndex = -1, cardBoxes = [], cardExtrasRef = "";
         let cardPrefs = { ...CARD_DEFAULTS, ...readStorageJson("agape_card_prefs", {}) }, cardSource = null, cardImage = null, cardImageUrl = "";
         const CARD_GRADIENTS = [["#f6f1e6", "#e6d9be"], ["#f8fafc", "#e2e8f0"], ["#0f172a", "#1e3a5f"], ["#134e4a", "#0f766e"], ["#4c1d95", "#be185d"], ["#7c2d12", "#f59e0b"], ["#052e16", "#65a30d"], ["#0c4a6e", "#7dd3fc"]];
         const CARD_FONTS = ["Amiri", "Scheherazade New", "Cairo", "Aref Ruqaa", "Reem Kufi", "Lateef", "Gentium Plus", "Merriweather"];
         const CARD_CATEGORIES = [["جبال", "mountain landscape"], ["بحر", "sea coast sunset"], ["سماء", "sky clouds"], ["غابة", "forest trees"], ["صحراء", "desert dunes"], ["زهور", "wildflowers meadow"]];
         function generateVerseCardDataUrl(verseText, reference, theme = "sepia") {
             cardSource = { verseText: String(verseText || ""), reference, theme };
+            if (cardExtrasRef !== reference) { cardExtrasRef = reference; cardExtras = []; cardExtraIndex = -1; syncExtraControls(); }
             if (cardPrefs.bg.type === "photo" && cardImageUrl !== cardPrefs.bg.value) loadCardPhoto(cardPrefs.bg.value);
             return drawVerseCard();
         }
@@ -2332,6 +2379,9 @@
                 if (bg.type === "gradient" || bg.type === "color") { const n = parseInt(stops[0].slice(1), 16); dark = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 140; }
                 const grad = ctx.createLinearGradient(0, 0, S, S); grad.addColorStop(0, stops[0]); grad.addColorStop(1, stops[1]); ctx.fillStyle = grad; ctx.fillRect(0, 0, S, S);
             }
+            applyCardFilter(ctx, S);
+            if (cardPrefs.filter === "light" && !cardPrefs.color) dark = false;
+            if (cardPrefs.filter === "dim") dark = true;
             ctx.strokeStyle = "#c6a052"; ctx.lineWidth = 6; ctx.strokeRect(48, 48, 984, 984);
             ctx.direction = /[\u0590-\u06FF]/.test(verseText) ? "rtl" : "ltr"; ctx.textAlign = "center";
             const words = verseText.split(/\s+/).filter(Boolean); let size = cardPrefs.size, lines = [];
@@ -2343,12 +2393,67 @@
                 if (lines.length * size * 1.7 <= 760 || size <= 18) break;
                 size -= 2;
             }
-            const color = cardPrefs.color || (dark ? "#f8fafc" : "#1e293b"), lh = size * 1.7, startY = 500 - (lines.length * lh) / 2 + size;
+            const color = cardPrefs.color || (dark ? "#f8fafc" : "#1e293b"), lh = size * 1.7, pos = cardPrefs.pos || { x: S / 2, y: 500 }, startY = pos.y - (lines.length * lh) / 2 + size;
             ctx.fillStyle = color; if (photo) { ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 8; }
-            lines.forEach((ln, i) => ctx.fillText(ln, S / 2, startY + i * lh));
-            ctx.fillStyle = dark ? "#e8d8b0" : "#8a6d2f"; ctx.font = "bold 34px 'Cairo', 'Inter', sans-serif"; ctx.fillText(`${reference} • ${t("brandName")}`, S / 2, 990);
+            lines.forEach((ln, i) => ctx.fillText(ln, pos.x, startY + i * lh));
+            cardBoxes = [{ index: -1, x: pos.x, y: pos.y, w: Math.max(200, ...lines.map(l => ctx.measureText(l).width)), h: lines.length * lh }];
+            cardExtras.forEach((extra, index) => {
+                if (!extra.text.trim()) return;
+                ctx.font = `bold ${extra.size}px '${extra.font}', 'Amiri', serif`; ctx.fillStyle = extra.color;
+                ctx.direction = /[\u0590-\u06FF]/.test(extra.text) ? "rtl" : "ltr";
+                const rows = [];
+                extra.text.split("\n").forEach(par => { let row = ""; par.split(/\s+/).filter(Boolean).forEach(w => { const test = row ? `${row} ${w}` : w; if (ctx.measureText(test).width > 880 && row) { rows.push(row); row = w; } else row = test; }); rows.push(row); });
+                const h = rows.length * extra.size * 1.5;
+                rows.forEach((row, i) => ctx.fillText(row, extra.x, extra.y - h / 2 + extra.size + i * extra.size * 1.5));
+                cardBoxes.push({ index, x: extra.x, y: extra.y, w: Math.max(120, ...rows.map(r => ctx.measureText(r).width)), h });
+            });
+            ctx.direction = /[\u0590-\u06FF]/.test(reference) ? "rtl" : "ltr";
+            ctx.fillStyle = dark ? "#e8d8b0" : "#8a6d2f"; ctx.font = "bold 34px 'Cairo', 'Inter', sans-serif"; ctx.fillText(`${reference} • ${t("brandName")}`, S / 2, 975);
+            /* watermark, bottom-left corner */
+            ctx.save(); ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 3; ctx.direction = "ltr"; ctx.textAlign = "left"; ctx.globalAlpha = 0.75;
+            ctx.font = "600 24px 'Inter', sans-serif"; ctx.fillStyle = dark ? "#ffffff" : "#1e293b"; ctx.fillText("East Agape", 68, 1016); ctx.restore();
             return canvas.toDataURL("image/png");
         }
+        /* colour filters drawn with blend modes (canvas "filter" is missing in some phone browsers) */
+        const CARD_FILTERS = [["none", "بدون", "", ""], ["warm", "دافئ", "soft-light", "#ff8a1f"], ["cool", "بارد", "soft-light", "#1f7bff"], ["sepia", "بني قديم", "color", "#8a6a43"], ["mono", "أبيض وأسود", "saturation", "#808080"], ["rose", "وردي", "soft-light", "#ff3d9a"], ["dim", "تعتيم", "source-over", "rgba(0,0,0,.4)"], ["light", "تفتيح", "source-over", "rgba(255,255,255,.35)"]];
+        function applyCardFilter(ctx, S) {
+            const filter = CARD_FILTERS.find(f => f[0] === cardPrefs.filter); if (!filter || !filter[2]) return;
+            ctx.save(); ctx.globalCompositeOperation = filter[2]; ctx.fillStyle = filter[3]; ctx.fillRect(0, 0, S, S); ctx.restore();
+        }
+        function syncExtraControls() {
+            const extra = cardExtras[cardExtraIndex], box = document.getElementById("card-extra-text"); if (!box) return;
+            box.value = extra?.text || "";
+            if (extra) { document.getElementById("card-extra-color").value = extra.color; document.getElementById("card-extra-font").value = extra.font; document.getElementById("card-extra-size").value = extra.size; }
+        }
+        function newCardExtra() {
+            cardExtras.push({ text: "", color: document.getElementById("card-extra-color").value, font: document.getElementById("card-extra-font").value || "Amiri", size: Number(document.getElementById("card-extra-size").value) || 40, x: 540, y: Math.min(860, 200 + cardExtras.length * 110) });
+            cardExtraIndex = cardExtras.length - 1;
+        }
+        function addCardExtra() { newCardExtra(); syncExtraControls(); document.getElementById("card-extra-text").focus(); }
+        function updateCardExtra(change) { if (cardExtraIndex < 0) newCardExtra(); Object.assign(cardExtras[cardExtraIndex], change); refreshVerseCard(); }
+        function removeCardExtra() { if (cardExtraIndex < 0) return; cardExtras.splice(cardExtraIndex, 1); cardExtraIndex = cardExtras.length - 1; syncExtraControls(); refreshVerseCard(); }
+        /* drag the verse or an added text directly on the preview */
+        (function () {
+            const img = document.getElementById("verse-card-preview-img"); if (!img) return;
+            let drag = null, queued = false;
+            const point = e => { const r = img.getBoundingClientRect(); return { x: (e.clientX - r.left) * 1080 / r.width, y: (e.clientY - r.top) * 1080 / r.height }; };
+            img.addEventListener("pointerdown", e => {
+                const p = point(e), hit = [...cardBoxes].reverse().find(b => Math.abs(p.x - b.x) <= b.w / 2 + 30 && Math.abs(p.y - b.y) <= b.h / 2 + 30);
+                if (!hit) return;
+                e.preventDefault(); img.setPointerCapture(e.pointerId);
+                drag = { index: hit.index, dx: hit.x - p.x, dy: hit.y - p.y };
+                if (hit.index >= 0) { cardExtraIndex = hit.index; syncExtraControls(); }
+            });
+            img.addEventListener("pointermove", e => {
+                if (!drag) return;
+                const p = point(e), clamp = v => Math.max(80, Math.min(1000, Math.round(v))), at = { x: clamp(p.x + drag.dx), y: clamp(p.y + drag.dy) };
+                if (drag.index < 0) cardPrefs = { ...cardPrefs, pos: at }; else Object.assign(cardExtras[drag.index], at);
+                if (queued) return; queued = true;
+                requestAnimationFrame(() => { queued = false; refreshVerseCard(); });
+            });
+            ["pointerup", "pointercancel"].forEach(type => img.addEventListener(type, () => { drag = null; }));
+            img.addEventListener("dragstart", e => e.preventDefault());
+        })();
         async function refreshVerseCard() {
             if (!cardSource) return;
             try { await document.fonts.load(`bold 48px '${cardPrefs.font}'`, cardSource.verseText); } catch (_) {}
@@ -2407,11 +2512,12 @@
         }
         (function () {
             const chip = (parent, cls, label, action) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = label; b.onclick = action; document.getElementById(parent).appendChild(b); return b; };
-            document.getElementById("card-swatches").replaceChildren(); document.getElementById("card-categories").replaceChildren(); document.getElementById("card-font").replaceChildren();
+            document.getElementById("card-swatches").replaceChildren(); document.getElementById("card-categories").replaceChildren(); document.getElementById("card-font").replaceChildren(); document.getElementById("card-filters").replaceChildren(); document.getElementById("card-extra-font").replaceChildren();
             chip("card-swatches", "card-chip", "حسب المظهر", () => setCardPref({ bg: { type: "theme" } }));
             CARD_GRADIENTS.forEach((g, i) => { const b = chip("card-swatches", "card-swatch", "", () => setCardPref({ bg: { type: "gradient", value: i } })); b.style.background = `linear-gradient(135deg, ${g[0]}, ${g[1]})`; b.setAttribute("aria-label", `خلفية ${i + 1}`); });
             CARD_CATEGORIES.forEach(([label, term]) => chip("card-categories", "card-chip", label, () => searchCardPhotos(term)));
-            CARD_FONTS.forEach(name => document.getElementById("card-font").add(new Option(name, name)));
+            CARD_FONTS.forEach(name => { document.getElementById("card-font").add(new Option(name, name)); document.getElementById("card-extra-font").add(new Option(name, name)); });
+            CARD_FILTERS.forEach(([id, label]) => chip("card-filters", "card-chip", label, () => setCardPref({ filter: id })));
             syncCardControls();
         })();
 
@@ -2767,6 +2873,99 @@
             ["verses-container", "compare-verses-container"].forEach(id => { const el = document.getElementById(id); if (el) observer.observe(el, { childList: true }); });
             const compare = document.getElementById("compare-column"); if (compare) observer.observe(compare, { attributes: true, attributeFilter: ["class"] });
         })();
+
+        /* Reading plans (built from the book list) with a daily devotional */
+        const READING_PLANS = {
+            p40: { label: "٤٠ يوماً · العهد الجديد", days: 40, from: 40, to: 66 },
+            p90: { label: "٩٠ يوماً · الكتاب كله", days: 90, from: 1, to: 66 },
+            p365: { label: "٣٦٥ يوماً · الكتاب كله", days: 365, from: 1, to: 66 }
+        };
+        /* Spurgeon, "Morning and Evening" (public-domain text) */
+        const DEVOTION_SOURCES = [
+            "https://raw.githubusercontent.com/russianryebread/morning-and-evening/master/m_e.json",
+            "https://raw.githubusercontent.com/dwahrens/morning-and-evening/e05b8e89/data/m_e.json"
+        ];
+        let planState = { plan: "p365", done: {}, ...readStorageJson("agape_reading_plan", {}) }, planDay = 1, devotionEntries = null, devotionSeq = 0;
+        function planReadings(id, day) {
+            const plan = READING_PLANS[id], all = [];
+            CORE_66_BOOKS.filter(b => b.num >= plan.from && b.num <= plan.to).forEach(b => { for (let c = 1; c <= b.chaptersCount; c++) all.push({ book: b, chapter: c }); });
+            return all.slice(Math.floor((day - 1) * all.length / plan.days), Math.floor(day * all.length / plan.days));
+        }
+        function firstOpenDay(id) { const done = planState.done[id] || []; let d = 1; while (done.includes(d) && d < READING_PLANS[id].days) d++; return d; }
+        function savePlanState() { writeStorageJson("agape_reading_plan", planState); }
+        function openReadingPlans() { planDay = firstOpenDay(planState.plan); openModal("plans-modal"); renderPlan(); }
+        function selectPlan(id) { planState.plan = id; savePlanState(); planDay = firstOpenDay(id); renderPlan(); }
+        function changePlanDay(delta) { planDay = Math.max(1, Math.min(READING_PLANS[planState.plan].days, planDay + delta)); renderPlan(); }
+        function togglePlanDayDone() {
+            const id = planState.plan, done = new Set(planState.done[id] || []);
+            done.has(planDay) ? done.delete(planDay) : done.add(planDay);
+            planState.done[id] = [...done]; savePlanState(); renderPlan();
+        }
+        function openPlanChapter(bookNum, chapter) { currentBook = bookNum; currentChapter = chapter; clearVerseSelection(); closeModal("plans-modal"); loadChapter(); }
+        function renderPlan() {
+            const id = planState.plan, plan = READING_PLANS[id], done = planState.done[id] || [], readings = planReadings(id, planDay);
+            const chip = (parent, label, action, active) => { const b = document.createElement("button"); b.type = "button"; b.className = "card-chip"; b.textContent = label; b.onclick = action; if (active) { b.style.background = "var(--accent)"; b.style.color = "#fff"; } parent.appendChild(b); };
+            const choices = document.getElementById("plan-choices"), list = document.getElementById("plan-readings"); choices.replaceChildren(); list.replaceChildren();
+            Object.entries(READING_PLANS).forEach(([key, p]) => chip(choices, p.label, () => selectPlan(key), key === id));
+            readings.forEach(r => chip(list, `${getBookDisplayName(r.book)} ${r.chapter}`, () => openPlanChapter(r.book.num, r.chapter)));
+            document.getElementById("plan-day-label").textContent = `اليوم ${planDay} من ${plan.days}`;
+            document.getElementById("plan-progress").value = Math.round(done.length * 100 / plan.days);
+            document.getElementById("plan-done-btn").textContent = done.includes(planDay) ? "✓ تمت قراءة هذا اليوم (إلغاء)" : "تحديد اليوم كمقروء";
+            loadDevotion(readings, planDay);
+        }
+        function parseDevotions(data) {
+            const out = [];
+            (function walk(node) {
+                if (!node || typeof node !== "object") return;
+                const strings = Object.values(node).filter(v => typeof v === "string");
+                if (strings.some(v => v.length > 400)) {
+                    const body = stripCommentaryHtml(strings.reduce((a, b) => (b.length > a.length ? b : a)));
+                    const head = stripCommentaryHtml(strings.filter(v => v.length <= 400).join(" — ") + " — " + body.slice(0, 300));
+                    const m = head.match(/((?:[1-3] )?[A-Z][a-z]+(?: of [A-Z][a-z]+)?)\.? (\d+):(\d+)/);
+                    let bookNum = 0, chapter = 0;
+                    if (m) { const name = m[1] === "Psalm" ? "Psalms" : m[1] === "Song of Songs" ? "Song of Solomon" : m[1]; bookNum = CORE_66_BOOKS.find(b => b.en === name)?.num || 0; chapter = Number(m[2]); }
+                    out.push({ body, ref: m ? m[0] : "", bookNum, chapter, month: Number(node.month) || 0, day: Number(node.day) || 0 });
+                    return;
+                }
+                Object.values(node).forEach(walk);
+            })(data);
+            return out;
+        }
+        async function fetchDevotions() {
+            if (devotionEntries) return devotionEntries;
+            for (const url of DEVOTION_SOURCES) {
+                try { const list = parseDevotions(await fetchJsonWithTimeout(url, 20000)); if (list.length) return (devotionEntries = list); } catch (_) {}
+            }
+            return null;
+        }
+        /* a reading about one of today's chapters first, then the same book, then the calendar day */
+        function pickDevotion(list, readings, day) {
+            const chapter = list.find(e => readings.some(r => r.book.num === e.bookNum && r.chapter === e.chapter));
+            if (chapter) return { entry: chapter, why: "مرتبط بإصحاح من قراءة اليوم" };
+            const sameBook = list.filter(e => readings.some(r => r.book.num === e.bookNum));
+            if (sameBook.length) return { entry: sameBook[day % sameBook.length], why: "من سفر قراءة اليوم" };
+            return { entry: list[(day - 1) % list.length], why: "تأمل عام لهذا اليوم" };
+        }
+        async function loadDevotion(readings, day) {
+            const seq = ++devotionSeq, status = document.getElementById("devotion-status"), text = document.getElementById("devotion-text"), stale = () => seq !== devotionSeq;
+            status.textContent = "جارٍ تحميل التأمل…"; text.textContent = "";
+            const list = await fetchDevotions(); if (stale()) return;
+            if (!list) { status.textContent = "تعذّر تحميل التأمل. تحقّق من الاتصال ثم افتح الخطة مجدداً."; return; }
+            const { entry, why } = pickDevotion(list, readings, day), head = [why, entry.ref].filter(Boolean).join(" · ");
+            text.dir = "ltr"; text.textContent = entry.body;
+            if (currentUiLang === "en") { status.textContent = entry.ref; return; }
+            /* translate in pieces of at most 400 characters, then join them */
+            const chunks = splitForTranslation(entry.body, 400), out = [];
+            for (let i = 0; i < chunks.length; i++) {
+                status.textContent = `${head} · جارٍ الترجمة ${i + 1}/${chunks.length}`;
+                let piece = await translateCommentaryChunkToArabic(chunks[i]);
+                if (!piece) { await new Promise(r => setTimeout(r, 2000)); piece = await translateCommentaryChunkToArabic(chunks[i]); }
+                if (stale()) return;
+                out.push(piece || chunks[i]); text.dir = "rtl";
+                text.textContent = out.join(" ") + (i + 1 < chunks.length ? "\n\n" + chunks.slice(i + 1).join(" ") : "");
+            }
+            status.textContent = `${head} · ترجمة آلية`;
+        }
 
         /* Word-by-word column: English (KJV + Strong's numbers) is the alignment source */
         let interlinearActive = false, interlinearSeq = 0, interlinearShownKey = "", interlinearVerseText = "";
