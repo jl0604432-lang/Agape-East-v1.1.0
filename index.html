@@ -672,9 +672,9 @@
         @media (min-width: 768px) and (max-width: 1099px) {
             #reading-grid:not(.is-single-pane) #interlinear-pane:not(.hidden) { max-height: 68dvh; overflow-y: auto; }
         }
-        @media (max-width: 767px) {
+        @media (max-width: 767px), (max-height: 520px) {
             #reading-grid:not(.is-single-pane) { display: flex; align-items: stretch; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; gap: .75rem; }
-            #reading-grid:not(.is-single-pane) > :not(.hidden) { flex: 0 0 100%; height: calc(var(--main-h, 70dvh) - 4rem); min-height: 16rem; max-height: none; overflow-y: auto; scroll-snap-align: start; scroll-snap-stop: always; }
+            #reading-grid:not(.is-single-pane) > :not(.hidden) { flex: 0 0 100%; height: calc(var(--main-h, 70dvh) - 3rem); min-height: 16rem; max-height: none; overflow-y: auto; scroll-snap-align: start; scroll-snap-stop: always; }
             #reading-grid > #primary-scroll-col { order: 1; }
             #reading-grid > #interlinear-pane { order: 2; }
             #reading-grid > #study-bible-pane { order: 3; }
@@ -732,6 +732,29 @@
         #church-presentation.presenter > button { top: .5rem !important; }
         #church-presentation.presenter div.presentation-controls { flex-wrap: wrap !important; gap: .25rem; background: none; border: 0; padding: 0 !important; font-size: .7rem; }
         #church-presentation.presenter div.presentation-controls button { min-height: 32px; min-width: 0; padding: .2rem .5rem; }
+
+        /* Tools footer floats above panes, drawers and modals, like the top header */
+        #app-footer { position: fixed !important; inset-inline: 0; bottom: 0; z-index: 90; }
+        #tools-drawer, #tools-backdrop { bottom: var(--footer-h, 0px) !important; }
+        .modal-overlay { padding-bottom: calc(var(--footer-h, 0px) + .5rem) !important; }
+        .modal-overlay > .surface-card { max-height: calc(100dvh - var(--footer-h, 0px) - 1rem) !important; }
+        @media (max-width: 1024px), (max-height: 520px) {
+            body { padding-bottom: var(--footer-h, 0px); }
+            #mobile-pane-tabs { top: 0; padding: .15rem .3rem; margin-bottom: .35rem; }
+            #mobile-pane-tabs .pane-tab-btn { min-height: 30px; padding: .15rem .7rem; }
+        }
+        /* Phones: the footer is a single slim row */
+        @media (max-width: 767px), (max-height: 520px) {
+            #app-footer { display: flex; align-items: center; padding-inline: .25rem; }
+            #app-footer.footer-closed { display: none; }
+            #app-footer #verse-action-bar { flex: 1 1 0; min-width: 0; padding: .2rem 0; }
+            #app-footer #verse-action-bar > .grid.grid-cols-4 { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 2px; }
+            #app-footer #verse-action-bar .verse-card-action { height: 34px; min-height: 34px; padding: 0; }
+            #app-footer #highlight-color-trigger { min-width: 0; width: 100%; height: 34px; min-height: 34px; }
+            #app-footer-strip { padding: 0; min-height: 0; flex: 0 0 auto; }
+            #app-footer-strip > :not(#app-footer-close) { display: none; }
+            #app-footer-close { min-width: 28px; min-height: 34px; }
+        }
 
     </style>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -852,7 +875,7 @@
                     <span data-i18n="btnParallel">القراءة المتوازية (مقارنة ترجمتين)</span><span>⇄</span>
                 </button>
                 <button type="button" onclick="closeToolsDrawer(); if (!studyBibleActive) toggleStudyBible();" class="action-btn w-full py-2.5 px-3 rounded-xl text-start font-bold flex items-center justify-between">
-                    <span data-i18n="btnStudyCommentary">التفسير الدراسي (Henry / Clarke / Gill / JFB)</span><span>📖</span>
+                    <span data-i18n="btnStudyCommentary">التفسير الدراسي (Clarke / Gill / JFB / Calvin)</span><span>📖</span>
                 </button>
                 <button type="button" onclick="closeToolsDrawer(); if (!interlinearActive) openInterlinear(); showPane('interlinear-pane');" class="action-btn w-full py-2.5 px-3 rounded-xl text-start font-bold flex items-center justify-between">
                     <span data-i18n="interTitle">🔤 الترجمة كلمة بكلمة</span>
@@ -979,7 +1002,7 @@
                         </div>
                     </div>
                     <select id="study-commentator" class="control-select rounded-xl px-3 py-2 text-xs font-bold w-full" onchange="changeStudyCommentator(this.value)">
-                        <option value="matthew-henry">Matthew Henry</option>
+                        <option value="adam-clarke">Adam Clarke</option>
                         <option value="john-gill">John Gill</option>
                         <option value="jamieson-fausset-brown">Jamieson-Fausset-Brown</option>
                         <option value="john-calvin">John Calvin</option>
@@ -1306,7 +1329,7 @@
                 fontGentium: "جنتيوم بلس (Gentium Plus)", lblFontSize: "حجم الخط", lblTashkeel: "إظهار التشكيل",
                 lblDeutero: "الأسفار القانونية الثانية (73 سفراً)", statusEnabled: "مفعل", statusDisabled: "معطل",
                 lblStudyTools: "أدوات الدراسة والبحث", btnQuickSearch: "بحث سريع في الكتاب (Ctrl+K)",
-                interTitle: "🔤 الترجمة كلمة بكلمة", btnParallel: "القراءة المتوازية (مقارنة ترجمتين)", btnStudyCommentary: "التفسير الدراسي (Henry / Clarke / Gill / JFB)",
+                interTitle: "🔤 الترجمة كلمة بكلمة", btnParallel: "القراءة المتوازية (مقارنة ترجمتين)", btnStudyCommentary: "التفسير الدراسي (Clarke / Gill / JFB / Calvin)",
                 btnStrongs: "قاموس سترونغ والنطق اليوناني/العبري", btnAtlas: "أطلس الكتاب المقدس التفاعلي",
                 btnBookmarks: "المفضلة والملاحظات الشخصية", lblTransOffline: "الترجمات والعمل دون إنترنت",
                 btnManageLocal: "إدارة واستيراد ترجمة (JSON/TXT/CSV)", btnExportOffline: "تصدير القارئ للعمل دون إنترنت (HTML)",
@@ -1358,7 +1381,7 @@
                 fontAmiri: "Amiri", fontScheherazade: "Scheherazade New", fontCairo: "Cairo", fontGentium: "Gentium Plus",
                 lblFontSize: "Font Size", lblTashkeel: "Show Diacritics", lblDeutero: "Deuterocanonical Books (73 books)",
                 statusEnabled: "On", statusDisabled: "Off", lblStudyTools: "Study & Search Tools", btnQuickSearch: "Quick Bible Search (Ctrl+K)",
-                btnParallel: "Parallel Reading (Compare 2 Versions)", btnStudyCommentary: "Study Commentary (Henry / Clarke / Gill / JFB)",
+                btnParallel: "Parallel Reading (Compare 2 Versions)", btnStudyCommentary: "Study Commentary (Clarke / Gill / JFB / Calvin)",
                 btnStrongs: "Strong's Lexicon & Greek/Hebrew Audio", btnAtlas: "Interactive Bible Atlas", btnBookmarks: "Bookmarks & Personal Notes",
                 lblTransOffline: "Translations & Offline", btnManageLocal: "Manage & Import Translation (JSON/TXT/CSV)",
                 btnExportOffline: "Export Offline Reader (HTML)", btnClearCache: "Clear Temporary Cache", btnPrevChapter: "Previous Chapter",
@@ -2329,15 +2352,17 @@
 
         /* Study Commentary */
         const COMMENTARY_API_BASES = ["https://bolls.life/get-commentary", "https://api.bolls.life/get-commentary"];
-        const COMMENTATOR_ALIASES = { "matthew-henry": ["mhc", "mhcc", "mhcw"], "john-gill": ["dbg", "gill"], "jamieson-fausset-brown": ["jfb"], "john-calvin": ["cal", "calvin"] };
-        let studyBibleActive = false, studyCommentator = localStorage.getItem("agape_study_commentator") || "matthew-henry", studyArabic = localStorage.getItem("agape_study_arabic") !== "false", studyLoadSeq = 0;
-        const studyMemoryCache = new Map();
+        const COMMENTATOR_ALIASES = { "adam-clarke": ["clarke"], "john-gill": ["dbg", "gill"], "jamieson-fausset-brown": ["jfb"], "john-calvin": ["cal", "calvin"] };
+        let studyBibleActive = false, studyCommentator = (localStorage.getItem("agape_study_commentator") || "adam-clarke").replace("matthew-henry", "adam-clarke"), studyArabic = localStorage.getItem("agape_study_arabic") !== "false", studyLoadSeq = 0;
+        const studyMemoryCache = new Map(), studyTranslationCache = new Map();
+        /* keep the drop-down in step with the saved commentator */
+        document.getElementById("study-commentator").value = studyCommentator;
         function stripCommentaryHtml(html) { const div = document.createElement("div"); div.innerHTML = String(html || "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|h[1-6]|blockquote)>/gi, "\n\n"); return (div.textContent || "").replace(/\r\n/g, "\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim(); }
         function isStudyArabicEnabled() { return currentUiLang === "ar" && Boolean(studyArabic); }
         function syncStudyLanguageToggle() { const toggle = document.getElementById("study-language-toggle"), label = document.getElementById("study-language-label"); if (toggle) { toggle.checked = Boolean(studyArabic); toggle.disabled = currentUiLang !== "ar"; } if (label) label.textContent = isStudyArabicEnabled() ? "AR" : "EN"; }
         function setStudyArabic(enabled) { studyArabic = Boolean(enabled); localStorage.setItem("agape_study_arabic", String(studyArabic)); syncStudyLanguageToggle(); const book = books[state.bookIndex]; if (studyBibleActive && book) loadStudyCommentary(book, book.chapters[state.chapterIndex].chapter); }
         function toggleStudyBible() { studyBibleActive = !studyBibleActive; document.getElementById("study-bible-pane").classList.toggle("hidden", !studyBibleActive); syncReadingGridLayout(); syncMainContainerWidth(); if (studyBibleActive) { const book = books[state.bookIndex]; loadStudyCommentary(book, book.chapters[state.chapterIndex].chapter); } else broadcastPresentationState(); }
-        function changeStudyCommentator(val) { studyCommentator = val || "matthew-henry"; localStorage.setItem("agape_study_commentator", studyCommentator); const book = books[state.bookIndex]; if (studyBibleActive && book) loadStudyCommentary(book, book.chapters[state.chapterIndex].chapter); }
+        function changeStudyCommentator(val) { studyCommentator = val || "adam-clarke"; localStorage.setItem("agape_study_commentator", studyCommentator); const book = books[state.bookIndex]; if (studyBibleActive && book) loadStudyCommentary(book, book.chapters[state.chapterIndex].chapter); }
         async function fetchCommentaryEntry(slug, bookNum, chapterNum, signal) {
             const key = `${slug}:${bookNum}:${chapterNum}`; if (studyMemoryCache.has(key)) return studyMemoryCache.get(key);
             for (const base of COMMENTARY_API_BASES) {
@@ -2359,18 +2384,53 @@
                 studyMemoryCache.set(key, list); return list;
             } catch (_) { return null; }
         }
-        async function translateCommentaryChunkToArabic(text, signal) {
-            const clean = String(text || "").trim(); if (!clean) return "";
-            const chunks = []; let rest = clean;
-            while (rest.length > 0) { if (rest.length <= 420) { chunks.push(rest); break; } let cut = rest.lastIndexOf(". ", 420); if (cut < 120) cut = rest.lastIndexOf(" ", 420); if (cut < 40) cut = 420; chunks.push(rest.slice(0, cut + 1).trim()); rest = rest.slice(cut + 1).trim(); }
-            const translated = [];
-            for (const ch of chunks) {
-                let piece = "";
-                try { const gtx = await fetchJsonWithTimeout(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q=${encodeURIComponent(ch)}`, 4500, signal); if (Array.isArray(gtx?.[0])) piece = gtx[0].map(p => (Array.isArray(p) ? p[0] : "")).join("").trim(); } catch (_) {}
-                if (!piece) { try { const mm = await fetchJsonSafe(`${MYMEMORY_API_URL}?q=${encodeURIComponent(ch)}&langpair=en|ar`, 4500, signal); const cand = String(mm?.responseData?.translatedText || "").trim(); if (cand && !/MYMEMORY|QUERY LENGTH|INVALID LANGUAGE PAIR/i.test(cand)) piece = cand; } catch (_) {} }
-                translated.push(piece || ch);
+        const STUDY_CHUNK_LIMIT = 400;
+        function splitForTranslation(text, limit = STUDY_CHUNK_LIMIT) {
+            const chunks = []; let rest = String(text || "").trim();
+            while (rest.length > limit) {
+                const head = rest.slice(0, limit);
+                let cut = Math.max(head.lastIndexOf(". "), head.lastIndexOf("; "), head.lastIndexOf("\n")) + 1;
+                if (cut < limit * 0.4) cut = head.lastIndexOf(" ");
+                if (cut < 1) cut = limit;
+                chunks.push(rest.slice(0, cut).trim()); rest = rest.slice(cut).trim();
             }
-            return translated.join(" ").trim();
+            if (rest) chunks.push(rest);
+            return chunks;
+        }
+        /* One request = one small chunk. Returns "" if both services fail */
+        async function translateCommentaryChunkToArabic(chunk, signal) {
+            if (studyTranslationCache.has(chunk)) return studyTranslationCache.get(chunk);
+            let piece = "";
+            try { const gtx = await fetchJsonWithTimeout(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ar&dt=t&q=${encodeURIComponent(chunk)}`, 7000, signal); if (Array.isArray(gtx?.[0])) piece = gtx[0].map(p => (Array.isArray(p) ? p[0] : "")).join("").trim(); } catch (_) {}
+            if (!piece) { try { const mm = await fetchJsonSafe(`${MYMEMORY_API_URL}?q=${encodeURIComponent(chunk)}&langpair=en|ar`, 7000, signal); const cand = String(mm?.responseData?.translatedText || "").trim(); if (cand && Number(mm?.responseStatus || 200) === 200 && !/MYMEMORY|QUERY LENGTH|INVALID LANGUAGE PAIR/i.test(cand)) piece = cand; } catch (_) {} }
+            if (piece) studyTranslationCache.set(chunk, piece);
+            return piece;
+        }
+        /* Translates the notes one after another; the selected verse's note goes first */
+        async function translateStudyNotes(notes, seq) {
+            const statusEl = document.getElementById("study-status"), en = currentUiLang === "en", pause = ms => new Promise(r => setTimeout(r, ms));
+            const queue = notes.slice(); let done = 0, failures = 0;
+            const stale = () => seq !== studyLoadSeq || !studyBibleActive;
+            while (queue.length) {
+                const selected = currentChapterVerses[currentSelectedVerseIndex]?.verse;
+                const at = Math.max(0, queue.findIndex(n => selected != null && Number(n.verse) === Number(selected)));
+                const note = queue.splice(at, 1)[0], chunks = splitForTranslation(note.text), out = [];
+                for (let i = 0; i < chunks.length; i++) {
+                    if (stale()) return;
+                    let piece = await translateCommentaryChunkToArabic(chunks[i]);
+                    if (!piece) { await pause(2500); if (stale()) return; piece = await translateCommentaryChunkToArabic(chunks[i]); }
+                    if (stale()) return;
+                    failures = piece ? 0 : failures + 1;
+                    if (failures >= 3) { statusEl.textContent = en ? "The translation service is busy. The remaining notes are shown in English; reopen later." : "خدمة الترجمة مشغولة الآن. بقية الملاحظات معروضة بالإنجليزية، أعد فتح التفسير لاحقاً."; return; }
+                    out.push(piece || chunks[i]);
+                    /* show progress: translated part followed by the English still waiting */
+                    note.body.textContent = out.join(" ") + (i + 1 < chunks.length ? "\n\n" + chunks.slice(i + 1).join(" ") : "");
+                    note.body.parentElement.dir = "rtl";
+                    await pause(250);
+                }
+                done++;
+                statusEl.textContent = done < notes.length ? (en ? `Translating ${done} / ${notes.length}` : `تُرجمت ${done} من ${notes.length} ملاحظة…`) : `${done} ${en ? "notes" : "ملاحظة"}`;
+            }
         }
         async function loadStudyCommentary(book, chapterNum) {
             const seq = ++studyLoadSeq, statusEl = document.getElementById("study-status"), contentEl = document.getElementById("study-commentary-content"), labelEl = document.getElementById("study-chapter-label");
@@ -2382,18 +2442,16 @@
             let entries = await fetchHelloAoCommentary(studyCommentator, book.num, chapterNum); if (seq !== studyLoadSeq) return;
             for (const slug of (entries?.length ? [] : aliases)) { entries = await fetchCommentaryEntry(slug, book.num, chapterNum); if (seq !== studyLoadSeq) return; if (entries?.length) break; }
             if (!entries?.length) { if (statusEl) statusEl.textContent = currentUiLang === "en" ? "No commentary available for this chapter." : "لا يتوفر شرح لهذا الإصحاح من هذا المفسر."; return; }
-            const sliced = entries, wantArabic = isStudyArabicEnabled();
-            if (statusEl) statusEl.textContent = wantArabic ? (currentUiLang === "en" ? "Translating commentary to Arabic..." : "جارٍ ترجمة الشرح إلى العربية...") : `${entries.length} ${currentUiLang === "en" ? "notes" : "ملاحظة"}`;
-            const rendered = [];
-            for (const item of sliced) {
-                const verseRef = item.verse ?? item.verse_start ?? ""; const rawText = stripCommentaryHtml(item.text ?? item.comment ?? ""); if (!rawText) continue;
-                const displayText = wantArabic ? await translateCommentaryChunkToArabic(rawText.slice(0, 1200)) : rawText;
-                if (seq !== studyLoadSeq) return;
-                rendered.push(`<article class="study-note" data-study-verse="${escapeAttr(verseRef)}" dir="${wantArabic ? "rtl" : "ltr"}"><h4>${currentUiLang === "en" ? "Verse" : "آية"} ${escapeHtml(verseRef || "—")}</h4><p>${escapeHtml(displayText)}</p></article>`);
-                if (contentEl) contentEl.insertAdjacentHTML("beforeend", rendered[rendered.length - 1]);
+            const wantArabic = isStudyArabicEnabled(), notes = [];
+            for (const item of entries) {
+                const verse = item.verse ?? item.verse_start ?? "", text = stripCommentaryHtml(item.text ?? item.comment ?? ""); if (!text) continue;
+                const article = document.createElement("article"); article.className = "study-note"; article.dataset.studyVerse = verse; article.dir = "ltr";
+                article.innerHTML = `<h4>${currentUiLang === "en" ? "Verse" : "آية"} ${escapeHtml(verse || "—")}</h4><p></p>`;
+                const body = article.querySelector("p"); body.textContent = text; body.style.whiteSpace = "pre-line";
+                contentEl.appendChild(article); notes.push({ verse, text, body });
             }
-            if (contentEl && !rendered.length) contentEl.innerHTML = `<div class="study-note"><p>${escapeHtml(stripCommentaryHtml(sliced[0]?.text || ""))}</p></div>`;
-            if (statusEl) statusEl.textContent = `${rendered.length} ${currentUiLang === "en" ? "notes" : "ملاحظة"}`;
+            if (statusEl) statusEl.textContent = `${notes.length} ${currentUiLang === "en" ? "notes" : "ملاحظة"}`;
+            if (wantArabic && notes.length) { statusEl.textContent = currentUiLang === "en" ? "Translating commentary to Arabic..." : "جارٍ ترجمة الشرح إلى العربية..."; await translateStudyNotes(notes, seq); }
         }
 
         /* Church Presentation Mode */
@@ -2689,14 +2747,14 @@
         })();
 
         /* Phone swipe layout */
-        function isSwipeLayout() { return window.matchMedia("(max-width: 767px)").matches; }
+        function isSwipeLayout() { return window.matchMedia("(max-width: 767px), (max-height: 520px)").matches; }
         function showPane(id) {
             if (!isSwipeLayout()) return;
             requestAnimationFrame(() => {
                 const grid = document.getElementById("reading-grid"), pane = document.getElementById(id);
                 if (!pane || pane.classList.contains("hidden") || grid.classList.contains("is-single-pane")) return;
                 grid.scrollBy({ left: pane.getBoundingClientRect().left - grid.getBoundingClientRect().left, behavior: "smooth" });
-                const main = document.getElementById("main-reader-container"); main.scrollTo({ top: Math.max(0, main.scrollTop + grid.getBoundingClientRect().top - main.getBoundingClientRect().top - 56), behavior: "smooth" });
+                const main = document.getElementById("main-reader-container"); main.scrollTo({ top: Math.max(0, main.scrollTop + grid.getBoundingClientRect().top - main.getBoundingClientRect().top - 44), behavior: "smooth" });
             });
         }
         document.getElementById("reading-grid").addEventListener("scroll", (e) => {
