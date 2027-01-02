@@ -735,6 +735,8 @@
         #church-presentation.presenter div.presentation-controls { flex-wrap: wrap !important; gap: .25rem; background: none; border: 0; padding: 0 !important; font-size: .7rem; }
         #church-presentation.presenter div.presentation-controls button { min-height: 32px; min-width: 0; padding: .2rem .5rem; }
 
+        /* exact verse heights while two columns are open, so matching verses stay level */
+        #reading-grid:not(.is-single-pane) .verse-item { content-visibility: visible; }
         /* Tools footer floats above panes, drawers and modals, like the top header */
         #app-footer { position: fixed !important; inset-inline: 0; bottom: 0; z-index: 90; }
         #tools-drawer, #tools-backdrop { bottom: var(--footer-h, 0px) !important; }
@@ -838,6 +840,52 @@
         /* presentation font-size slider */
         #presentation-zoom { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: .75rem; width: min(24rem, 90%); margin: .4rem auto 0; font-weight: 700; }
         #presentation-zoom input { flex: 1; height: 2rem; accent-color: #c6a052; }
+
+        .pane-ctx { display: none !important; }
+        @media (max-width: 767px), (max-height: 520px) {
+            /* side columns: full screen, text in its own area, buttons in a column on the left */
+            body.multi-pane .studio-header, body.multi-pane #app-footer { display: none !important; }
+            body.multi-pane #main-reader-container { flex-direction: row; direction: ltr; padding: 0 !important; gap: .25rem; max-width: none !important; }
+            body.multi-pane #mobile-pane-tabs { order: 0; flex: 0 0 48px; width: 48px; flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; overflow-y: auto; overflow-x: hidden; margin: 0; padding: .3rem .25rem; gap: .3rem; border-radius: 0; top: 0; }
+            body.multi-pane #mobile-pane-tabs > button { flex: 0 0 auto; width: 40px; min-width: 40px; min-height: 40px; padding: 0; border-radius: .7rem; font-size: 1.05rem; }
+            body.multi-pane #mobile-pane-tabs > .pane-tab-btn { font-size: 0; }
+            body.multi-pane #mobile-pane-tabs > .pane-tab-btn.hidden { display: none; }
+            body.multi-pane #mobile-pane-tabs > .pane-tab-btn span { display: none; }
+            body.multi-pane #mobile-pane-tabs > .pane-tab-btn::before { font-size: 1.15rem; }
+            body.multi-pane [data-pane-target="primary-scroll-col"]::before { content: "📄"; }
+            body.multi-pane [data-pane-target="interlinear-pane"]::before { content: "🔤"; }
+            body.multi-pane [data-pane-target="study-bible-pane"]::before { content: "📖"; }
+            body.multi-pane [data-pane-target="compare-column"]::before { content: "⇄"; }
+            body.multi-pane[data-pane="interlinear-pane"] .pane-ctx[data-for="interlinear-pane"] { display: block !important; }
+            body.multi-pane #reading-grid { order: 1; flex: 1 1 0; min-width: 0; height: 100%; direction: ltr; }
+            html[dir="rtl"] body.multi-pane #reading-grid { direction: rtl; }
+            body.multi-pane #reading-grid > :not(.hidden) { padding: .5rem; }
+            body.multi-pane #interlinear-pane > div:first-child, body.multi-pane #study-bible-pane > div:first-child { position: static; margin-bottom: .5rem; padding-bottom: .4rem; }
+            body.multi-pane #interlinear-pane > div:first-child > :not(:last-child) { display: none; }
+            body.multi-pane #interlinear-pane > div:first-child > div:last-child > :not(#interlinear-ref) { display: none; }
+            body.multi-pane #study-bible-pane > div:first-child strong, body.multi-pane #study-bible-pane > div:first-child button { display: none; }
+            body.multi-pane #interlinear-status { font-size: .68rem; }
+
+            /* text windows (dictionary, devotions, plans, audio, search, saved) */
+            body.sheet-open #app-footer { display: none !important; }
+            .reader-sheet { padding: 0 !important; }
+            .reader-sheet > .surface-card { max-width: none !important; max-height: none !important; height: 100%; border-radius: 0; flex-direction: row !important; direction: ltr; }
+            .reader-sheet .sheet-rail { flex: 0 0 62px; width: 62px; display: flex; flex-direction: column !important; flex-wrap: nowrap; align-items: stretch !important; justify-content: flex-start !important; gap: .35rem !important; padding: .4rem .25rem !important; overflow-y: auto; border-bottom: 0 !important; border-right: 1px solid var(--border-color); }
+            .reader-sheet .sheet-rail > :not(button):not(.card-row) h3, .reader-sheet .sheet-rail > :not(button):not(.card-row) p, .reader-sheet .sheet-rail > strong { display: none !important; }
+            .reader-sheet .sheet-rail div { display: flex; flex-direction: column; align-items: stretch; gap: .35rem; }
+            .reader-sheet .sheet-rail button { order: 1; min-height: 42px; width: 100%; padding: .2rem !important; font-size: .62rem !important; line-height: 1.3; white-space: normal; border-radius: .6rem; border: 1px solid var(--border-color); }
+            .reader-sheet .sheet-rail button.hidden { display: none; }
+            .reader-sheet .sheet-rail button[aria-label="إغلاق"], .reader-sheet .sheet-rail button[data-i18n-aria="btnClose"], .reader-sheet .sheet-rail div:has(> [data-i18n-aria="btnClose"]) > [data-i18n-aria="btnClose"] { order: 0; font-size: 1.1rem !important; }
+            .reader-sheet .sheet-rail > button:first-of-type[aria-label="إغلاق"] { order: -1; }
+            .reader-sheet .sheet-body { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; direction: rtl; }
+            html[dir="ltr"] .reader-sheet .sheet-body { direction: ltr; }
+            .reader-sheet .sheet-body > * { flex-shrink: 0; overflow: visible !important; }
+            .reader-sheet .sheet-body > .border-b { padding: .5rem !important; }
+            #lexicon-suggestions { max-height: 3.6rem; overflow-y: auto; }
+            #devo-nav, #devo-items { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .2rem; }
+            #devo-nav > *, #devo-items > * { flex: 0 0 auto; }
+            #plan-readings { max-height: 5.6rem; overflow-y: auto; }
+        }
 
     </style>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -1026,6 +1074,11 @@
                 <span data-i18n="lblCompareTrans">المقارنة</span>
             </button>
             <button type="button" class="phone-pane-ctl" onclick="document.getElementById('next-chapter-btn').click()" aria-label="الإصحاح التالي" title="الإصحاح التالي">⏭</button>
+            <button type="button" class="phone-pane-ctl pane-ctx" data-for="interlinear-pane" onclick="speakInterlinearVerse()" aria-label="قراءة">🔊</button>
+            <button type="button" class="phone-pane-ctl pane-ctx" data-for="interlinear-pane" onclick="stopSpeech()" aria-label="إيقاف">⏹</button>
+            <button type="button" class="phone-pane-ctl pane-ctx" data-for="interlinear-pane" onclick="openInterlinearLexicon()" aria-label="قاموس سترونغ">📚</button>
+            <button type="button" class="phone-pane-ctl pane-ctx" data-for="interlinear-pane" onclick="stepVerse(-1)" aria-label="الآية السابقة">▲</button>
+            <button type="button" class="phone-pane-ctl pane-ctx" data-for="interlinear-pane" onclick="stepVerse(1)" aria-label="الآية التالية">▼</button>
             <button type="button" class="phone-pane-ctl" id="phone-pane-close" onclick="closeVisiblePane()" aria-label="إغلاق العمود" title="إغلاق العمود">✕</button>
         </nav>
 
@@ -2741,7 +2794,46 @@
         }
         function activateLocalTranslationInComparison(code) { isCompareMode = true; document.getElementById("compare-column").classList.remove("hidden"); syncReadingGridLayout(); syncMainContainerWidth(); onSecondaryTranslationChange(code); }
         function toggleCompareMode() { isCompareMode = !isCompareMode; document.getElementById("compare-column").classList.toggle("hidden", !isCompareMode); syncReadingGridLayout(); syncMainContainerWidth(); if (isCompareMode) renderCompare(books[state.bookIndex], books[state.bookIndex].chapters[state.chapterIndex], renderSeq); else { currentCompareVerses = []; broadcastPresentationState(); } }
-        function syncCompareVerseScroll(idx, verseNum) { const c = document.getElementById("compare-verses-container"); if (!c || !c.children.length) return; const target = c.children[idx] || Array.from(c.children).find(el => Number(el.querySelector(".verse-num")?.textContent) === Number(verseNum)); if (!target) return; if (isSwipeLayout()) { const pane = document.getElementById("compare-column"); pane.scrollTop += target.getBoundingClientRect().top - pane.getBoundingClientRect().top - pane.clientHeight / 2; } else target.scrollIntoView({ behavior: "smooth", block: "center" }); }
+        function syncCompareVerseScroll(idx, verseNum) { alignCompare(verseNum); setTimeout(() => alignCompare(verseNum), 450); }
+        /* Put the same verse on the same line in the text and in the compared translation */
+        let compareSource = "primary";
+        const verseNumberOf = el => Number(el.querySelector(".verse-num")?.textContent);
+        function scrollerOf(el) {
+            for (; el && el !== document.body; el = el.parentElement) { if (/(auto|scroll)/.test(getComputedStyle(el).overflowY)) return el; }
+            return null;
+        }
+        function alignCompare(verseNum, from = compareSource) {
+            if (!isCompareMode) return;
+            const boxes = { primary: document.getElementById("verses-container"), compare: document.getElementById("compare-verses-container") };
+            const src = boxes[from], dest = boxes[from === "primary" ? "compare" : "primary"];
+            if (!src?.children.length || !dest?.children.length) return;
+            const srcPane = document.getElementById(from === "primary" ? "primary-scroll-col" : "compare-column");
+            const destPane = document.getElementById(from === "primary" ? "compare-column" : "primary-scroll-col");
+            const items = [...src.querySelectorAll(".verse-item")], paneRect = srcPane.getBoundingClientRect();
+            const visible = el => { const r = el.getBoundingClientRect(); return r.bottom > paneRect.top + 8 && r.top < Math.min(paneRect.bottom, innerHeight); };
+            let anchor = verseNum != null ? items.find(el => verseNumberOf(el) === Number(verseNum)) : null;
+            if (!anchor || !visible(anchor)) anchor = items.find(el => el.getBoundingClientRect().top >= paneRect.top - 4 && visible(el)) || anchor || items.find(visible);
+            const target = anchor && [...dest.querySelectorAll(".verse-item")].find(el => verseNumberOf(el) === verseNumberOf(anchor));
+            if (!target) return;
+            const scroller = scrollerOf(dest);
+            const sideBySide = Math.abs(destPane.getBoundingClientRect().top - srcPane.getBoundingClientRect().top) < 80;
+            if (!scroller || scroller.id === "main-reader-container" || !sideBySide) { if (!isSwipeLayout()) target.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+            dest.style.paddingTop = ""; dest.style.paddingBottom = "70vh";
+            let top = scroller.scrollTop + target.getBoundingClientRect().top - anchor.getBoundingClientRect().top;
+            if (top < 0) { dest.style.paddingTop = `${-top}px`; top = 0; }
+            scroller.scrollTop = top;
+        }
+        /* arriving on one side (swipe, tab) lines it up with the side just left */
+        function arriveAtPane(id) {
+            document.body.dataset.pane = id;
+            const side = id === "primary-scroll-col" ? "primary" : id === "compare-column" ? "compare" : "";
+            if (!side || !isCompareMode) return;
+            if (side !== compareSource) alignCompare(currentChapterVerses[currentSelectedVerseIndex]?.verse, compareSource);
+            compareSource = side;
+        }
+        document.getElementById("compare-column").addEventListener("pointerdown", () => { compareSource = "compare"; }, true);
+        document.getElementById("primary-scroll-col").addEventListener("pointerdown", () => { compareSource = "primary"; }, true);
+        new MutationObserver(() => setTimeout(() => alignCompare(currentChapterVerses[currentSelectedVerseIndex]?.verse, "primary"), 80)).observe(document.getElementById("compare-verses-container"), { childList: true });
         function selectVerse(idx, scrollIntoView = false) {
             const v = currentChapterVerses[idx]; if (!v) return; currentSelectedVerseIndex = idx;
             const book = books[state.bookIndex], chap = book.chapters[state.chapterIndex], key = `${book.num}:${chap.chapter}:${v.verse}`;
@@ -3179,9 +3271,9 @@
             done.onclick = () => { d.read = !d.read; writeStorageJson("agape_my_devotions", myDevotions); renderAiPanel(); showDevotion(d); };
             /* verse text always comes from the reader's own Bible, never from the AI */
             for (const r of d.refs) {
-                const book = books.find(b => b.num === r.book), res = await fetchChapter(NT_ONLY_CODES.has(activeTranslation) && r.book < 40 ? "SVD" : activeTranslation, book, r.chapter);
+                const book = books.find(b => b.num === r.book), res = await fetchPassage(r.book, r.chapter, r.from, r.to);
                 if (seq !== devoSeq) return;
-                const text = res.ok ? res.verses.filter(v => Number(v.verse) >= r.from && Number(v.verse) <= r.to).map(v => `${v.verse} ${v.text}`).join(" ") : "";
+                const text = res.verses.length ? res.verses.map(v => `${v.verse} ${v.text}`).join(" ") : "تعذّر تحميل النص، اضغط لفتحه في القارئ.";
                 const link = document.createElement("button"); link.type = "button"; link.className = "guide-step w-full text-start";
                 link.textContent = `${getBookDisplayName(book)} ${r.chapter}:${r.from}${r.to > r.from ? "-" + r.to : ""}\n${text}`; link.style.whiteSpace = "pre-line";
                 link.onclick = () => { closeModal("devotions-modal"); jumpToRef(r.book, r.chapter, r.from); };
@@ -3255,17 +3347,34 @@
             document.getElementById("devo-progress").textContent = `قرأت ${done} من ${total}`;
             if (!keepText) loadDevotionItem();
         }
+        /* a passage for devotions: the reader's translation, a fresh retry, then Van Dyck */
+        async function fetchPassage(num, chapter, from, to) {
+            const book = books.find(b => b.num === num), errors = [];
+            for (const code of [...new Set([activeTranslation, "SVD"])]) {
+                if (NT_ONLY_CODES.has(code) && num < 40) continue;
+                for (const force of [false, true]) {
+                    let res; try { res = await fetchChapter(code, book, chapter, force); } catch (e) { errors.push(e.message); continue; }
+                    const verses = res.ok ? res.verses.filter(v => Number(v.verse) >= from && Number(v.verse) <= to) : [];
+                    if (verses.length) return { verses, code, errors };
+                    errors.push(...(res.errors || []));
+                }
+            }
+            return { verses: [], code: "", errors };
+        }
         async function loadDevotionItem() {
             const seq = ++devoSeq, stale = () => seq !== devoSeq, status = document.getElementById("devo-status"), text = document.getElementById("devo-text"), open = document.getElementById("devo-open-btn");
             status.textContent = "جارٍ التحميل…"; text.textContent = ""; open.classList.add("hidden");
             if (devo.set === "topics") {
                 /* the passage comes from the reader's own translation: no machine translation */
                 const [num, chapter, from, to] = DEVOTION_TOPICS[devo.topic].refs[devo.item], book = books.find(b => b.num === num);
-                const code = NT_ONLY_CODES.has(activeTranslation) && num < 40 ? "SVD" : activeTranslation;
-                const res = await fetchChapter(code, book, chapter); if (stale()) return;
-                const verses = res.ok ? res.verses.filter(v => Number(v.verse) >= from && Number(v.verse) <= to) : [];
-                if (!verses.length) { status.textContent = "تعذّر تحميل النص. تحقّق من الاتصال."; return; }
-                status.textContent = `${getBookDisplayName(book)} ${chapter}:${from}${to > from ? "-" + to : ""}`;
+                const res = await fetchPassage(num, chapter, from, to); if (stale()) return;
+                const verses = res.verses;
+                if (!verses.length) {
+                    status.textContent = `تعذّر تحميل ${getBookDisplayName(book)} ${chapter}. ${res.errors.slice(-1)[0] || ""}`;
+                    open.textContent = "↻ إعادة المحاولة"; open.classList.remove("hidden"); open.onclick = loadDevotionItem; return;
+                }
+                open.textContent = "فتح في القارئ";
+                status.textContent = `${getBookDisplayName(book)} ${chapter}:${from}${to > from ? "-" + to : ""}${res.code !== activeTranslation ? " · فاندايك" : ""}`;
                 text.dir = "auto"; text.textContent = verses.map(v => `${v.verse} ${v.text}`).join("\n");
                 open.classList.remove("hidden"); open.onclick = () => { closeModal("devotions-modal"); jumpToRef(num, chapter, from); };
                 return;
@@ -3619,13 +3728,46 @@
             if (document.getElementById("footer-more").hidden || e.target.closest("#footer-more-btn, #highlight-color-trigger, #highlight-color-popover")) return;
             toggleFooterMore(false);
         });
+        function stepVerse(delta) {
+            const next = (currentSelectedVerseIndex ?? 0) + delta;
+            if (next >= 0 && next < currentChapterVerses.length) selectVerse(next, false);
+        }
+        (function () {
+            const phone = window.matchMedia("(max-width: 767px), (max-height: 520px)");
+            const sheets = {
+                "lexicon-modal": ["[data-lex-lang]", "[data-i18n='btnSearchOpenSources']"],
+                "devotions-modal": ["#devo-sources", "#devo-read-btn", "#devo-open-btn"],
+                "plans-modal": ["#plan-done-btn"],
+                "audio-modal": [], "search-modal": [], "bookmarks-modal": [], "local-translations-modal": []
+            };
+            const moved = [];
+            Object.keys(sheets).forEach(id => {
+                const modal = document.getElementById(id), card = modal?.querySelector(".surface-card"); if (!card) return;
+                modal.classList.add("reader-sheet"); card.firstElementChild.classList.add("sheet-rail");
+                if (card.querySelector(":scope > .sheet-body")) return;
+                const body = document.createElement("div"); body.className = "sheet-body";
+                [...card.children].slice(1).forEach(el => body.appendChild(el)); card.appendChild(body);
+                new MutationObserver(() => document.body.classList.toggle("sheet-open", phone.matches && Boolean(document.querySelector(".reader-sheet:not(.hidden)")))).observe(modal, { attributes: true, attributeFilter: ["class"] });
+            });
+            const arrange = () => {
+                moved.splice(0).forEach(([node, mark]) => mark.replaceWith(node));
+                if (phone.matches) Object.entries(sheets).forEach(([id, selectors]) => {
+                    const rail = document.querySelector(`#${id} .sheet-rail`); if (!rail) return;
+                    selectors.forEach(sel => document.querySelectorAll(`#${id} ${sel}`).forEach(node => { const mark = document.createComment("rail"); node.before(mark); rail.appendChild(node); moved.push([node, mark]); }));
+                });
+                else document.body.classList.remove("sheet-open");
+            };
+            phone.addEventListener?.("change", arrange); arrange();
+        })();
         /* Phone swipe layout */
+        let paneSettleTimer = null;
         function isSwipeLayout() { return window.matchMedia("(max-width: 767px), (max-height: 520px)").matches; }
         function showPane(id) {
             if (!isSwipeLayout()) return;
             requestAnimationFrame(() => {
                 const grid = document.getElementById("reading-grid"), pane = document.getElementById(id);
                 if (!pane || pane.classList.contains("hidden") || grid.classList.contains("is-single-pane")) return;
+                arriveAtPane(id);
                 grid.scrollBy({ left: pane.getBoundingClientRect().left - grid.getBoundingClientRect().left, behavior: "smooth" });
                 const main = document.getElementById("main-reader-container"); main.scrollTo({ top: Math.max(0, main.scrollTop + grid.getBoundingClientRect().top - main.getBoundingClientRect().top - 44), behavior: "smooth" });
             });
@@ -3635,6 +3777,8 @@
             const left = e.currentTarget.getBoundingClientRect().left;
             const visible = [...e.currentTarget.children].filter(el => !el.classList.contains("hidden")).sort((a, b) => Math.abs(a.getBoundingClientRect().left - left) - Math.abs(b.getBoundingClientRect().left - left))[0];
             document.querySelectorAll("#mobile-pane-tabs .pane-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.paneTarget === visible?.id));
+            if (visible) document.body.dataset.pane = visible.id;
+            clearTimeout(paneSettleTimer); paneSettleTimer = setTimeout(() => visible && arriveAtPane(visible.id), 160);
         }, { passive: true });
 
         /* Responsive Pane Sync, Auto-Hide Header & Highlight Popover */
