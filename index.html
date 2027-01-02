@@ -782,6 +782,63 @@
         #verse-card-preview-img { position: sticky; top: 0; z-index: 5; width: min(100%, 42dvh); margin-inline: auto; touch-action: none; cursor: move; user-select: none; }
         #card-photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .6rem; cursor: pointer; }
 
+        /* footer: two more tools */
+        #app-footer #verse-action-bar > .grid.grid-cols-4 { grid-template-columns: repeat(11, minmax(0, 1fr)); }
+        @media (max-width: 520px) { #app-footer #verse-action-bar > .grid.grid-cols-4 { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+        /* Verse card editor */
+        #verse-note-modal > .surface-card { max-width: 64rem; height: calc(100dvh - var(--footer-h, 0px) - 1rem); }
+        #card-editor { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+        #card-stage { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: .5rem; border-bottom: 1px solid var(--border-color); }
+        #card-stage #verse-card-preview-img { position: static; width: min(40dvh, 100%); height: auto; aspect-ratio: 1 / 1; }
+        #card-stage #verse-card-download-link { width: min(40dvh, 100%); padding-block: .35rem; }
+        #card-panel { flex: 1 1 0; min-height: 0; }
+        @media (orientation: landscape) {
+            #card-editor { flex-direction: row; }
+            #card-stage { border-bottom: 0; border-inline-end: 1px solid var(--border-color); justify-content: center; }
+            #card-stage #verse-card-preview-img, #card-stage #verse-card-download-link { width: min(calc(100dvh - var(--footer-h, 0px) - 9rem), 45vw); }
+            #card-panel { flex: 1 1 0; min-width: 0; }
+        }
+
+        /* one-row footer + "more" panel */
+        #app-footer #verse-action-bar > .grid.grid-cols-4 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+        #footer-more { position: absolute; bottom: calc(100% + .4rem); inset-inline-end: .4rem; display: grid; grid-template-columns: repeat(5, 3.6rem); gap: .35rem; padding: .5rem; border-radius: 1rem; border: 1px solid var(--border-color); background: var(--bg-surface); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+        #footer-more[hidden] { display: none; }
+        #footer-more > *, #footer-more #app-download-cta { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; width: 100%; min-width: 0; height: 3.4rem; font-size: .65rem; font-weight: 700; border-radius: .7rem; }
+        #footer-more .verse-card-action span, #footer-more .more-label { font-size: .65rem; }
+        #footer-more .verse-card-action span:first-child { font-size: 1.1rem; }
+
+        /* card editor: tabs, selection box */
+        #card-canvas-wrap { position: relative; display: flex; justify-content: center; max-width: 100%; }
+        #card-sel { position: absolute; z-index: 6; border: 2px dashed #38bdf8; border-radius: 6px; pointer-events: none; }
+        #card-sel[hidden] { display: none; }
+        #card-handle { position: absolute; right: -15px; bottom: -15px; width: 30px; height: 30px; border-radius: 50%; background: #38bdf8; color: #0f172a; font-weight: 700; pointer-events: auto; touch-action: none; cursor: nwse-resize; }
+        #card-panel { padding-top: 0 !important; }
+        #card-tabs { position: sticky; top: 0; z-index: 6; display: grid; grid-template-columns: repeat(5, 1fr); gap: .25rem; padding: .5rem 0; background: var(--bg-surface); }
+        #card-tabs button { min-height: 36px; border-radius: .6rem; border: 1px solid var(--border-color); background: var(--bg-main); font-weight: 700; }
+        #card-tabs button[aria-selected="true"] { background: var(--accent); color: #fff; }
+        section.card-tools[hidden] { display: none; }
+        @media (max-width: 767px) and (orientation: portrait) {
+            #verse-note-modal { padding: 0 0 var(--footer-h, 0px) !important; }
+            #verse-note-modal > .surface-card { max-width: none; max-height: none !important; height: 100%; border-radius: 0; }
+            #card-stage #verse-card-preview-img { width: min(92vw, 44dvh); }
+            #card-stage #verse-card-download-link { width: min(92vw, 44dvh); }
+        }
+
+        /* topic gallery and study guide */
+        #devo-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .6rem; }
+        #devo-ai[hidden], #devo-gallery[hidden], #devo-body[hidden], #devo-guide[hidden] { display: none; }
+        .topic-card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; aspect-ratio: 4 / 3; padding: .5rem; border-radius: 1rem; color: #fff; background: linear-gradient(135deg, #1e3a5f, #0f766e); background-size: cover; background-position: center; }
+        .topic-icon { position: absolute; top: 30%; font-size: 2rem; }
+        .topic-card.has-photo .topic-icon { display: none; }
+        .topic-title { font-weight: 700; font-size: 1.05rem; text-shadow: 0 1px 4px #000; }
+        .guide-step { border: 1px solid var(--border-color); border-radius: .85rem; padding: .7rem; background: var(--bg-main); line-height: 1.9; }
+        .guide-step h4 { font-weight: 700; color: var(--accent); }
+
+        /* presentation font-size slider */
+        #presentation-zoom { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: .75rem; width: min(24rem, 90%); margin: .4rem auto 0; font-weight: 700; }
+        #presentation-zoom input { flex: 1; height: 2rem; accent-color: #c6a052; }
+
     </style>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -1088,6 +1145,12 @@
         </div>
 
         <div class="grid grid-cols-4">
+            <button type="button" onclick="openDevotions()" class="verse-card-action" title="تأملات" aria-label="تأملات">
+                <span>🕊</span><span>تأملات</span>
+            </button>
+            <button type="button" onclick="openAudioLibrary()" class="verse-card-action" title="استماع" aria-label="المكتبة الصوتية">
+                <span>🎧</span><span>استماع</span>
+            </button>
             <button type="button" onclick="openDictionaryOrInterlinearForSelected()" class="verse-card-action gold-action" title="قاموس" data-i18n-title="actDict">
                 <span>🔤</span><span data-i18n="actDict">قاموس</span>
             </button>
@@ -1100,11 +1163,18 @@
             <button type="button" onclick="openVerseNoteCardModal()" class="verse-card-action" title="ملاحظة" data-i18n-title="actNote">
                 <span>✎</span><span data-i18n="actNote">ملاحظة</span>
             </button>
+            <button type="button" id="footer-more-btn" class="verse-card-action" title="المزيد" aria-label="المزيد" aria-haspopup="true" aria-expanded="false" onclick="toggleFooterMore()">
+                <span>⋯</span><span>المزيد</span>
+            </button>
+        </div>
+
+    </div>
+        <div id="footer-more" hidden>
             <button type="button" id="bookmark-action-btn" onclick="toggleBookmark()" class="verse-card-action" title="مفضلة" data-i18n-title="actBookmark">
                 <span>★</span><span data-i18n="actBookmark">مفضلة</span>
             </button>
             <button type="button" id="highlight-color-trigger" aria-label="اختيار لون التظليل" title="اختيار لون التظليل" aria-haspopup="true" aria-expanded="false">
-                <span class="highlight-color-trigger-dot" aria-hidden="true"></span>
+                <span class="highlight-color-trigger-dot" aria-hidden="true"></span><span class="more-label">تظليل</span>
             </button>
             <button type="button" onclick="copySelectedVerse()" class="verse-card-action" title="نسخ" data-i18n-title="actCopy">
                 <span>⧉</span><span data-i18n="actCopy">نسخ</span>
@@ -1117,8 +1187,6 @@
                 <span data-i18n="downloadApp">تحميل التطبيق</span>
             </a>
         </div>
-
-    </div>
         <div id="app-footer-strip">
             <div class="flex items-center gap-2 min-w-0">
                 <span id="selected-verse-ref" class="font-bold truncate" style="color: var(--accent);"></span>
@@ -1226,17 +1294,26 @@
                 <h3 id="verse-note-modal-title" class="text-base font-bold" style="color: var(--accent);" data-i18n="noteModalTitle">ملاحظة وبطاقة الآية</h3>
                 <button type="button" onclick="closeModal('verse-note-modal')" class="p-1.5 rounded-lg" aria-label="إغلاق" data-i18n-aria="btnClose">✕</button>
             </div>
-            <div class="p-4 space-y-3 overflow-y-auto text-xs">
-                <textarea id="verse-note-textarea" rows="4" placeholder="اكتب ملاحظتك أو تأملك حول الآية..." data-i18n-placeholder="phVerseNote" class="control-select w-full rounded-xl p-3 text-sm outline-none"></textarea>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="saveSelectedVerseNote()" class="flex-1 py-2 rounded-xl font-bold text-white" style="background-color: var(--accent);" data-i18n="btnSaveNote">حفظ الملاحظة</button>
-                    <button type="button" onclick="deleteSelectedVerseNote()" class="action-btn px-4 py-2 rounded-xl font-bold text-rose-500" data-i18n="btnDelete">حذف</button>
-                </div>
-                <div class="pt-3 border-t space-y-2" style="border-color: var(--border-color);">
-                    <div class="font-bold opacity-75" data-i18n="lblVerseCard">بطاقة الآية المصوّرة</div>
-                    <img id="verse-card-preview-img" alt="بطاقة الآية" class="w-full rounded-2xl border shadow-sm" style="border-color: var(--border-color);">
-                    <div class="card-tools">
-                        <div class="font-bold">الخلفية · Background</div>
+            <div id="card-editor">
+            <div id="card-stage">
+                    <div id="card-canvas-wrap"><img id="verse-card-preview-img" alt="بطاقة الآية" class="w-full rounded-2xl border shadow-sm" style="border-color: var(--border-color);"><div id="card-sel" hidden><button type="button" id="card-handle" aria-label="اسحب لتغيير الحجم">⤡</button></div></div>
+                    <a id="verse-card-download-link" download="east-agape-verse-card.png" class="block w-full py-2.5 rounded-xl font-bold text-white text-center" style="background-color: var(--accent);" data-i18n="btnDownloadPng">تحميل البطاقة PNG</a>
+            </div>
+            <div id="card-panel" class="p-4 space-y-3 overflow-y-auto text-xs">
+                <div id="card-tabs" role="tablist"><button type="button" data-tab="verse" onclick="showCardTab('verse')">الآية</button><button type="button" data-tab="bg" onclick="showCardTab('bg')">الخلفية</button><button type="button" data-tab="filter" onclick="showCardTab('filter')">فلاتر</button><button type="button" data-tab="extra" onclick="showCardTab('extra')">إضافة نص</button><button type="button" data-tab="note" onclick="showCardTab('note')">ملاحظة</button></div>
+<section class="card-tools" data-card-tab="verse">
+<div class="font-bold">نص الآية · Verse text</div>
+                        <div class="card-row">
+                            <label class="card-row">لون الخط <input type="color" id="card-text-color" value="#1e293b" oninput="setCardPref({ color: this.value })"></label>
+                            <button type="button" class="card-chip" onclick="setCardPref({ color: '' })">لون تلقائي</button>
+                        </div>
+                        <div class="card-row">
+                            <select id="card-font" class="control-select rounded-lg px-2 py-1" aria-label="نوع الخط" onchange="setCardPref({ font: this.value })"></select>
+                            <label class="card-row">الحجم <input type="range" id="card-size" min="20" max="140" step="2" oninput="setCardPref({ size: Number(this.value) })"></label>
+                        </div>
+</section>
+<section class="card-tools" data-card-tab="bg" hidden>
+<div class="font-bold">الخلفية · Background</div>
                         <div class="card-row" id="card-swatches"></div>
                         <div class="card-row">
                             <label class="card-row">لون خاص <input type="color" id="card-bg-color" value="#1e3a5f" oninput="setCardPref({ bg: { type: 'color', value: this.value } })"></label>
@@ -1245,38 +1322,112 @@
                         <div class="font-bold">صور طبيعية (ملكية عامة CC0) · Nature</div>
                         <div class="card-row" id="card-categories"></div>
                         <div id="card-photos" aria-live="polite"></div>
-                        <div class="font-bold">فلاتر الألوان · Filters</div>
+</section>
+<section class="card-tools" data-card-tab="filter" hidden>
+<div class="font-bold">فلاتر الألوان · Filters</div>
                         <div class="card-row" id="card-filters"></div>
-                        <div class="text-xs opacity-70">اسحب نص الآية أو النص الإضافي فوق الصورة لتغيير موضعه.</div>
-                        <div class="font-bold">نص إضافي · Your text</div>
+                        <div class="text-xs opacity-70">اسحب النص لتحريكه، واسحب المقبض ⤡ أو قرّب إصبعين (أو عجلة الماوس) لتغيير حجمه.</div>
+</section>
+<section class="card-tools" data-card-tab="extra" hidden>
+<div class="font-bold">نص إضافي · Your text</div>
                         <textarea id="card-extra-text" rows="2" class="control-select w-full rounded-lg p-2" placeholder="اكتب نصاً يظهر على البطاقة" oninput="updateCardExtra({ text: this.value })"></textarea>
                         <div class="card-row">
                             <label class="card-row">اللون <input type="color" id="card-extra-color" value="#d97706" oninput="updateCardExtra({ color: this.value })"></label>
                             <select id="card-extra-font" class="control-select rounded-lg px-2 py-1" aria-label="خط النص الإضافي" onchange="updateCardExtra({ font: this.value })"></select>
-                            <label class="card-row">الحجم <input type="range" id="card-extra-size" min="20" max="90" step="2" value="40" oninput="updateCardExtra({ size: Number(this.value) })"></label>
+                            <label class="card-row">الحجم <input type="range" id="card-extra-size" min="20" max="140" step="2" value="40" oninput="updateCardExtra({ size: Number(this.value) })"></label>
                         </div>
                         <div class="card-row">
                             <button type="button" class="card-chip" onclick="addCardExtra()">＋ نص جديد</button>
                             <button type="button" class="card-chip" onclick="removeCardExtra()">حذف النص المحدد</button>
                             <button type="button" class="card-chip" onclick="setCardPref({ pos: null })">توسيط الآية</button>
                         </div>
-                        <div class="font-bold">نص الآية · Verse text</div>
-                        <div class="card-row">
-                            <label class="card-row">لون الخط <input type="color" id="card-text-color" value="#1e293b" oninput="setCardPref({ color: this.value })"></label>
-                            <button type="button" class="card-chip" onclick="setCardPref({ color: '' })">لون تلقائي</button>
-                        </div>
-                        <div class="card-row">
-                            <select id="card-font" class="control-select rounded-lg px-2 py-1" aria-label="نوع الخط" onchange="setCardPref({ font: this.value })"></select>
-                            <label class="card-row">الحجم <input type="range" id="card-size" min="28" max="80" step="2" oninput="setCardPref({ size: Number(this.value) })"></label>
-                        </div>
-                        <div class="card-row">
+</section>
+<section class="card-tools" data-card-tab="note" hidden>
+<textarea id="verse-note-textarea" rows="4" placeholder="اكتب ملاحظتك أو تأملك حول الآية..." data-i18n-placeholder="phVerseNote" class="control-select w-full rounded-xl p-3 text-sm outline-none"></textarea>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="saveSelectedVerseNote()" class="flex-1 py-2 rounded-xl font-bold text-white" style="background-color: var(--accent);" data-i18n="btnSaveNote">حفظ الملاحظة</button>
+                    <button type="button" onclick="deleteSelectedVerseNote()" class="action-btn px-4 py-2 rounded-xl font-bold text-rose-500" data-i18n="btnDelete">حذف</button>
+                </div>
+</section>
+<div class="card-row">
                             <button type="button" class="card-chip" onclick="saveCardPrefs()">💾 حفظ إعداداتي</button>
                             <button type="button" class="card-chip" onclick="resetCardPrefs()">استعادة الافتراضي</button>
                             <button type="button" class="card-chip" onclick="shareVerseCard()">↗ مشاركة البطاقة</button>
                         </div>
-                    </div>
-                    <a id="verse-card-download-link" download="east-agape-verse-card.png" class="block w-full py-2.5 rounded-xl font-bold text-white text-center" style="background-color: var(--accent);" data-i18n="btnDownloadPng">تحميل البطاقة PNG</a>
+                <div class="pt-3 border-t space-y-2" style="border-color: var(--border-color);">
+                    <div class="font-bold opacity-75" data-i18n="lblVerseCard">بطاقة الآية المصوّرة</div>
+                    
                 </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+        <div id="devotions-modal" class="modal-overlay hidden fixed inset-0 z-[80] bg-black/50 flex items-center justify-center p-3">
+        <div class="surface-card w-full max-w-2xl max-h-[85vh] rounded-2xl flex flex-col overflow-hidden" role="dialog" aria-label="🕊 التأملات">
+            <div class="p-4 border-b flex items-center justify-between gap-2" style="border-color: var(--border-color);">
+                <strong style="color: var(--accent);">🕊 التأملات</strong>
+                <button type="button" onclick="closeModal('devotions-modal')" aria-label="إغلاق" class="action-btn px-3 py-1 rounded-lg">✕</button>
+            </div>
+            <div class="p-4 space-y-3 overflow-y-auto text-sm" style="min-height:0">
+                <div class="card-row" id="devo-sources"></div>
+                <div id="devo-ai" class="space-y-2" hidden>
+                    <label class="block font-bold" for="devo-need">ماذا تمرّ به اليوم؟</label>
+                    <textarea id="devo-need" rows="2" maxlength="300" class="control-select w-full rounded-lg p-2" placeholder="مثلاً: أنا قلق على صحة قريب"></textarea>
+                    <div class="card-row" id="devo-themes"></div>
+                    <button type="button" class="card-chip" onclick="makeDevotion('')">✨ أعطني تأملاً</button>
+                    <div class="text-xs opacity-70" id="devo-ai-note"></div>
+                    <div class="card-row" id="devo-mine"></div>
+                    <div id="devo-ai-status" class="text-xs opacity-70" aria-live="polite"></div>
+                    <div id="devo-ai-result" class="space-y-2"></div>
+                    <label class="dev-only block text-xs">رابط خادم التأملات (للمطور)
+                        <input type="url" id="devo-endpoint" class="control-select w-full rounded-lg p-2" placeholder="https://….workers.dev" onchange="localStorage.setItem('agape_devotion_endpoint', this.value.trim()); renderDevotions()">
+                    </label>
+                </div>
+                <div id="devo-season"></div>
+                <div id="devo-gallery" hidden></div>
+                <div id="devo-body" class="space-y-3">
+                <div class="card-row" id="devo-nav"></div>
+                <div class="card-row" id="devo-items"></div>
+                <div class="card-row"><button type="button" id="devo-read-btn" class="card-chip" onclick="toggleDevotionRead()"></button><span id="devo-progress" class="text-xs opacity-70"></span></div>
+                <div id="devo-status" class="text-xs opacity-70" aria-live="polite"></div>
+                <p id="devo-text" class="leading-loose text-base" style="white-space: pre-line;"></p>
+                <button type="button" id="devo-open-btn" class="card-chip hidden">فتح في القارئ</button>
+                <div id="devo-guide" class="space-y-2" hidden></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="audio-modal" class="modal-overlay hidden fixed inset-0 z-[80] bg-black/50 flex items-center justify-center p-3">
+        <div class="surface-card w-full max-w-2xl max-h-[85vh] rounded-2xl flex flex-col overflow-hidden" role="dialog" aria-label="🎧 المكتبة الصوتية">
+            <div class="p-4 border-b flex items-center justify-between gap-2" style="border-color: var(--border-color);">
+                <strong style="color: var(--accent);">🎧 المكتبة الصوتية</strong>
+                <button type="button" onclick="closeModal('audio-modal')" aria-label="إغلاق" class="action-btn px-3 py-1 rounded-lg">✕</button>
+            </div>
+            <div class="p-4 space-y-3 overflow-y-auto text-sm" style="min-height:0">
+                <div class="card-row">
+                    <select id="audio-lang" class="control-select rounded-lg px-2 py-2" aria-label="لغة الصوت" onchange="localStorage.setItem('agape_audio_lang', this.value); playAudioChapter()">
+                        <option value="arb">العربية (فاندايك)</option><option value="eng">English (KJV)</option><option value="tur">Türkçe</option>
+                        <option value="ell">Ελληνικά</option><option value="kmr">Kurdî (Kurmancî)</option><option value="ckb">کوردی (سۆرانی)</option>
+                    </select>
+                    <strong id="audio-ref" style="color: var(--accent);"></strong>
+                </div>
+                <div class="card-row">
+                    <button type="button" class="card-chip" onclick="audioStep(-1)">⏮ السابق</button>
+                    <button type="button" class="card-chip" onclick="playAudioChapter()">▶ تشغيل التسجيل</button>
+                    <button type="button" class="card-chip" onclick="audioStep(1)">التالي ⏭</button>
+                </div>
+                <audio id="bible-audio" controls preload="none" style="width:100%"></audio>
+                <label class="card-row"><input type="checkbox" id="audio-auto" checked> متابعة الإصحاح التالي تلقائياً</label>
+                <div id="audio-status" class="text-xs opacity-70" aria-live="polite"></div>
+                <div class="card-row">
+                    <button type="button" class="card-chip" onclick="readChapterAloud()">🗣 اقرأ النص المعروض بصوت الجهاز</button>
+                    <button type="button" class="card-chip" onclick="stopAllAudio()">⏹ إيقاف</button>
+                </div>
+                <label class="dev-only block text-xs">مفتاح Bible Brain (للمطور)
+                    <input type="password" id="audio-key" class="control-select w-full rounded-lg p-2" autocomplete="off" onchange="localStorage.setItem('agape_bb_key', this.value.trim())">
+                </label>
             </div>
         </div>
     </div>
@@ -1396,6 +1547,7 @@
                 <div id="presentation-secondary" dir="ltr" class="w-full text-center font-reading-amiri leading-relaxed break-words"></div>
             </div>
         </div>
+        <div id="presentation-zoom" dir="ltr"><span style="font-size:1.5rem">A</span><input type="range" id="presentation-zoom-range" dir="rtl" min="40" max="160" step="5" aria-label="حجم الخط: يساراً أكبر ويميناً أصغر" oninput="setPresentationZoom(this.value / 100)"><span style="font-size:.85rem">A</span></div>
         <div class="presentation-controls absolute bottom-5 inset-x-0 flex flex-wrap items-center justify-center gap-3 px-3">
             <button type="button" onclick="navigatePresentationVerse(-1)" class="rounded-xl border border-white/25 px-4 py-2"><span class="dir-arrow">←</span> <span data-i18n="btnPrevVerse">الآية السابقة</span></button>
             <button type="button" onclick="navigatePresentationChapter(-1)" class="rounded-xl border border-white/25 px-4 py-2">⇤ <span data-i18n="btnPrevChapter">الإصحاح السابق</span></button>
@@ -2360,7 +2512,7 @@
         const CARD_CATEGORIES = [["جبال", "mountain landscape"], ["بحر", "sea coast sunset"], ["سماء", "sky clouds"], ["غابة", "forest trees"], ["صحراء", "desert dunes"], ["زهور", "wildflowers meadow"]];
         function generateVerseCardDataUrl(verseText, reference, theme = "sepia") {
             cardSource = { verseText: String(verseText || ""), reference, theme };
-            if (cardExtrasRef !== reference) { cardExtrasRef = reference; cardExtras = []; cardExtraIndex = -1; syncExtraControls(); }
+            if (cardExtrasRef !== reference) { cardExtrasRef = reference; cardExtras = []; cardExtraIndex = -1; cardSel = -1; syncExtraControls(); }
             if (cardPrefs.bg.type === "photo" && cardImageUrl !== cardPrefs.bg.value) loadCardPhoto(cardPrefs.bg.value);
             return drawVerseCard();
         }
@@ -2396,7 +2548,7 @@
             const color = cardPrefs.color || (dark ? "#f8fafc" : "#1e293b"), lh = size * 1.7, pos = cardPrefs.pos || { x: S / 2, y: 500 }, startY = pos.y - (lines.length * lh) / 2 + size;
             ctx.fillStyle = color; if (photo) { ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 8; }
             lines.forEach((ln, i) => ctx.fillText(ln, pos.x, startY + i * lh));
-            cardBoxes = [{ index: -1, x: pos.x, y: pos.y, w: Math.max(200, ...lines.map(l => ctx.measureText(l).width)), h: lines.length * lh }];
+            cardBoxes = [{ index: -1, x: pos.x, y: pos.y, w: Math.max(200, ...lines.map(l => ctx.measureText(l).width)), h: lines.length * lh, size }];
             cardExtras.forEach((extra, index) => {
                 if (!extra.text.trim()) return;
                 ctx.font = `bold ${extra.size}px '${extra.font}', 'Amiri', serif`; ctx.fillStyle = extra.color;
@@ -2405,14 +2557,14 @@
                 extra.text.split("\n").forEach(par => { let row = ""; par.split(/\s+/).filter(Boolean).forEach(w => { const test = row ? `${row} ${w}` : w; if (ctx.measureText(test).width > 880 && row) { rows.push(row); row = w; } else row = test; }); rows.push(row); });
                 const h = rows.length * extra.size * 1.5;
                 rows.forEach((row, i) => ctx.fillText(row, extra.x, extra.y - h / 2 + extra.size + i * extra.size * 1.5));
-                cardBoxes.push({ index, x: extra.x, y: extra.y, w: Math.max(120, ...rows.map(r => ctx.measureText(r).width)), h });
+                cardBoxes.push({ index, x: extra.x, y: extra.y, w: Math.max(120, ...rows.map(r => ctx.measureText(r).width)), h, size: extra.size });
             });
             ctx.direction = /[\u0590-\u06FF]/.test(reference) ? "rtl" : "ltr";
             ctx.fillStyle = dark ? "#e8d8b0" : "#8a6d2f"; ctx.font = "bold 34px 'Cairo', 'Inter', sans-serif"; ctx.fillText(`${reference} • ${t("brandName")}`, S / 2, 975);
             /* watermark, bottom-left corner */
             ctx.save(); ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 3; ctx.direction = "ltr"; ctx.textAlign = "left"; ctx.globalAlpha = 0.75;
             ctx.font = "600 24px 'Inter', sans-serif"; ctx.fillStyle = dark ? "#ffffff" : "#1e293b"; ctx.fillText("East Agape", 68, 1016); ctx.restore();
-            return canvas.toDataURL("image/png");
+            return cardFast ? canvas.toDataURL("image/jpeg", 0.8) : canvas.toDataURL("image/png");
         }
         /* colour filters drawn with blend modes (canvas "filter" is missing in some phone browsers) */
         const CARD_FILTERS = [["none", "بدون", "", ""], ["warm", "دافئ", "soft-light", "#ff8a1f"], ["cool", "بارد", "soft-light", "#1f7bff"], ["sepia", "بني قديم", "color", "#8a6a43"], ["mono", "أبيض وأسود", "saturation", "#808080"], ["rose", "وردي", "soft-light", "#ff3d9a"], ["dim", "تعتيم", "source-over", "rgba(0,0,0,.4)"], ["light", "تفتيح", "source-over", "rgba(255,255,255,.35)"]];
@@ -2432,26 +2584,61 @@
         function addCardExtra() { newCardExtra(); syncExtraControls(); document.getElementById("card-extra-text").focus(); }
         function updateCardExtra(change) { if (cardExtraIndex < 0) newCardExtra(); Object.assign(cardExtras[cardExtraIndex], change); refreshVerseCard(); }
         function removeCardExtra() { if (cardExtraIndex < 0) return; cardExtras.splice(cardExtraIndex, 1); cardExtraIndex = cardExtras.length - 1; syncExtraControls(); refreshVerseCard(); }
-        /* drag the verse or an added text directly on the preview */
+        /* Move and resize text directly on the preview: drag, corner handle, pinch or mouse wheel */
+        let cardSel = -1, cardFast = false;
+        function showCardTab(key) {
+            document.querySelectorAll("#card-panel [data-card-tab]").forEach(el => el.hidden = el.dataset.cardTab !== key);
+            document.querySelectorAll("#card-tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === key)));
+        }
+        function updateCardSelection() {
+            const img = document.getElementById("verse-card-preview-img"), sel = document.getElementById("card-sel"), box = cardBoxes.find(b => b.index === cardSel) || cardBoxes[0];
+            if (!img || !sel) return;
+            if (!box || !img.clientWidth) { sel.hidden = true; return; }
+            const k = img.clientWidth / 1080, w = Math.min(1060, box.w + 30), h = Math.min(1060, box.h + 20);
+            sel.hidden = false;
+            Object.assign(sel.style, { left: `${img.offsetLeft + (box.x - w / 2) * k}px`, top: `${img.offsetTop + (box.y - h / 2) * k}px`, width: `${w * k}px`, height: `${h * k}px` });
+        }
+        function setCardTextSize(index, size) {
+            size = Math.max(20, Math.min(140, Math.round(size)));
+            if (index < 0) { cardPrefs = { ...cardPrefs, size }; document.getElementById("card-size").value = size; }
+            else if (cardExtras[index]) { cardExtras[index].size = size; document.getElementById("card-extra-size").value = size; }
+        }
         (function () {
-            const img = document.getElementById("verse-card-preview-img"); if (!img) return;
-            let drag = null, queued = false;
+            const img = document.getElementById("verse-card-preview-img"), handle = document.getElementById("card-handle"); if (!img || !handle) return;
+            const pointers = new Map(); let gesture = null, queued = false;
             const point = e => { const r = img.getBoundingClientRect(); return { x: (e.clientX - r.left) * 1080 / r.width, y: (e.clientY - r.top) * 1080 / r.height }; };
+            const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) || 1;
+            const redraw = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; if (gesture) { img.src = drawVerseCard(); updateCardSelection(); } else refreshVerseCard(); }); };
+            const select = index => { cardSel = index; if (index >= 0) { cardExtraIndex = index; syncExtraControls(); showCardTab("extra"); } else showCardTab("verse"); };
+            const sizeOf = index => cardBoxes.find(b => b.index === index)?.size || 48;
             img.addEventListener("pointerdown", e => {
+                e.preventDefault(); img.setPointerCapture(e.pointerId); pointers.set(e.pointerId, point(e));
+                if (pointers.size === 2) { const [a, b] = [...pointers.values()]; gesture = { type: "pinch", index: cardSel, start: distance(a, b), size: sizeOf(cardSel) }; cardFast = true; return; }
                 const p = point(e), hit = [...cardBoxes].reverse().find(b => Math.abs(p.x - b.x) <= b.w / 2 + 30 && Math.abs(p.y - b.y) <= b.h / 2 + 30);
                 if (!hit) return;
-                e.preventDefault(); img.setPointerCapture(e.pointerId);
-                drag = { index: hit.index, dx: hit.x - p.x, dy: hit.y - p.y };
-                if (hit.index >= 0) { cardExtraIndex = hit.index; syncExtraControls(); }
+                select(hit.index); gesture = { type: "move", index: hit.index, dx: hit.x - p.x, dy: hit.y - p.y }; cardFast = true; updateCardSelection();
             });
-            img.addEventListener("pointermove", e => {
-                if (!drag) return;
-                const p = point(e), clamp = v => Math.max(80, Math.min(1000, Math.round(v))), at = { x: clamp(p.x + drag.dx), y: clamp(p.y + drag.dy) };
-                if (drag.index < 0) cardPrefs = { ...cardPrefs, pos: at }; else Object.assign(cardExtras[drag.index], at);
-                if (queued) return; queued = true;
-                requestAnimationFrame(() => { queued = false; refreshVerseCard(); });
+            handle.addEventListener("pointerdown", e => {
+                e.preventDefault(); e.stopPropagation(); handle.setPointerCapture(e.pointerId);
+                const box = cardBoxes.find(b => b.index === cardSel) || cardBoxes[0]; if (!box) return;
+                gesture = { type: "resize", index: box.index, center: { x: box.x, y: box.y }, start: distance(point(e), box), size: box.size }; cardFast = true;
             });
-            ["pointerup", "pointercancel"].forEach(type => img.addEventListener(type, () => { drag = null; }));
+            const move = e => {
+                if (!gesture) return;
+                if (pointers.has(e.pointerId)) pointers.set(e.pointerId, point(e));
+                const p = point(e), clamp = v => Math.max(80, Math.min(1000, Math.round(v)));
+                if (gesture.type === "move") {
+                    const at = { x: clamp(p.x + gesture.dx), y: clamp(p.y + gesture.dy) };
+                    if (gesture.index < 0) cardPrefs = { ...cardPrefs, pos: at }; else Object.assign(cardExtras[gesture.index], at);
+                } else if (gesture.type === "resize") setCardTextSize(gesture.index, gesture.size * distance(p, gesture.center) / gesture.start);
+                else if (pointers.size === 2) { const [a, b] = [...pointers.values()]; setCardTextSize(gesture.index, gesture.size * distance(a, b) / gesture.start); }
+                redraw();
+            };
+            const end = e => { pointers.delete(e.pointerId); if (!gesture) return; gesture = null; cardFast = false; refreshVerseCard(); };
+            [img, handle].forEach(el => { el.addEventListener("pointermove", move); el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end); });
+            img.addEventListener("wheel", e => { e.preventDefault(); setCardTextSize(cardSel, sizeOf(cardSel) + (e.deltaY < 0 ? 3 : -3)); redraw(); }, { passive: false });
+            img.addEventListener("load", updateCardSelection);
+            window.addEventListener("resize", updateCardSelection);
             img.addEventListener("dragstart", e => e.preventDefault());
         })();
         async function refreshVerseCard() {
@@ -2746,6 +2933,12 @@
             while (high - low > 1) { const mid = Math.floor((low + high) / 2); apply(mid); if (slide.offsetHeight <= stage.clientHeight && slide.scrollWidth <= stage.clientWidth) low = mid; else high = mid; }
             apply(Math.max(10, low * presentationZoom)); stage.scrollTop = 0;
         }
+        function setPresentationZoom(value) {
+            presentationZoom = Math.max(0.4, Math.min(1.6, value)); localStorage.setItem("agape_presentation_zoom", String(presentationZoom));
+            if (churchPresentationActive) renderChurchPresentation();
+        }
+        /* dragging the slider must not count as a verse swipe */
+        ["touchstart", "touchend", "touchmove"].forEach(type => document.getElementById("presentation-zoom").addEventListener(type, e => e.stopPropagation(), { passive: true }));
         function togglePresentationLayout() {
             presentationLayout = presentationLayout === "rows" ? "cols" : "rows";
             localStorage.setItem("agape_presentation_layout", presentationLayout);
@@ -2823,6 +3016,7 @@
             priEl.dir = st.primaryDir; priEl.textContent = st.primaryText;
             secEl.dir = st.secondaryDir; secEl.textContent = st.secondaryText; secEl.classList.toggle("hidden", !st.secondaryText);
             const slide = document.getElementById("presentation-slide"); slide.classList.toggle("two", Boolean(st.secondaryText)); slide.classList.toggle("side", presentationLayout === "cols");
+            document.getElementById("presentation-zoom-range").value = Math.round(presentationZoom * 100);
             fitSlide(document.getElementById("presentation-stage"), slide, [priEl, secEl]);
             broadcastPresentationState();
         }
@@ -2874,6 +3068,298 @@
             const compare = document.getElementById("compare-column"); if (compare) observer.observe(compare, { attributes: true, attributeFilter: ["class"] });
         })();
 
+        /* ---------- Devotions: Scripture by topic, Spurgeon morning and evening ---------- */
+        const DEVOTION_TOPICS = {
+            faith: { label: "الإيمان", refs: [[58,11,1,6],[45,10,8,17],[41,11,22,24],[59,2,14,18],[47,5,6,9],[45,4,18,22],[40,17,19,20]] },
+            hope: { label: "الرجاء", refs: [[45,15,4,13],[45,5,1,5],[24,29,11,13],[25,3,21,26],[60,1,3,9],[19,42,5,11],[58,6,17,20]] },
+            love: { label: "المحبة", refs: [[46,13,1,13],[62,4,7,12],[43,3,16,17],[43,15,9,13],[45,8,35,39],[40,22,36,40],[49,3,14,19]] },
+            peace: { label: "السلام", refs: [[43,14,27,27],[50,4,4,9],[23,26,3,4],[45,5,1,2],[19,4,6,8],[51,3,12,15],[40,11,28,30]] },
+            comfort: { label: "التعزية", refs: [[19,23,1,6],[47,1,3,5],[23,41,10,13],[40,5,4,4],[19,34,17,19],[66,21,3,4],[23,40,28,31]] },
+            prayer: { label: "الصلاة", refs: [[40,6,5,15],[42,18,1,8],[52,5,16,18],[59,5,13,18],[19,145,17,19],[24,33,3,3],[43,16,23,24]] },
+            forgiveness: { label: "الغفران", refs: [[62,1,8,10],[19,103,8,14],[49,4,31,32],[40,18,21,35],[51,3,12,14],[23,1,18,18],[42,15,11,24]] },
+            strength: { label: "القوة", refs: [[6,1,7,9],[50,4,10,13],[23,40,28,31],[19,27,1,5],[49,6,10,18],[47,12,9,10],[34,1,7,7]] }
+        };
+        const DEVOTION_SETS = { ai: "✨ تأمل لك", topics: "📚 حسب الموضوع", am: "🌅 الصباح", pm: "🌙 المساء" };
+        const today = new Date();
+        let devo = { set: today.getHours() < 14 ? "am" : "pm", topic: "faith", item: 0, month: today.getMonth() + 1, day: today.getDate() }, devoSeq = 0;
+        let devoRead = readStorageJson("agape_devotion_read", {});
+        const devoId = (item = devo.item, day = devo.day) => devo.set === "topics" ? `topic-${devo.topic}-${item}` : `${devo.set}-${devo.month}-${day}`;
+        const monthDays = m => new Date(2024, m, 0).getDate();
+        function openDevotions() { devo.gallery = devo.set === "topics"; openModal("devotions-modal"); renderDevotions(); }
+        /* Study guides written for the app (please have them reviewed): read, learn, apply, pray */
+        const TOPIC_GUIDES = {
+            faith: ["✝️", "light rays forest path", "اقرأ المقطع مرتين ببطء. ابحث عن أفعال الإيمان: ماذا صدّق الأشخاص، وماذا فعلوا؟", "الإيمان ثقة بالله وبكلمته حتى قبل أن نرى النتيجة، وهو يظهر في الطاعة والعمل.", "حدّد وعداً واحداً من النص، وخطوة صغيرة تعملها اليوم على أساسه.", "يا رب، أنا أؤمن فأعن ضعف إيماني. علّمني أن أثق بكلمتك وأطيعها. آمين."],
+            hope: ["🌅", "sunrise mountains", "لاحظ ما يقوله النص عن المستقبل، وعلى أي أساس يبني الرجاء.", "الرجاء المسيحي ليس مجرد تمنٍّ، بل انتظار واثق مبني على أمانة الله وقيامة المسيح.", "اكتب أمراً يثقل عليك، وبجانبه ما يقوله النص عن الله، وعُد إليه مساءً.", "يا إله الرجاء، املأ قلبي سلاماً، وثبّت عينيّ على أمانتك حين يطول الانتظار. آمين."],
+            love: ["❤️", "wildflowers meadow", "اسأل: من يحب من؟ وكيف ظهرت المحبة بالفعل لا بالكلام فقط؟", "الله أحبنا أولاً، ومحبتنا للآخرين ثمرة هذه المحبة: صبورة ولطيفة ولا تطلب ما لنفسها.", "اختر شخصاً صعباً في يومك، واصنع معه عملاً واحداً من اللطف.", "يا رب، كما أحببتني علّمني أن أحب بصبر وتواضع، حتى من يصعب عليّ. آمين."],
+            peace: ["🕊", "calm lake reflection", "اقرأ بهدوء، ولاحظ الفرق بين السلام الذي يعطيه الله وما يعطيه العالم.", "سلام الله لا يعني غياب المتاعب، بل حضور الرب وحفظه للقلب وسطها.", "سلّم همّاً محدداً لله في الصلاة، واذكر معه أمراً تشكره عليه.", "يا رئيس السلام، احفظ قلبي وفكري، وخذ همومي، واجعلني صانع سلام. آمين."],
+            comfort: ["🤲", "quiet forest morning", "اقرأه كأن الرب يكلمك في ضيقك، وضع خطاً تحت كل ما يعدك به.", "الله إله كل تعزية، قريب من المنكسري القلوب، ويعزينا لنعزي غيرنا.", "تواصل اليوم مع شخص متألم، وأصغِ إليه قبل أن تتكلم.", "يا أبا الرأفة، عزّني بحضورك، واجعلني سبب تعزية لمن حولي. آمين."],
+            prayer: ["🙏", "candle light", "انتبه: كيف نصلي؟ وبأي قلب؟ وما الذي نطلبه أولاً؟", "الصلاة حديث صادق مع الآب، بثقة ومثابرة وطلب لمشيئته، لا تكرار للمظاهر.", "خصّص عشر دقائق: شكر، ثم اعتراف، ثم طلبة لأجل غيرك، ثم لأجلك.", "يا أبانا، علّمني أن أصلي بقلب صادق، وأن أطلب ملكوتك أولاً. آمين."],
+            forgiveness: ["🌿", "green leaves water drops", "لاحظ ما يفعله الله بالخطية حين نعترف بها، وما يطلبه منا تجاه الآخرين.", "الله أمين وعادل حتى يغفر لنا خطايانا، ومن نال الغفران مدعو أن يغفر.", "اعترف لله بما يثقل ضميرك، وصلِّ لأجل من أساء إليك. الغفران لا يعني قبول الأذى، فاطلب المساعدة إن كنت متعرضاً له.", "يا رب، اغفر لي كما أغفر لمن أساء إليّ، وحرّر قلبي من المرارة. آمين."],
+            strength: ["⛰️", "mountain peak", "ابحث عن مصدر القوة في النص: هل هو الإنسان أم الرب؟", "قوتنا من الرب، وهي تكمل في ضعفنا حين نتكل عليه.", "أمام مهمة تخيفك، صلِّ أولاً ثم ابدأ بأصغر خطوة، واطلب معونة أخ أو أخت.", "يا رب قوتي، شددني في ضعفي، وامنحني شجاعة أن أسير معك. آمين."]
+        };
+        /* Seasons and needs: offline library, also used when no AI server is configured */
+        [
+            ["christmas", "الميلاد", "🎄", "nativity star night", [[42,2,1,14],[40,1,18,25],[23,9,6,7],[43,1,1,14],[48,4,4,7]], "اقرأ القصة كأنك تسمعها أول مرة، ولاحظ من استقبل المولود وكيف.", "الله لم يبقَ بعيداً، بل صار قريباً منا في المسيح.", "اصنع فرحاً لشخص وحيد في العيد.", "يا رب، كما وُلدت في المذود، اسكن في قلبي واجعلني سبب فرح. آمين."],
+            ["easter", "القيامة", "🌅", "sunrise cross hill", [[42,24,1,12],[43,20,1,18],[46,15,19,22],[23,53,3,9],[45,6,4,11]], "تتبّع الطريق من الألم إلى القبر الفارغ، ولاحظ كيف تغيّر حال الناس.", "القيامة تعني أن الموت والخطية ليسا الكلمة الأخيرة.", "سامح أو صالح شخصاً، بدايةً جديدة.", "أيها المسيح القائم، أقم رجائي وجدّد حياتي. آمين."],
+            ["winter", "الشتاء", "❄️", "snow winter forest", [[23,55,10,13],[19,147,15,18],[20,17,17,17],[40,25,35,40],[22,2,11,13]], "ابحث في النص عن صور المطر والثلج والدفء، وماذا تقول عن الله.", "كلمة الله تعمل بهدوء كالمطر، وهو يدعونا إلى دفء الآخرين.", "قدّم غطاءً أو طعاماً أو زيارة لمن يحتاج.", "يا رب، دفّئ القلوب الباردة، واستعملني لمن يعاني البرد والوحدة. آمين."],
+            ["summer", "الصيف", "☀️", "summer field sun", [[19,121,1,8],[19,1,1,3],[23,58,11,11],[43,4,10,14],[20,6,6,8]], "لاحظ صور الحر والعطش والماء والظل.", "الرب ظلّنا وهو يروي عطشنا الداخلي.", "خصّص وقتاً للراحة مع الله بعيداً عن الهاتف.", "يا رب، أنت الماء الحي، اروِ نفسي واحفظ خروجي ودخولي. آمين."],
+            ["war", "زمن الحرب", "🕊", "dove sky", [[19,46,1,11],[23,2,4,4],[40,5,9,9],[19,91,1,7],[43,16,33,33]], "اقرأ ببطء، وتوقف عند ما يقوله النص عن الله وسط الاضطراب.", "الله ملجأ لنا، ويدعونا أن نكون صانعي سلام. الإيمان لا يلغي الحذر، فاتبع إرشادات السلامة.", "صلِّ للمتضررين من كل الأطراف، وساعد من تستطيع، واطمئن على أقاربك.", "يا رئيس السلام، احمِ الأبرياء، وعزِّ المفجوعين، وأوقف العنف. آمين."],
+            ["sickness", "المرض", "🩺", "morning light window", [[19,41,1,3],[59,5,14,16],[47,4,16,18],[19,103,1,5],[23,43,1,3]], "اقرأه على مهل، ويمكن لمن يرافقك أن يقرأه لك.", "الرب قريب في الضعف. المرض ليس دليلاً على قلة إيمانك.", "التزم بعلاجك، واطلب صلاة وزيارة من تثق بهم.", "يا رب، المسني بسلامك، وامنح الأطباء حكمة، وقوّ من يعتنون بي. آمين."],
+            ["joy", "الفرح", "🎉", "flowers bright meadow", [[50,4,4,4],[19,100,1,5],[16,8,10,10],[43,15,11,11],[19,16,8,11]], "عدّد أسباب الفرح التي يذكرها النص.", "الفرح في الرب أعمق من الظروف.", "شارك فرحك مع شخص واشكر الله بصوت مسموع.", "أشكرك يا رب على عطاياك، اجعل فرحي يصل إلى غيري. آمين."],
+            ["sorrow", "الحزن", "🕯", "candle dark", [[19,34,18,19],[43,11,32,36],[40,11,28,30],[66,21,3,5],[19,42,5,11]], "لا تستعجل. لاحظ أن الكتاب لا يخفي الدموع، وأن يسوع نفسه بكى.", "حزنك مسموع عند الله، ولا تحتاج أن تتظاهر بالقوة.", "أخبر شخصاً تثق به بما تشعر به اليوم. وإن ثقل الأمر عليك جداً فاطلب مساعدة متخصص.", "يا رب، أنت قريب من المنكسري القلوب، ابقَ معي الآن. آمين."],
+            ["anxiety", "القلق", "🌊", "calm sea", [[40,6,25,34],[50,4,6,7],[60,5,7,7],[19,55,22,22],[23,41,10,10]], "تنفّس بهدوء ثم اقرأ آية واحدة عدة مرات.", "يمكننا أن نلقي همومنا على الله لأنه يعتني بنا.", "اكتب همّك، وافصل بين ما تستطيع فعله وما تسلّمه لله. وإن استمر القلق فالمختص عون حقيقي.", "يا رب، أضع أمامك ما يقلقني، أعطني سلامك لهذا اليوم. آمين."]
+        ].forEach(([key, label, icon, term, refs, read, learn, apply, prayer]) => { DEVOTION_TOPICS[key] = { label, refs }; TOPIC_GUIDES[key] = [icon, term, read, learn, apply, prayer]; });
+
+        const DEVOTION_AI_ENDPOINT = ""; /* paste your devotion-worker.js URL here */
+        const devotionEndpoint = () => localStorage.getItem("agape_devotion_endpoint") || DEVOTION_AI_ENDPOINT;
+        let myDevotions = readStorageJson("agape_my_devotions", []), makingDevotion = false;
+        /* Western and Orthodox Easter, so that both are suggested */
+        function easterDates(y) {
+            const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+            const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+            const d = (19 * a + 15) % 30, e = (2 * (y % 4) + 4 * (y % 7) - d + 34) % 7;
+            return [new Date(y, Math.floor(n / 31) - 1, (n % 31) + 1), new Date(y, 2, 22 + d + e + 13)]; /* +13: Julian to Gregorian, 1900-2099 */
+        }
+        function seasonNow(date = new Date()) {
+            const m = date.getMonth() + 1, d = date.getDate();
+            if ((m === 12 && d >= 15) || (m === 1 && d <= 8)) return "christmas";
+            if (easterDates(date.getFullYear()).some(e => { const days = (date - e) / 86400000; return days >= -7 && days < 8; })) return "easter";
+            return m >= 6 && m <= 8 ? "summer" : (m === 1 || m === 2 || m === 12) ? "winter" : "";
+        }
+        function openTopic(key) { devo.set = "topics"; devo.topic = key; devo.item = 0; devo.gallery = false; renderDevotions(); }
+        function renderSeasonBanner(show) {
+            const box = document.getElementById("devo-season"), key = seasonNow(); box.replaceChildren();
+            if (show && key) devoChip("devo-season", `${TOPIC_GUIDES[key][0]} لهذه الأيام: ${DEVOTION_TOPICS[key].label}`, () => openTopic(key));
+        }
+        function renderAiPanel() {
+            document.getElementById("devo-themes").replaceChildren(); document.getElementById("devo-mine").replaceChildren();
+            Object.entries(DEVOTION_TOPICS).forEach(([key, topic]) => devoChip("devo-themes", `${TOPIC_GUIDES[key][0]} ${topic.label}`, () => makeDevotion(key)));
+            myDevotions.forEach(d => devoChip("devo-mine", `${d.read ? "✓" : "○"} ${d.title}`, () => showDevotion(d)));
+            document.getElementById("devo-endpoint").value = localStorage.getItem("agape_devotion_endpoint") || "";
+            document.getElementById("devo-ai-note").textContent = devotionEndpoint() ? "يُرسل ما تكتبه إلى خدمة ذكاء اصطناعي لكتابة التأمل، فلا تذكر أسماء أو تفاصيل خاصة." : "التوليد الذكي غير مفعّل، وستظهر تأملات المكتبة الأقرب لحالك.";
+        }
+        const CRISIS_PATTERN = /انتحار|أنتحر|انتحر|[اأإ]نهي حياتي|[أا]قتل نفسي|[أا]ريد [أا]ن [أا]موت|بدي موت|[أا]ؤذي نفسي|suicide|kill myself|end my life|hurt myself/i;
+        const NEED_WORDS = [["sickness", /مرض|مريض|مستشفى|[أا]لم|عملي[ةه]/], ["war", /حرب|قصف|نزوح|لاجئ/], ["sorrow", /حزن|حزين|فقد|مات|توفي|وحيد/], ["anxiety", /قلق|خوف|خا[ئي]ف|توتر|هم /], ["joy", /فرح|سعيد|شكر|نجاح|زواج/], ["forgiveness", /ذنب|خطي[ةئ]|سامح|غفر/], ["strength", /تعب|ضعف|عمل|امتحان/]];
+        async function makeDevotion(theme) {
+            const need = document.getElementById("devo-need").value.trim(), status = document.getElementById("devo-ai-status"), result = document.getElementById("devo-ai-result");
+            if (makingDevotion) return;
+            result.replaceChildren();
+            if (CRISIS_PATTERN.test(need)) {
+                /* never sent anywhere and never saved */
+                status.textContent = "";
+                const p = document.createElement("p"); p.className = "guide-step"; p.style.fontSize = "1.05rem";
+                p.textContent = "ما تمرّ به مؤلم، وحياتك ثمينة. لا تبقَ وحدك الآن: اتصل برقم الطوارئ في بلدك (مثل 112) أو بخط مساعدة نفسية، وأخبر شخصاً قريباً تثق به أن يأتي إليك. وإن استطعت، ابتعد عمّا قد يؤذيك حتى يصل أحد.";
+                result.appendChild(p); return;
+            }
+            if (!theme && !need) { status.textContent = "اكتب ما تمرّ به أو اختر موضوعاً."; return; }
+            const local = theme || (NEED_WORDS.find(([, re]) => re.test(need)) || ["comfort"])[0];
+            if (!devotionEndpoint()) { openTopic(local); return; }
+            makingDevotion = true; status.textContent = "جارٍ إعداد التأمل…";
+            try {
+                const res = await fetch(devotionEndpoint(), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ theme, need }), signal: AbortSignal.timeout(60000) });
+                if (!res.ok) throw new Error(String(res.status));
+                const data = await res.json();
+                const entry = { id: Date.now(), title: String(data.title), read: false, steps: [data.read, data.learn, data.apply, data.prayer].map(x => String(x || "")),
+                    refs: (data.refs || []).filter(r => CORE_66_BOOKS.some(b => b.num === r.book && r.chapter >= 1 && r.chapter <= b.chaptersCount) && r.from >= 1 && r.to >= r.from).slice(0, 3) };
+                myDevotions = [entry, ...myDevotions].slice(0, 30); writeStorageJson("agape_my_devotions", myDevotions);
+                renderAiPanel(); await showDevotion(entry);
+            } catch (e) {
+                status.textContent = e.message === "429" ? "وصلت إلى الحد المسموح لهذه الساعة." : "تعذّر التوليد الآن.";
+                devoChip("devo-ai-result", `افتح تأمل «${DEVOTION_TOPICS[local].label}» من المكتبة`, () => openTopic(local));
+            } finally { makingDevotion = false; }
+        }
+        async function showDevotion(d) {
+            const seq = ++devoSeq, result = document.getElementById("devo-ai-result"), status = document.getElementById("devo-ai-status");
+            result.replaceChildren(); status.textContent = "مولّد بالذكاء الاصطناعي، وقد يخطئ. قارنه بالنص الكتابي.";
+            const add = (tag, cls, text) => { const el = document.createElement(tag); el.className = cls; el.textContent = text; result.appendChild(el); return el; };
+            add("h3", "font-bold text-lg", d.title);
+            const passages = add("div", "space-y-2", "");
+            ["📖 كيف تقرأ", "💡 ماذا نتعلم", "🚶 كيف أطبّق في حياتي اليومية", "🙏 الصلاة الختامية"].forEach((title, i) => { const box = add("section", "guide-step", ""), h = document.createElement("h4"), p = document.createElement("p"); h.textContent = title; p.textContent = d.steps[i]; box.append(h, p); });
+            const done = add("button", "card-chip", d.read ? "✓ مقروء" : "تحديد كمقروء"); done.type = "button";
+            done.onclick = () => { d.read = !d.read; writeStorageJson("agape_my_devotions", myDevotions); renderAiPanel(); showDevotion(d); };
+            /* verse text always comes from the reader's own Bible, never from the AI */
+            for (const r of d.refs) {
+                const book = books.find(b => b.num === r.book), res = await fetchChapter(NT_ONLY_CODES.has(activeTranslation) && r.book < 40 ? "SVD" : activeTranslation, book, r.chapter);
+                if (seq !== devoSeq) return;
+                const text = res.ok ? res.verses.filter(v => Number(v.verse) >= r.from && Number(v.verse) <= r.to).map(v => `${v.verse} ${v.text}`).join(" ") : "";
+                const link = document.createElement("button"); link.type = "button"; link.className = "guide-step w-full text-start";
+                link.textContent = `${getBookDisplayName(book)} ${r.chapter}:${r.from}${r.to > r.from ? "-" + r.to : ""}\n${text}`; link.style.whiteSpace = "pre-line";
+                link.onclick = () => { closeModal("devotions-modal"); jumpToRef(r.book, r.chapter, r.from); };
+                passages.appendChild(link);
+            }
+        }
+        const topicImages = readStorageJson("agape_topic_images", {});
+        function renderTopicGallery() {
+            const box = document.getElementById("devo-gallery"); box.replaceChildren();
+            Object.entries(DEVOTION_TOPICS).forEach(([key, topic]) => {
+                const [icon, term] = TOPIC_GUIDES[key], done = topic.refs.filter((_, i) => devoRead[`topic-${key}-${i}`]).length;
+                const card = document.createElement("button"); card.type = "button"; card.className = "topic-card";
+                card.innerHTML = `<span class="topic-icon">${icon}</span><span class="topic-title">${done === topic.refs.length ? "✓ " : ""}${topic.label} <small>${done}/${topic.refs.length}</small></span>`;
+                card.onclick = () => { devo.topic = key; devo.item = 0; devo.gallery = false; renderDevotions(); };
+                box.appendChild(card);
+                const show = url => { card.style.backgroundImage = `linear-gradient(transparent 35%, rgba(0,0,0,.75)), url("${url}")`; card.classList.add("has-photo"); };
+                if (topicImages[key]) show(topicImages[key]);
+                else fetchJsonWithTimeout(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=1&gsrsearch=${encodeURIComponent(term + " haswbstatement:P275=Q6938433 filetype:bitmap")}&prop=imageinfo&iiprop=url&iiurlwidth=500`, 9000)
+                    .then(data => { const url = Object.values(data?.query?.pages || {})[0]?.imageinfo?.[0]?.thumburl; if (url) { topicImages[key] = url; writeStorageJson("agape_topic_images", topicImages); show(url); } })
+                    .catch(() => {});
+            });
+        }
+        function renderTopicGuide() {
+            const box = document.getElementById("devo-guide"); box.replaceChildren(); box.hidden = devo.set !== "topics";
+            if (box.hidden) return;
+            const guide = TOPIC_GUIDES[devo.topic];
+            [["📖 كيف تقرأ", guide[2]], ["💡 ماذا نتعلم", guide[3]], ["🚶 كيف أطبّق في حياتي اليومية", guide[4]], ["🙏 الصلاة الختامية", guide[5]]].forEach(([title, body]) => {
+                const section = document.createElement("section"); section.className = "guide-step";
+                const h = document.createElement("h4"), p = document.createElement("p"); h.textContent = title; p.textContent = body; section.append(h, p); box.appendChild(section);
+            });
+        }
+        function toggleDevotionRead() {
+            const id = devoId(); if (devoRead[id]) delete devoRead[id]; else devoRead[id] = true;
+            writeStorageJson("agape_devotion_read", devoRead); renderDevotions(true);
+        }
+        function devoChip(parent, label, action, active) {
+            const b = document.createElement("button"); b.type = "button"; b.className = "card-chip"; b.textContent = label; b.onclick = action;
+            if (active) { b.style.background = "var(--accent)"; b.style.color = "#fff"; }
+            document.getElementById(parent).appendChild(b);
+        }
+        function renderDevotions(keepText) {
+            ["devo-sources", "devo-nav", "devo-items"].forEach(id => document.getElementById(id).replaceChildren());
+            const gallery = devo.set === "topics" && devo.gallery, ai = devo.set === "ai";
+            document.getElementById("devo-ai").hidden = !ai;
+            renderSeasonBanner(gallery || ai);
+            document.getElementById("devo-gallery").hidden = !gallery; document.getElementById("devo-body").hidden = gallery || ai;
+            renderTopicGuide();
+            Object.entries(DEVOTION_SETS).forEach(([key, label]) => devoChip("devo-sources", label, () => { devo.set = key; devo.gallery = key === "topics"; renderDevotions(); }, devo.set === key));
+            if (gallery) { devoSeq++; renderTopicGallery(); return; }
+            if (ai) { devoSeq++; renderAiPanel(); return; }
+            const mark = id => (devoRead[id] ? "✓" : "○");
+            let total, done;
+            if (devo.set === "topics") {
+                devoChip("devo-nav", "▦ المعرض", () => { devo.gallery = true; renderDevotions(); });
+                Object.entries(DEVOTION_TOPICS).forEach(([key, topic]) => {
+                    const complete = topic.refs.every((_, i) => devoRead[`topic-${key}-${i}`]);
+                    devoChip("devo-nav", `${complete ? "✓ " : ""}${topic.label}`, () => { devo.topic = key; devo.item = 0; renderDevotions(); }, devo.topic === key);
+                });
+                const refs = DEVOTION_TOPICS[devo.topic].refs;
+                refs.forEach((ref, i) => { const book = books.find(b => b.num === ref[0]); devoChip("devo-items", `${mark(devoId(i))} ${getBookDisplayName(book)} ${ref[1]}`, () => { devo.item = i; renderDevotions(); }, devo.item === i); });
+                total = refs.length; done = refs.filter((_, i) => devoRead[devoId(i)]).length;
+            } else {
+                const step = delta => { devo.month = (devo.month - 1 + delta + 12) % 12 + 1; devo.day = 1; renderDevotions(); };
+                devoChip("devo-nav", "السابق", () => step(-1));
+                devoChip("devo-nav", new Date(2024, devo.month - 1, 1).toLocaleDateString("ar", { month: "long" }), () => {});
+                devoChip("devo-nav", "التالي", () => step(1));
+                total = monthDays(devo.month); done = 0;
+                for (let d = 1; d <= total; d++) { const id = devoId(0, d); if (devoRead[id]) done++; devoChip("devo-items", `${mark(id)} ${d}`, () => { devo.day = d; renderDevotions(); }, devo.day === d); }
+            }
+            document.getElementById("devo-read-btn").textContent = devoRead[devoId()] ? "✓ مقروء (إلغاء)" : "تحديد كمقروء";
+            document.getElementById("devo-progress").textContent = `قرأت ${done} من ${total}`;
+            if (!keepText) loadDevotionItem();
+        }
+        async function loadDevotionItem() {
+            const seq = ++devoSeq, stale = () => seq !== devoSeq, status = document.getElementById("devo-status"), text = document.getElementById("devo-text"), open = document.getElementById("devo-open-btn");
+            status.textContent = "جارٍ التحميل…"; text.textContent = ""; open.classList.add("hidden");
+            if (devo.set === "topics") {
+                /* the passage comes from the reader's own translation: no machine translation */
+                const [num, chapter, from, to] = DEVOTION_TOPICS[devo.topic].refs[devo.item], book = books.find(b => b.num === num);
+                const code = NT_ONLY_CODES.has(activeTranslation) && num < 40 ? "SVD" : activeTranslation;
+                const res = await fetchChapter(code, book, chapter); if (stale()) return;
+                const verses = res.ok ? res.verses.filter(v => Number(v.verse) >= from && Number(v.verse) <= to) : [];
+                if (!verses.length) { status.textContent = "تعذّر تحميل النص. تحقّق من الاتصال."; return; }
+                status.textContent = `${getBookDisplayName(book)} ${chapter}:${from}${to > from ? "-" + to : ""}`;
+                text.dir = "auto"; text.textContent = verses.map(v => `${v.verse} ${v.text}`).join("\n");
+                open.classList.remove("hidden"); open.onclick = () => { closeModal("devotions-modal"); jumpToRef(num, chapter, from); };
+                return;
+            }
+            const list = await fetchDevotions(); if (stale()) return;
+            if (!list) { status.textContent = "تعذّر تحميل تأملات Spurgeon. قسم «حسب الموضوع» متاح."; return; }
+            let dayOfYear = devo.day - 1; for (let m = 1; m < devo.month; m++) dayOfYear += monthDays(m);
+            const sameDay = list.filter(e => e.month === devo.month && e.day === devo.day), slot = devo.set === "am" ? 0 : 1;
+            const entry = sameDay.find(e => e.time === devo.set) || sameDay[slot] || list[(dayOfYear * 2 + slot) % list.length];
+            text.dir = "ltr"; text.textContent = entry.body;
+            if (currentUiLang === "en") { status.textContent = entry.ref; return; }
+            const chunks = splitForTranslation(entry.body, 400), out = [];
+            for (let i = 0; i < chunks.length; i++) {
+                status.textContent = `${entry.ref} · جارٍ الترجمة ${i + 1}/${chunks.length}`;
+                let piece = await translateCommentaryChunkToArabic(chunks[i]);
+                if (!piece) { await new Promise(r => setTimeout(r, 2000)); piece = await translateCommentaryChunkToArabic(chunks[i]); }
+                if (stale()) return;
+                out.push(piece || chunks[i]); text.dir = "rtl";
+                text.textContent = out.join(" ") + (i + 1 < chunks.length ? "\n\n" + chunks.slice(i + 1).join(" ") : "");
+            }
+            status.textContent = `${entry.ref} · C. H. Spurgeon · ترجمة آلية`;
+        }
+
+        /* ---------- Audio: official Bible Brain (Faith Comes By Hearing) recordings, or the device voice ---------- */
+        const BIBLE_BRAIN_KEY = ""; /* paste your free key here to give every user the recordings */
+        const BIBLE_BRAIN_API = "https://4.dbt.io/api", BIBLE_BRAIN_PREFERRED = { arb: "ARBVDV", eng: "ENGKJV" };
+        const audioFilesetCache = new Map();
+        let audioSeq = 0;
+        const bibleBrainKey = () => localStorage.getItem("agape_bb_key") || BIBLE_BRAIN_KEY;
+        function currentRefLabel() { return `${getBookDisplayName(books.find(b => b.num === currentBook))} ${currentChapter}`; }
+        function openAudioLibrary() {
+            openModal("audio-modal");
+            document.getElementById("audio-lang").value = localStorage.getItem("agape_audio_lang") || "arb";
+            document.getElementById("audio-key").value = localStorage.getItem("agape_bb_key") || "";
+            document.getElementById("audio-ref").textContent = currentRefLabel();
+            document.getElementById("audio-status").textContent = bibleBrainKey() ? "" : "التسجيلات المسرحية غير مفعّلة بعد. استخدم زر القراءة بصوت الجهاز.";
+        }
+        async function audioFilesets(lang, testament) {
+            let bibles = audioFilesetCache.get(lang);
+            if (!bibles) {
+                const data = await fetchJsonWithTimeout(`${BIBLE_BRAIN_API}/bibles?language_code=${lang}&media=audio&limit=50&v=4&key=${encodeURIComponent(bibleBrainKey())}`, 12000);
+                if (!Array.isArray(data?.data)) throw new Error("bad response");
+                bibles = data.data; audioFilesetCache.set(lang, bibles);
+            }
+            const preferred = BIBLE_BRAIN_PREFERRED[lang];
+            return bibles.flatMap(bible => Object.values(bible.filesets || {}).flat()
+                .filter(f => /^audio(_drama)?$/.test(f.type) && !/opus/i.test(f.id) && (String(f.size).includes(testament) || f.size === "C"))
+                .map(f => ({ id: f.id, score: (bible.abbr === preferred ? 2 : 0) + (f.type === "audio_drama" ? 1 : 0) })))
+                .sort((a, b) => b.score - a.score);
+        }
+        async function playAudioChapter() {
+            const seq = ++audioSeq, status = document.getElementById("audio-status"), player = document.getElementById("bible-audio");
+            document.getElementById("audio-ref").textContent = currentRefLabel();
+            stopSpeech(); player.pause(); player.removeAttribute("src");
+            if (!bibleBrainKey()) { status.textContent = "التسجيلات تحتاج إلى مفتاح Bible Brain. استخدم زر القراءة بصوت الجهاز."; return; }
+            status.textContent = "جارٍ البحث عن التسجيل…";
+            try {
+                const usfm = USFM_BOOKS[currentBook - 1], list = usfm ? await audioFilesets(document.getElementById("audio-lang").value, currentBook < 40 ? "OT" : "NT") : [];
+                for (const fileset of list.slice(0, 5)) {
+                    const data = await fetchJsonWithTimeout(`${BIBLE_BRAIN_API}/bibles/filesets/${encodeURIComponent(fileset.id)}/${usfm}/${currentChapter}?v=4&key=${encodeURIComponent(bibleBrainKey())}`, 12000).catch(() => null);
+                    if (seq !== audioSeq) return;
+                    const url = data?.data?.[0]?.path; if (!url) continue;
+                    player.src = url; status.textContent = "التسجيل: Faith Comes By Hearing (Bible Brain)";
+                    await player.play().catch(() => { status.textContent += " — اضغط ▶ في المشغّل"; });
+                    return;
+                }
+                if (seq === audioSeq) status.textContent = "لا يوجد تسجيل لهذا السفر بهذه اللغة.";
+            } catch (_) { if (seq === audioSeq) status.textContent = "تعذّر الاتصال بالمكتبة الصوتية، أو أن المفتاح غير صحيح."; }
+        }
+        function audioStep(delta) {
+            const playing = !document.getElementById("bible-audio").paused;
+            navigateChapter(delta); document.getElementById("audio-ref").textContent = currentRefLabel();
+            if (playing) playAudioChapter(); else { audioSeq++; document.getElementById("bible-audio").removeAttribute("src"); }
+        }
+        function stopAllAudio() { audioSeq++; document.getElementById("bible-audio").pause(); stopSpeech(); }
+        async function readChapterAloud() {
+            stopAllAudio();
+            const status = document.getElementById("audio-status"), verses = currentChapterVerses.map(v => v.text);
+            if (!verses.length) return;
+            const run = ++interlinearSpeechRun, lang = detectWordLang(verses[0]), tags = { ar: "ar", el: "el", he: "he", en: "en" };
+            const chunks = verses.flatMap(v => splitForSpeech(lang === "ar" ? v.replace(/[\u064B-\u065F\u0670]/g, "") : v));
+            const voices = await loadVoicesSafe(); if (run !== interlinearSpeechRun) return;
+            const voice = voices.find(v => (v.lang || "").toLowerCase().startsWith(tags[lang] || "en"));
+            status.textContent = `قراءة آلية: ${currentRefLabel()}`;
+            const next = i => {
+                if (run !== interlinearSpeechRun || i >= chunks.length) return;
+                if (voice) { const u = new SpeechSynthesisUtterance(chunks[i]); u.voice = voice; u.lang = voice.lang; u.rate = 0.9; u.onend = () => next(i + 1); window.speechSynthesis.speak(u); return; }
+                const audio = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${lang === "he" ? "iw" : lang || "en"}&q=${encodeURIComponent(chunks[i])}`);
+                activeAudioFallback = audio; audio.onended = () => next(i + 1); audio.play().catch(() => { status.textContent = "لا يوجد صوت لهذه اللغة على هذا الجهاز."; });
+            };
+            next(0);
+        }
+        document.getElementById("bible-audio").addEventListener("ended", () => { if (document.getElementById("audio-auto").checked) { navigateChapter(1); playAudioChapter(); } });
+
         /* Reading plans (built from the book list) with a daily devotional */
         const READING_PLANS = {
             p40: { label: "٤٠ يوماً · العهد الجديد", days: 40, from: 40, to: 66 },
@@ -2924,7 +3410,9 @@
                     const m = head.match(/((?:[1-3] )?[A-Z][a-z]+(?: of [A-Z][a-z]+)?)\.? (\d+):(\d+)/);
                     let bookNum = 0, chapter = 0;
                     if (m) { const name = m[1] === "Psalm" ? "Psalms" : m[1] === "Song of Songs" ? "Song of Solomon" : m[1]; bookNum = CORE_66_BOOKS.find(b => b.en === name)?.num || 0; chapter = Number(m[2]); }
-                    out.push({ body, ref: m ? m[0] : "", bookNum, chapter, month: Number(node.month) || 0, day: Number(node.day) || 0 });
+                    const when = String(node.time || node.period || node.type || "").toLowerCase();
+                    const time = /^(am|morning)/.test(when) ? "am" : /^(pm|evening)/.test(when) ? "pm" : "";
+                    out.push({ body, time, ref: m ? m[0] : "", bookNum, chapter, month: Number(node.month) || 0, day: Number(node.day) || 0 });
                     return;
                 }
                 Object.values(node).forEach(walk);
@@ -3123,6 +3611,14 @@
             };
             vv?.addEventListener("resize", fit); window.addEventListener("resize", fit); window.addEventListener("orientationchange", () => setTimeout(fit, 300)); fit();
         })();
+        function toggleFooterMore(force) {
+            const panel = document.getElementById("footer-more"), open = typeof force === "boolean" ? force : panel.hidden;
+            panel.hidden = !open; document.getElementById("footer-more-btn").setAttribute("aria-expanded", String(open));
+        }
+        document.addEventListener("click", e => {
+            if (document.getElementById("footer-more").hidden || e.target.closest("#footer-more-btn, #highlight-color-trigger, #highlight-color-popover")) return;
+            toggleFooterMore(false);
+        });
         /* Phone swipe layout */
         function isSwipeLayout() { return window.matchMedia("(max-width: 767px), (max-height: 520px)").matches; }
         function showPane(id) {
