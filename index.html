@@ -887,6 +887,26 @@
             #plan-readings { max-height: 5.6rem; overflow-y: auto; }
         }
 
+        @media (max-width: 767px), (max-height: 520px) {
+            /* one-handed: the pane controls sit at the bottom, starting from the right thumb */
+            body.multi-pane #main-reader-container { flex-direction: column; }
+            body.multi-pane #reading-grid { order: 1; width: 100%; height: auto; flex: 1 1 0; }
+            body.multi-pane #mobile-pane-tabs { order: 2; flex: 0 0 auto; width: 100%; max-height: 40%; flex-direction: row; flex-wrap: wrap-reverse; direction: rtl; justify-content: flex-start; gap: .3rem; top: auto; border-width: 1px 0 0; padding: .35rem .4rem calc(.35rem + env(safe-area-inset-bottom, 0px)); }
+            body.multi-pane #mobile-pane-tabs > button { flex: 0 0 auto; width: 46px; min-width: 46px; min-height: 44px; }
+            body.multi-pane #mobile-pane-tabs > #phone-pane-close { order: -3; position: static; }
+            body.multi-pane #mobile-pane-tabs > .pane-ctx { order: -2; }
+            body.multi-pane[data-pane="interlinear-pane"] #mobile-pane-tabs > .pane-ctx[data-for="interlinear-pane"] { display: block !important; }
+
+            .reader-sheet > .surface-card { flex-direction: column !important; }
+            .reader-sheet .sheet-body { order: 1; width: 100%; }
+            .reader-sheet .sheet-rail { order: 2; flex: 0 0 auto; width: 100%; max-height: 40%; flex-direction: row !important; flex-wrap: wrap-reverse !important; direction: rtl; align-items: center !important; justify-content: flex-start !important; border-right: 0; border-top: 1px solid var(--border-color); padding: .35rem .4rem calc(.35rem + env(safe-area-inset-bottom, 0px)) !important; }
+            .reader-sheet .sheet-rail div { display: contents; }
+            .reader-sheet .sheet-rail button { width: auto; min-width: 48px; max-width: 5.5rem; min-height: 44px; padding: .2rem .45rem !important; }
+            .reader-sheet .sheet-rail button[aria-label="إغلاق"], .reader-sheet .sheet-rail [data-i18n-aria="btnClose"] { order: -3 !important; font-size: 1.15rem !important; }
+        }
+        .study-note h5 { font-weight: 700; color: var(--accent); margin: .7rem 0 .2rem; font-size: 1.02em; }
+        .study-note .study-body p { margin-bottom: .65rem; line-height: 2.05; }
+
     </style>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -2939,6 +2959,39 @@
             if (piece) studyTranslationCache.set(chunk, piece);
             return piece;
         }
+        /* Arrange a note into headings (the phrase the commentator quotes) and short paragraphs */
+        function structureStudyNote(text) {
+            const clean = String(text || "").replace(/\bver\.\s*/gi, "verse ").replace(/\bch(ap)?\.\s*/gi, "chapter ").replace(/\bi\.\s?e\.\s*/gi, "that is, ").replace(/\be\.\s?g\.\s*/gi, "for example, ").replace(/\bviz\.\s*/gi, "namely, ").replace(/\bcf\.\s*/gi, "compare ")
+                .replace(/\s+(?=\(\d{1,2}\.?\)\s)/g, "\n");
+            const blocks = [];
+            clean.split(/\n+/).map(p => p.trim()).filter(Boolean).forEach(paragraph => {
+                let title = "", rest = paragraph;
+                const lemma = paragraph.match(/^([^.!?\n]{3,90}?)\s*(?:—|–|\s-\s|:—)\s*(?=\S)/);
+                if (lemma) { title = lemma[1].replace(/^["“'\[]+|["”'\]:]+$/g, ""); rest = paragraph.slice(lemma[0].length); }
+                const sentences = [];
+                (rest.match(/[^.!?]+(?:[.!?]+["”')\]]*\s*|$)/g) || [rest]).forEach(part => {
+                    const last = sentences.length - 1;
+                    /* keep "1.5" or "St. Paul" together */
+                    if (last >= 0 && (/\b(St|Dr|Mr|vol|p|pp|v|vv)\.\s*$/i.test(sentences[last]) || /^[a-z0-9,;)]/.test(part))) sentences[last] += part; else sentences.push(part);
+                });
+                let group = "", count = 0;
+                const flush = () => { if (group.trim()) { blocks.push({ title, text: group.trim() }); title = ""; } group = ""; count = 0; };
+                sentences.forEach(sentence => { if (group && (count >= 3 || group.length + sentence.length > 400)) flush(); group += sentence; count++; });
+                flush();
+            });
+            return blocks;
+        }
+        function tidyArabic(text) {
+            return String(text || "").replace(/\s+/g, " ").replace(/,(?!\d)/g, "،").replace(/;/g, "؛").replace(/\?/g, "؟").replace(/\s+([،؛؟.:!])/g, "$1").replace(/([،؛؟])(?=[^\s"”)])/g, "$1 ").trim();
+        }
+        function renderStudyBody(body, text) {
+            const parts = [];
+            structureStudyNote(text).forEach(block => {
+                if (block.title) { const h = document.createElement("h5"); h.textContent = block.title; h.dir = "auto"; body.appendChild(h); parts.push({ el: h, text: block.title }); }
+                const p = document.createElement("p"); p.textContent = block.text; p.dir = "auto"; body.appendChild(p); parts.push({ el: p, text: block.text });
+            });
+            return parts;
+        }
         /* Translates the notes one after another; the selected verse's note goes first */
         async function translateStudyNotes(notes, seq) {
             const statusEl = document.getElementById("study-status"), en = currentUiLang === "en", pause = ms => new Promise(r => setTimeout(r, ms));
@@ -2947,19 +3000,22 @@
             while (queue.length) {
                 const selected = currentChapterVerses[currentSelectedVerseIndex]?.verse;
                 const at = Math.max(0, queue.findIndex(n => selected != null && Number(n.verse) === Number(selected)));
-                const note = queue.splice(at, 1)[0], chunks = splitForTranslation(note.text), out = [];
-                for (let i = 0; i < chunks.length; i++) {
-                    if (stale()) return;
-                    let piece = await translateCommentaryChunkToArabic(chunks[i]);
-                    if (!piece) { await pause(2500); if (stale()) return; piece = await translateCommentaryChunkToArabic(chunks[i]); }
-                    if (stale()) return;
-                    failures = piece ? 0 : failures + 1;
-                    if (failures >= 3) { statusEl.textContent = en ? "The translation service is busy. The remaining notes are shown in English; reopen later." : "خدمة الترجمة مشغولة الآن. بقية الملاحظات معروضة بالإنجليزية، أعد فتح التفسير لاحقاً."; return; }
-                    out.push(piece || chunks[i]);
-                    /* show progress: translated part followed by the English still waiting */
-                    note.body.textContent = out.join(" ") + (i + 1 < chunks.length ? "\n\n" + chunks.slice(i + 1).join(" ") : "");
-                    note.body.parentElement.dir = "rtl";
-                    await pause(250);
+                const note = queue.splice(at, 1)[0];
+                note.body.parentElement.dir = "rtl";
+                /* paragraph by paragraph, never more than 400 characters in one request */
+                for (const part of note.parts) {
+                    const chunks = splitForTranslation(part.text), out = [];
+                    for (const chunk of chunks) {
+                        if (stale()) return;
+                        let piece = await translateCommentaryChunkToArabic(chunk);
+                        if (!piece) { await pause(2500); if (stale()) return; piece = await translateCommentaryChunkToArabic(chunk); }
+                        if (stale()) return;
+                        failures = piece ? 0 : failures + 1;
+                        if (failures >= 3) { statusEl.textContent = en ? "The translation service is busy. The remaining notes are shown in English; reopen later." : "خدمة الترجمة مشغولة الآن. بقية الملاحظات معروضة بالإنجليزية، أعد فتح التفسير لاحقاً."; return; }
+                        out.push(piece || chunk);
+                        await pause(250);
+                    }
+                    part.el.textContent = tidyArabic(out.join(" ")); part.el.dir = "rtl";
                 }
                 done++;
                 statusEl.textContent = done < notes.length ? (en ? `Translating ${done} / ${notes.length}` : `تُرجمت ${done} من ${notes.length} ملاحظة…`) : `${done} ${en ? "notes" : "ملاحظة"}`;
@@ -2979,9 +3035,9 @@
             for (const item of entries) {
                 const verse = item.verse ?? item.verse_start ?? "", text = stripCommentaryHtml(item.text ?? item.comment ?? ""); if (!text) continue;
                 const article = document.createElement("article"); article.className = "study-note"; article.dataset.studyVerse = verse; article.dir = "ltr";
-                article.innerHTML = `<h4>${currentUiLang === "en" ? "Verse" : "آية"} ${escapeHtml(verse || "—")}</h4><p></p>`;
-                const body = article.querySelector("p"); body.textContent = text; body.style.whiteSpace = "pre-line";
-                contentEl.appendChild(article); notes.push({ verse, text, body });
+                article.innerHTML = `<h4>${currentUiLang === "en" ? "Verse" : "آية"} ${escapeHtml(verse || "—")}</h4><div class="study-body"></div>`;
+                const body = article.querySelector(".study-body"), parts = renderStudyBody(body, text);
+                contentEl.appendChild(article); notes.push({ verse, text, body, parts });
             }
             if (statusEl) statusEl.textContent = `${notes.length} ${currentUiLang === "en" ? "notes" : "ملاحظة"}`;
             if (wantArabic && notes.length) { statusEl.textContent = currentUiLang === "en" ? "Translating commentary to Arabic..." : "جارٍ ترجمة الشرح إلى العربية..."; await translateStudyNotes(notes, seq); }
